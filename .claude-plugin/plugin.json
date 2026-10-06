@@ -1,0 +1,18 @@
+{
+  "name": "howls-pm",
+  "version": "1.0.0",
+  "description": "Bộ skill quản lý dự án cho Claude Code, dùng cho mọi tech stack: pm-hub nhận yêu cầu, ước lượng cỡ S/M/L, lập plan trong Plan mode làm cổng duyệt, điều phối các pha (howls-ba, howls-dev khi đã cài, có phương án dự phòng khi chưa cài), giao việc build cho subagent hoặc howls-herdr, giữ ledger run trong .howl/pm/ để tiếp tục khi bị gián đoạn; pm-study ghi nhận và nhắc lại bài học kinh nghiệm của dự án.",
+  "author": {
+    "name": "Howl"
+  },
+  "keywords": [
+    "project-management",
+    "planning",
+    "orchestration",
+    "subagents",
+    "tdd",
+    "retro",
+    "lessons-learned",
+    "vietnamese"
+  ]
+}
