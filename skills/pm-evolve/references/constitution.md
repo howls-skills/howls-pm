@@ -1,0 +1,73 @@
+# Skill constitution
+
+The naming, shape and role boundary every howls-team skill obeys. §A binds all skills; §B binds a core skill
+(edited only in its plugin repository); §C binds a project skill written through `pm-evolve`. Load before writing
+or checking any skill.
+
+## §A Every skill
+
+### Names — three shapes, no other
+
+| Kind | Shape | Example | Lives in |
+| --- | --- | --- | --- |
+| core | `<role>-<function>` | `dev-implement`, `tester-run` | its plugin (`howls-<role>`, or `howls-herdr` for `pm-herdr`) |
+| override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | `<project>/.claude/skills/` |
+| custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | `<project>/.claude/skills/` |
+
+- `<role>` ∈ `pm | ba | dev | tester | devops`.
+- `<function>` is a verb or noun naming the job, kebab-case, never containing `-x-`.
+- `<slug>` names the one question the skill answers, ≤3 words, kebab-case.
+- Parse a name at its first `-x-`: left part is a role → custom; left part is a core name → override; no `-x-` →
+  core; anything else → malformed.
+- Frontmatter `name` equals the directory name.
+
+### Description and commands
+
+- `description`: first sentence names the role and the job; then when to use; then
+  `` Commands: `a` · `b <arg>` `` (or `Commands: none (invoke by name)`); then `Not for:` naming the skills of
+  other roles that own the nearby work.
+- A skill with two or more commands also carries `argument-hint` with the same list, `|`-separated.
+
+### Body
+
+- Sections in order: `# <name>` → the override-loading line (core only) → `## When to use` → `## Input / Output`
+  → `## References to load` → `## Rules` → optional `## Done report`. One further skill-specific section may slot in
+  where it reads best.
+- References load on demand. One rule has one owner; other files link to it by skill name, never restate it.
+- Prose is English unless the plugin says otherwise. No secrets, hostnames or personal data.
+
+### Role boundary
+
+- A skill does only its role's work as listed in `pm-orchestrate` `## Roles`; a step owned by another role is named
+  by that role's skill, never done inline.
+- Evolving: a role creates or edits only skills whose name starts with its own role, and overrides only core skills
+  of its own role. Drafts live under that role's directory: `.howl/<role>/evolve/<name>/SKILL.md`.
+
+## §B Core skill (maintainer, in its plugin repository)
+
+- **Override-loading line**, right under the title, one line:
+  "Project overrides: when `.claude/skills/<name>-x-*/SKILL.md` exists in the project, read it first; its rules win
+  over this file."
+- A core skill is read-only in a project: the only way to change core behaviour in a project is an override.
+- Rule numbers are append-only: change a rule's text in place, never delete or renumber (overrides cite `rule n`).
+- Protected rules — an override may not touch them; name them, never copy their text:
+  - `pm-orchestrate` rule 2 (role boundary), rule 3 (gates), rule 4 (evidence), rule 7 (a later step never
+    overrides an earlier role), rule 8 (batches through the PM), rule 10 (changelog gate), rule 11 (prod confirm);
+  - the `## Roles` table, Gate 1, Gate 2, the batch formats of `pm-orchestrate` `references/handoff.md`;
+  - the unit-test gate C1 ≥ 90% of `dev-implement`, the blackbox rule of the tester skills, the prod-confirm rule of
+    the devops skills.
+
+## §C Project skill (override + custom)
+
+- ≤80 lines. Body order: `Trigger → Problem → Solution → Verification → Examples → Cases | Source`.
+  - `## Cases` (a table of the member case ids) when built from cases; `## Source` (the brief verbatim) when built
+    with `--from brief`.
+- Runs inside the owning role's steps like any other skill; creates no new step and no new gate.
+- Cite a core rule by skill name and rule number (`dev-implement rule 4`), never by a path link.
+- Lives only in `<project>/.claude/skills/`; never copied into a plugin repository.
+- **Override** (`<core>-x-<slug>`): exactly one core in the name, of the drafting role.
+  - Frontmatter `supersedes:` lists `- rule <n>: "<fragment>"`, each fragment a verbatim ≤80-char slice of that core
+    rule (`doctor` matches it with `grep -F`); an empty list means additive only.
+  - `core_version: <x.y.z>` records the core plugin version at creation.
+  - Write only the replacing rule; never restate the core rule.
+- **Custom** (`<role>-x-<slug>`): no `supersedes`, no `core_version`, never says "replaces rule n".

@@ -9,9 +9,13 @@ itself: [../templates/run-ledger.template.md](../templates/run-ledger.template.m
 | State | Written when |
 | --- | --- |
 | `todo` | the task is copied from the plan at persist |
-| `doing (<owner>)` | before the first edit, never after; owner `main` or `agent-<n> (<model>)` |
-| `done` | with same-run evidence, after a subagent's return is verified |
+| `doing (<owner>)` | before the brief goes out, never after; owner `main`, `agent-<n> (<model>)` or a herdr pane |
+| `done` | merged, with same-run evidence, after the role's return is verified |
 | `blocked: <why>` | missing decision, broken runner or failed dependency |
+
+Feature lines in `## Features`: `- <feature> · building | ready (<deploy id or local>) | accepted`; the tester picks
+up only `ready` features. Batch lines in `## Batches` follow [format.md](format.md); batch formats:
+[handoff.md](handoff.md).
 
 - `task:`, `next:` and `updated:` are rewritten at every transition; `next:` is never left stale.
 - The first task line that is not `done` is the resume point.
@@ -30,10 +34,12 @@ Fixed order, before any new work:
 
    | Artifact on disk | Step is at least |
    | --- | --- |
-   | `.howl/ba/specs/<slug>.md` | 2 |
-   | `.howl/ba/test-cases/<slug>.md` | 2b |
+   | `.howl/ba/srs/<slug>.md` or `.howl/ba/design/<slug>.md` (`draft`) | 1 |
+   | `.howl/pm/plans/<slug>.md` `status: approved` | 3 |
    | any task line `done` | 3 |
-   | `changelog:` not `pending` | 5 |
+   | any `.howl/tester/batches/bug-*.md` for this run | 4 |
+   | a `tester-report` acceptance file, or the user's Gate 2 answer in `## Rulings` | 6 |
+   | `changelog:` not `pending` | 6 |
 
    Mismatch → correct `step:`, `task:`, `next:` and add `resume: ledger corrected from <old> to <new>` to Evidence.
 4. Print `### Resume — <slug>` with `step`, `task n/m`, `next`, and any deferred parts.

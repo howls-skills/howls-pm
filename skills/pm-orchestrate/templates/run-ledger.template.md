@@ -1,26 +1,33 @@
 # Run: <slug> · <size> · <flow>
 started: <yyyy-mm-dd hh:mm> · part: <n of m | none>
 finished: <yyyy-mm-dd hh:mm>
-baseline_commit: <sha at approval>
-step: 0 recall | 1 clarify | 2 plan | 2b tests | 3 build | 4 review | 5 verify | 6 study | done
+baseline_commit: <sha at Gate 1>
+step: 0 recall | 1 analyse | 2 gate1 | 3 build | 4 fix | 5 gate2 | 6 release | done
 task: <n of m | none>
 next: <one imperative line — the very next action, rewritten at every transition>
 updated: <yyyy-mm-dd hh:mm> · <tool or human>
 changelog: pending | <n bullets> | none (<why invisible>)
-spec: .howl/ba/specs/<slug>.md · plan: .howl/pm/plans/<slug>.md
-tests: .howl/ba/test-cases/<slug>.md (M/L) · recall: <case ids | none>
+srs: .howl/ba/srs/<slug>.md · design: .howl/ba/design/<slug>.md · plan: .howl/pm/plans/<slug>.md
+team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr>
+recall: <case ids | none> · fallback: <roles | none>
 
 > `finished` is written by the archive step only, then the file moves to `.howl/pm/runs/done/`.
-> States, resume, handoff and archive: pm-hub `references/run-state.md`.
+> States, resume, handoff and archive: pm-orchestrate `references/run-state.md`.
 
 ## Tasks
-> `- task <n> · <todo | doing (<owner>) | done | blocked: <why>> · <TC ids | no logic>`; evidence and files are
+> `- task <n> · <todo | doing (<owner>) | done | blocked: <why>> · <SRS rows | no logic>`; evidence and files are
 > sub-bullets, one item each.
-- task 1 · done · TC-1..2
-  - evidence: RED → GREEN `<test id>`
+- task 1 · done · FR-1, AC-1..2
+  - evidence: `<test cmd>` exit 0 · C1 92% · review block 0
   - files: `<path>`
-- task 2 · doing (agent-1 (opus)) · TC-3
+- task 2 · doing (agent-1 (opus)) · FR-2
   - files: `<path>`
+
+## Features
+- <feature> · building | ready (<deploy id | local: <run command>>) | accepted
+
+## Batches
+- bug-01 → <dev owner> · fix-01 → tester · open 0 · verified 3 · reopened 0
 
 ## Handoff
 > Optional, ≤5 lines, overwritten not appended.

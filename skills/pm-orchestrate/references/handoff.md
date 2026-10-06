@@ -1,0 +1,65 @@
+# Handoff
+
+Load whenever work crosses roles. Single owner of the bug batch and fix batch formats; `tester-run`, `dev-bugfix`
+and `pm-herdr` link here. Every handoff goes through the PM; no role writes to another role's directory.
+
+## Routes
+
+| From | What | PM sends to | Carrier |
+| --- | --- | --- | --- |
+| Tester | bugs found on a `ready` feature | Dev owning the module | bug batch |
+| Dev | fixes for a bug batch | Tester (`tester-run retest <fix-NN>`) | fix batch |
+| Dev reviewer | review finding (`dev-review`) | Dev who wrote the task | review file, classed per flow.md step 3 |
+| Any role | SRS or design gap, contradiction | BA | ledger `Ruling:` + one-line question |
+| DevOps | failed deploy, incident (`devops-monitor`) | Dev (code) or DevOps (environment) | `.howl/devops/incidents/` file |
+
+The PM records each route as one ledger line under `## Batches` before forwarding.
+
+## Bug batch — `.howl/tester/batches/bug-NN.md`
+
+Written by `tester-run`, always under `.howl/tester/batches/` whatever the tester's `testlog_dir` (evidence files
+stay under `testlog_dir`). `NN` is two digits, increasing per project, never reused.
+
+```markdown
+# Bug batch bug-NN — <slug>
+- feature: <feature slug> · build: <commit sha or deploy id> · env: <test | local>
+- created: <yyyy-mm-dd hh:mm> · tester: <name>
+
+| Testcase_ID | Severity | Title | Steps | Expected | Actual | Evidence path | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-012 | block | <one line> | 1. … 2. … | <observable result> | <observable result> | .howl/tester/evidence/<file> | open |
+```
+
+- `Severity`: `block` (feature unusable or data wrong) · `major` (works with a wrong result or a workaround) ·
+  `minor` (cosmetic, wording).
+- `Status`: `open` → `fixed` (a matching fix batch row exists) → `verified` or `reopened` (tester retest).
+- Only the tester edits this column (the dev writes its own fix batch, never the bug batch); a `reopened` row
+  returns in the next routing round.
+- Steps are blackbox (UI actions, HTTP calls); no code locations.
+
+## Fix batch — `.howl/dev/fixes/fix-NN.md`
+
+Written by `dev-bugfix batch <bug-NN>`. `NN` is the number of the bug batch it answers (`fix-03` answers `bug-03`),
+recorded in the frontmatter; a second round on the same batch appends rows to the same file.
+
+```markdown
+---
+answers: bug-NN
+---
+# Fix batch fix-NN
+- branch: <branch> · commit: <sha> · created: <yyyy-mm-dd hh:mm>
+
+| Testcase_ID | Root cause | Fix (files) | Regression unit test | Status |
+| --- | --- | --- | --- | --- |
+| TC-012 | <one sentence, the mechanism> | `<path>`, `<path>` | `<test id>` | fixed |
+```
+
+- `Status` is always `fixed`; a row the dev cannot fix stays out of the table and goes to the PM as one line with
+  the reason (needs BA, needs DevOps, not reproducible).
+- After the fix batch, the deploy step re-runs (flow.md step 3.5) before the PM forwards it to the tester.
+
+## PM checks before forwarding
+
+- Bug batch: every row has a `Testcase_ID` from the tester's test cases, a severity and an evidence path that exists.
+- Fix batch: every row names an existing test and appears in the bug batch; the unit suite is green.
+- A row that is really an SRS question → BA route, removed from the dev's assignment.

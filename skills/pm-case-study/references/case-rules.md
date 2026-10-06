@@ -23,14 +23,14 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 | `confidence` | `0.3` · `0.7` |
 | `recurrence` | integer ≥1 |
 | `first_seen` / `last_seen` | `yyyy-mm-dd` |
-| `source` | ≥1 of `spec <slug> §n` · `plan <slug> task n` · `commit <sha>` · `finding <file:line>` · `run <slug>` · `case <id>` · `user <yyyy-mm-dd>` |
-| `status` | `open` · `resolved` · `promoted` · `deprecated` |
+| `source` | ≥1 of `srs <slug> §n` · `plan <slug> task n` · `commit <sha>` · `finding <file:line>` · `run <slug>` · `case <id>` · `user <yyyy-mm-dd>` |
+| `status` | `open` · `resolved` · `promoted` · `evolved` · `deprecated` |
 | `supersedes` | case id or empty |
 
 - **`type`**: `bug` = wrong code; `gotcha` = correct-looking code that fails on this stack; `lesson` = process or
   behaviour; `pattern` = a working shape to reuse; `decision` = a ruling the next run will face again.
 - **`status`**: `open` = fix not yet verified; `resolved` = verified; `promoted` = in the `CLAUDE.md` pitfalls;
-  `deprecated` = superseded or wrong.
+  `evolved` = folded into a project skill by `pm-evolve` (`source` names it); `deprecated` = superseded or wrong.
 
 ### Body
 

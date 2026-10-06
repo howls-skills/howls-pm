@@ -1,7 +1,7 @@
 {
   "name": "howls-pm",
-  "version": "1.0.0",
-  "description": "Bộ skill quản lý dự án cho Claude Code, dùng cho mọi tech stack: pm-hub nhận yêu cầu, ước lượng cỡ S/M/L, lập plan trong Plan mode làm cổng duyệt, điều phối các pha (howls-ba, howls-dev khi đã cài, có phương án dự phòng khi chưa cài), giao việc build cho subagent hoặc howls-herdr, giữ ledger run trong .howl/pm/ để tiếp tục khi bị gián đoạn; pm-study ghi nhận và nhắc lại bài học kinh nghiệm của dự án.",
+  "version": "2.0.0",
+  "description": "Bộ skill vai PM cho Claude Code, dùng cho mọi tech stack: pm-orchestrate lập kế hoạch, chia task, chạy 2 gate (SRS + design + task plan; nghiệm thu), điều phối BA, Dev, Tester, DevOps song song và chuyển batch bug/fix giữa các vai, giữ ledger run trong .howl/pm/; pm-case-study ghi nhận và nhắc lại bài học; pm-evolve điều phối skill dự án cho từng vai (override / custom) và kiểm tra sau khi nâng cấp core.",
   "author": {
     "name": "Howl"
   },

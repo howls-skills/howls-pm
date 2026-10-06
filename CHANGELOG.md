@@ -2,6 +2,35 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.0.0] - 2026-10-07
+
+### Changed
+
+- **BREAKING:** đổi tên skill theo vai (`<vai>-<chức năng>`):
+
+  | Cũ | Mới |
+  |---|---|
+  | `pm-hub` | `pm-orchestrate` |
+  | `pm-study` | `pm-case-study` |
+
+- **BREAKING:** `pm-orchestrate` điều phối 5 vai PM / BA / Dev / Tester / DevOps theo bảng `## Roles` (canonical): PM không viết SRS, design, code, test, deploy. Quy trình mới: recall → BA `ba-srs` + `ba-design` → PM chia task + đồ thị phụ thuộc → **Gate 1** (SRS + design + task plan + mức Tester `happy|normal|carefully` hoặc tắt + bật/tắt DevOps) → Dev, Tester, DevOps chạy song song → vòng batch bug/fix → **Gate 2** nghiệm thu (`tester-report`, không có Tester thì `dev-review`) → `dev-docs` → `devops-release` → prod chỉ khi bạn xác nhận → retro.
+- **BREAKING:** tham chiếu skill vai khác theo tên mới: `ba-srs`, `ba-design`, `dev-codemap`, `dev-implement`, `dev-bugfix`, `dev-review`, `dev-docs`, `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report`, `devops-*`, `pm-herdr` (thay `ba-spec`, `ba-test-cases`, `dev-learn`, `dev-architecture`, `dev-tdd`, `dev-debug`, `dev-verify`, `howls-herdr`).
+- **BREAKING:** task plan do PM viết (task, tier, wave, phụ thuộc, file từ design, dòng SRS, khối `## Team`); cách code/test từng task do dev lập trong `dev-implement`. Ledger thêm `## Features` (`ready` cho tester) và `## Batches`, bước `0 recall … 6 release`.
+- **BREAKING:** thiếu skill của một vai → hỏi bạn hoặc giao subagent đóng vai đó làm tối thiểu, ghi `fallback: <vai>`; PM không tự làm thay.
+- Giao build + vòng batch cho team herdr: dòng `executor: pm-herdr` trong khối `## Team` của plan, duyệt ở Gate 1 (không gate thứ hai); hợp đồng (đầu vào, ghi ledger, khối `### Return — herdr <slug>`) chỉ nằm ở mục "pm-orchestrate contract" của `pm-herdr`. Ledger có `next:` bắt đầu bằng `herdr:` thì resume qua `pm-herdr`.
+- `pm-case-study`: thêm trạng thái case `evolved`; done report của retro gợi ý `pm-evolve scan` khi có ứng viên.
+
+### Added
+
+- Skill `pm-evolve`: `scan` bài học lặp lại trong `.howl/pm/study/`, chọn vai + skill core sở hữu, giao vai đó soạn skill dự án — override `<core>-x-<slug>` hoặc custom `<vai>-x-<slug>` — nháp ở `.howl/<vai>/evolve/<tên>/SKILL.md`, bạn duyệt `[Y/E/N]` rồi cài vào `<project>/.claude/skills/`; `override`, `custom --role`, `edit`, `doctor` (sau nâng cấp core: applies / conflict / duplicate / orphan / stale citation / malformed name / role breach, quyết định keep / edit / delete từng dòng).
+- Hiến pháp skill `pm-evolve/references/constitution.md`: quy tắc đặt tên (core `<vai>-<chức năng>`, vai `pm|ba|dev|tester|devops`; override `<core>-x-<slug>`; custom `<vai>-x-<slug>`), hình dạng skill, ranh giới vai khi nâng cấp, luật được bảo vệ.
+- `pm-orchestrate/references/handoff.md`: định dạng duy nhất của batch bug `.howl/tester/batches/bug-NN.md` (`Testcase_ID | Severity | Title | Steps | Expected | Actual | Evidence path | Status`) và batch fix `.howl/dev/fixes/fix-NN.md` (`Testcase_ID | Root cause | Fix (files) | Regression unit test | Status`), luồng bàn giao qua PM.
+- Mỗi skill core có dòng nạp override: có `.claude/skills/<tên>-x-*` thì đọc trước, luật trong đó thắng.
+
+### Removed
+
+- Template quick spec; `references/quick-dev.md` và `full-dev.md` gộp thành `references/flow.md`.
+
 ## [1.0.0] - 2026-10-06
 
 ### Added

@@ -4,8 +4,8 @@ Loaded for every design or implementation decision. Each principle is one check;
 
 ## YAGNI ladder (stop at the first rung that answers)
 
-1. Does it need to exist at all? Not in the spec's acceptance rows or the plan → don't build it.
-2. Already in the repo? Check `.howl/dev/project.md` (or the plan's code map) before writing a new helper or component.
+1. Does it need to exist at all? Not in the SRS acceptance rows or the task plan → don't build it.
+2. Already in the repo? Check the `dev-codemap` map (or the plan's code map) before writing a new helper or component.
 3. In the language's standard library or the platform? Use it.
 4. In an installed dependency? Use it; never add a dependency for one call site.
 5. One line? Write the line, not a helper.

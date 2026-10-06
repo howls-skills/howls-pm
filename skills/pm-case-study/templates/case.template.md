@@ -9,7 +9,7 @@ confidence: 0.3
 recurrence: 1
 first_seen: <yyyy-mm-dd>
 last_seen: <yyyy-mm-dd>
-source: [<spec <slug> §n | plan <slug> task n | commit <sha> | finding <file:line> | run <slug> | case <id> | user <yyyy-mm-dd>>]
+source: [<srs <slug> §n | plan <slug> task n | commit <sha> | finding <file:line> | run <slug> | case <id> | user <yyyy-mm-dd>>]
 status: open
 supersedes:
 ---

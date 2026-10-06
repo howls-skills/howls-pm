@@ -1,7 +1,8 @@
 # Delegation
 
 Load when a run has ≥2 disjoint tasks, needs a reviewer, or fans out Explore agents. The main session owns Plan
-mode, the ledger and every ruling; subagents never call `EnterPlanMode`. A delegated task is marked
+mode, the ledger and every ruling; subagents never call `EnterPlanMode`. Every subagent is briefed as exactly one
+role (SKILL.md `## Roles`) and loads that role's skill. A delegated task is marked
 `doing (agent-<n> (<model>))` before the brief goes out and `done` only after its return is verified.
 
 ## When and to whom
@@ -21,13 +22,14 @@ mode, the ledger and every ruling; subagents never call `EnterPlanMode`. A deleg
 ## Brief template (≤30 lines)
 
 ```text
+Role: <ba | dev | tester | devops> · Skill: <role skill to load, e.g. dev-implement>
 Goal: <one sentence, the user's intent>
-Spec: .howl/ba/specs/<slug>.md §<n> · Plan task: <copied verbatim, incl. its test>
+SRS: .howl/ba/srs/<slug>.md §<n> · Design: .howl/ba/design/<slug>.md · Plan task: <copied verbatim>
 Files you own: <list> · Files you must not touch: <list>
-Repo constraints: <copy the hub's Repo constraints bullets>
+Repo constraints: <copy the SKILL.md Repo constraints bullets> · Role boundary: <the role's "Does not" cell>
 Principles: follow the YAGNI ladder, KISS, DRY; no new dependency for one call site
-Test gate: write the failing test first (dev-tdd); test command: <exact command>
-Return ≤30 lines: `### Return — task <n>` with bullets files · commands + exit codes · tests written first ·
+Commands: <exact lint / test / coverage commands> · Batch in/out: <bug-NN / fix-NN paths, when any>
+Return ≤30 lines: `### Return — <task n | batch NN>` with bullets files · commands + exit codes · output paths ·
 open questions
 Stop only for: destructive op · security-sensitive change · side effect outside repo · every path is a guess
 ```
@@ -39,7 +41,7 @@ Every brief is fresh and self-contained; never "as discussed above".
 1. Destructive or irreversible operation (delete data, rewrite history, drop a column).
 2. Security-sensitive change (authorization, CORS/CSP, secrets, auth filters).
 3. Side effect outside the repo: package, migrate, deploy, commit, push, an external API call with side effects.
-4. Every path is a guess: no evidence in the repo, the spec or `project.md` to pick one.
+4. Every path is a guess: no evidence in the repo, the SRS, the design or the codebase map to pick one.
 
 Everything else is a `Ruling:` in the ledger ([format.md](format.md#rulings)), then continue.
 
@@ -51,17 +53,19 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 - Round ≥4: discard the implementer's context; brief a fresh implementer on the next stronger model with the
   reviewer's findings verbatim.
 - Round 5 still red → stop, present the diff, findings and rulings, ask.
-- The spec loopback cap (≤2, [quick-dev.md](quick-dev.md) step 4) is counted separately and resets this counter.
+- The spec loopback cap (≤2, [flow.md](flow.md) step 3) is counted separately and resets this counter.
 
 ## Invariants
 
-- A reviewer never edits; it returns findings in `dev-verify` format.
+- A reviewer never edits; it returns findings in `dev-review` format.
 - Explore agents return distilled `file:line` lines with one line of meaning each; the main session reads the cited
   lines, not whole files.
 - A subagent's "done" is a claim: verify with `git diff` or command output before writing the ledger line.
 
 ## Herdr
 
-When `howls-herdr` is installed and `HERDR_ENV=1`, the build (steps 3–5) of an M/L run may go to a herdr team
-instead of subagents (hub rule 14). howls-herdr owns roles, panes, worker plan approval and the diff audit; the hub
-keeps the ledger and every rule of this file still applies to what comes back.
+When `pm-herdr` (plugin howls-herdr) is installed and `HERDR_ENV=1`, an M/L run may hand step 3–4 to a herdr team:
+Gate 1 shows `executor: pm-herdr` in the plan's `## Team` block and approves it with the plan (no second gate).
+After approval, load `pm-herdr` and follow its "pm-orchestrate contract" section — the only definition of inputs,
+ledger writes and the `### Return — herdr <slug>` block; then continue at step 5 (Gate 2). A ledger `next:` starting
+with `herdr:` resumes through `pm-herdr`.

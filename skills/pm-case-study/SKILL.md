@@ -1,24 +1,28 @@
 ---
-name: pm-study
-description: 'Experience base for a project: recalls past lessons before a run, records one observed mistake
+name: pm-case-study
+description: 'PM role, experience base for a project: recalls past lessons before a run, records one observed mistake
   ("record this lesson", "ghi lại bài học"), runs the end-of-run retro ("what did we learn", "retro", "rút kinh
   nghiệm") and promotes a proven case to the project CLAUDE.md pitfalls. Cases are short classified rules under
   `.howl/pm/study/` (Trigger, Root cause, Fix, Rule, Evidence), never narratives. Commands: `recall` · `search` ·
-  `record` · `retro <slug>` · `promote <id>`. Not for: writing specs, code or tests; reviewing a diff (dev-verify);
-  mapping the codebase (dev-learn); anything derivable by reading the repo.'
+  `record` · `retro <slug>` · `promote <id>`. Not for: writing an SRS (ba-srs), code (dev-implement) or tests
+  (tester-testcase); reviewing a diff (dev-review); mapping the codebase (dev-codemap); turning cases into project
+  skills (pm-evolve); anything derivable by reading the repo.'
 argument-hint: "recall | search | record | retro <slug> | promote <id>"
 ---
-# pm-study
+# pm-case-study
+
+Project overrides: when `.claude/skills/pm-case-study-x-*/SKILL.md` exists in the project, read it first; its rules
+win over this file.
 
 Experience base. Every case is a rule that changes how Claude must behave in this repo or on this stack, with a
-source ref — not a narrative of how something was solved once. `pm-hub` runs `recall` at run start and `retro` at
-run end; everything else is on demand. Works standalone when `pm-hub` is not used.
+source ref — not a narrative of how something was solved once. `pm-orchestrate` runs `recall` at run start and
+`retro` at run end; everything else is on demand. Works standalone when `pm-orchestrate` is not used.
 
 ## When to use
 - Run start: `recall <intent|area|paths>`; before touching an area listed in `.howl/pm/study/index.md`.
 - Run end when a trigger fired (rule 1): `retro <slug>`.
 - A mistake was just observed and corrected: `record`.
-- Not for: review findings (`dev-verify`), the project map (`dev-learn`), or anything readable from the repo.
+- Not for: review findings (`dev-review`), the project map (`dev-codemap`), or anything readable from the repo.
 
 ## Input / Output
 Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. Case ids are `<area>-<slug>`.
@@ -33,7 +37,7 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
 
 - **`retro`**: the ledger is `.howl/pm/runs/<slug>.md` or `.howl/pm/runs/done/<slug>.md`; the diff is
   `git diff <baseline_commit>..HEAD`. Without a ledger (standalone use), the sources are the conversation and the
-  diff. The last line is `study: <ids | nothing to record>`, copied by the hub.
+  diff. The last line is `study: <ids | nothing to record>`, copied by `pm-orchestrate`.
 - **`promote`**: adds `- <Rule line> (case <id>)` under a `## Pitfalls` heading of the project `CLAUDE.md` (create the
   heading when missing); shows the diff before writing; never rewrites other sections.
 
@@ -82,5 +86,6 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
 - Cases, one sub-bullet each: `id · type · area · confidence · new | updated (recurrence n) | deprecated`.
 - Follow-through on recalled cases: applied / ignored (ids).
 - Promote candidates (ids), or none.
+- Evolve candidates (clusters or recurring cases per `pm-evolve` rule 1) → suggest `pm-evolve scan`, or none.
 
 `study: <ids | nothing to record>` — always one line, last.

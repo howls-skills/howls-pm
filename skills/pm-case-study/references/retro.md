@@ -9,9 +9,9 @@ Run when at least one trigger of SKILL.md rule 1 is true; otherwise print `study
 
 | Trigger | Where to look |
 | --- | --- |
-| `block` finding | ledger `## Evidence` review lines; `dev-verify` output |
+| `block` finding | ledger `## Evidence` review lines; `dev-review` output |
 | Test failing after GREEN | task lines with a second RED, the test log |
-| `intent_gap` / `bad_spec` loopback | ledger review classes; spec Change log |
+| `intent_gap` / `bad_spec` loopback | ledger review classes; SRS change log |
 | Ruling | ledger `## Rulings` |
 | Runtime error in verify | verify output, stack traces |
 | User correction | the conversation: "no, …", "that is wrong", "use X instead", a reverted edit |

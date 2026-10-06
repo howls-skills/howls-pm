@@ -15,18 +15,19 @@ someone who was not in the session and is written as prose.
 - Shorter than 30 lines; more → cut detail into a file the block names.
 - Never "should work" / "probably": every claim carries its command and exit code.
 
-Blocks in use: `Recall`, `Resume`, `Handoff`, `Done`.
+Blocks in use: `Recall`, `Resume`, `Handoff`, `Return`, `Done`.
 
 ## Lines that stay one line (grep targets)
 - Ledger header keys: `step:`, `task:`, `next:`, `updated:`, `started:`, `finished:`, `changelog:`.
 - Evidence lines: `TEST-FIRST: …`, `RED: <cmd> exit <n> · <n> failed`, `GREEN: <cmd> exit 0 · <n> passed`.
 - `study: <ids | nothing to record>`, `recall: none`, the count line `block N · should N · nit N`.
 - One row per entry in `.howl/pm/study/index.md` and `.howl/pm/runs/done/INDEX.md`.
-- A ledger task line: `- task <n> · <state> · <TC ids | no logic>`; evidence and files are sub-bullets.
+- A ledger task line: `- task <n> · <state> · <SRS rows | no logic>`; evidence and files are sub-bullets.
+- A ledger batch line: `- bug-NN → <dev owner> · fix-NN → tester · <open n · verified n · reopened n>`.
 - A table only when it has ≤5 columns and every cell is ≤ ~60 characters.
 
 ## Documents are prose
-- Narrative sections (spec Intent/Problem/Approach/Boundaries, plan Goal, ledger Rulings and Handoff `watch out`,
+- Narrative sections (plan Goal, ledger Rulings and Handoff `watch out`,
   deferred `summary`, study case lines) are complete sentences for a reader outside the session.
 - No telegraphic fragments chained with `—`, `·` or `;`; no invented abbreviations.
 - A compressed reply style (caveman, "be brief") governs console output only, never a file, a commit message or a
