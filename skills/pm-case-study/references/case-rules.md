@@ -35,8 +35,12 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 ### Body
 
 - **Trigger** — what a future run will see: exact error fragment, symptom, file types, symbols. Written for grep.
+  A failure with no visible symptom (silent data leak, wrong totals) says `no visible symptom` first — that is
+  the most important fact about it.
 - **Root cause** — one sentence; the mechanism, not the timeline.
 - **Fix** — ≤5 lines: the command, code pointer or config key. No diff dumps.
+- **Sweep** — one grep/SQL command that finds other places with the same mechanism, or `none` when the cause
+  is truly single-site. `dev-bugfix` runs it after the fix; recurrence of the bug is stopped here, not by the Fix.
 - **Rule** — one imperative line naming the alternative (`Use X, not Y`; `Run A before B`). It is copied into the
   index and into `CLAUDE.md` on promote, so it must stand alone.
 - **Evidence** — at most 3 refs, newest first (commit, test name, finding, `see <id>`); an update replaces the oldest.
@@ -57,6 +61,7 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 **Significance** and **quality** are listed in the SKILL.md rules 2–3. Additionally for quality:
 
 - The Trigger holds at least one greppable token.
+- A `bug` or `gotcha` case has a Sweep command or `none`.
 - Every frontmatter key is present, with an allowed value.
 - Not a narrative: no "we tried", no timeline.
 

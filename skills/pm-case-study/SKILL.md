@@ -3,7 +3,7 @@ name: pm-case-study
 description: 'PM role, experience base for a project: recalls past lessons before a run, records one observed mistake
   ("record this lesson", "ghi lại bài học"), runs the end-of-run retro ("what did we learn", "retro", "rút kinh
   nghiệm") and promotes a proven case to the project CLAUDE.md pitfalls. Cases are short classified rules under
-  `.howl/pm/study/` (Trigger, Root cause, Fix, Rule, Evidence), never narratives. Commands: `recall` · `search` ·
+  `.howl/pm/study/` (Trigger, Root cause, Fix, Sweep, Rule, Evidence), never narratives. Commands: `recall` · `search` ·
   `record` · `retro <slug>` · `promote <id>`. Not for: writing an SRS (ba-srs), code (dev-implement) or tests
   (tester-testcase); reviewing a diff (dev-review); mapping the codebase (dev-codemap); turning cases into project
   skills (pm-evolve); anything derivable by reading the repo.'

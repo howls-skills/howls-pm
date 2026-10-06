@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.1.0] - 2026-10-07
+
+### Added
+
+- `pm-case-study`: case có thêm trường **Sweep**, là lệnh grep/SQL tìm chỗ khác dính cùng cơ chế lỗi (hoặc `none`). Case `bug`/`gotcha` bắt buộc có Sweep. Trigger của lỗi không có triệu chứng ghi rõ `no visible symptom`.
+
 ## [2.0.0] - 2026-10-07
 
 ### Changed
