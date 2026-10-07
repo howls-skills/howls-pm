@@ -79,6 +79,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | task code · review · bug fix · docs | Dev · `dev-implement`, `dev-review`, `dev-bugfix`, `dev-docs` (howls-dev) |
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
+| bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
 | team execution | `pm-herdr` (howls-herdr), when installed and `HERDR_ENV=1` ([references/delegation.md](references/delegation.md#herdr)) |
 
 Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in

@@ -2,6 +2,19 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.2.0] - 2026-10-07
+
+### Added
+
+- Skill `pm-bug-sync` (vai PM, chỉ chạy khi bạn yêu cầu):
+  - `export [<slug>|all]`: gộp batch bug + batch fix (join theo số batch + `Testcase_ID`) thành `.howl/pm/exports/bugs-<yyyy-mm-dd>.xlsx` qua `scripts/export_bugs.py` (openpyxl; có `--json`, `--self-check`).
+  - `jira [--dry-run]`: bug có `Source` = `jira:<KEY>` được chuyển trạng thái Jira theo `jira.status_map` (mặc định `fixed: In Review`, `verified: Done`, `reopened: Reopened`) và thêm comment (root cause, file sửa, regression test, evidence). In bảng dự kiến và hỏi xác nhận một lần trước khi ghi; bỏ qua khi Jira đã ở trạng thái đích. Atlassian MCP trước, không có thì REST v3 với `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`. Kết quả ghi vào `.howl/pm/exports/jira-sync-<yyyy-mm-dd>.md`.
+- Batch bug (`pm-orchestrate/references/handoff.md`) có cột cuối `Source` (`-` hoặc `jira:<KEY>`), chỉ tester ghi theo brief/bạn; batch cũ thiếu cột vẫn hợp lệ (coi là `-`).
+
+### Changed
+
+- `pm-orchestrate`: bảng dispatch thêm dòng `bug export · Jira sync` → `pm-bug-sync`, chỉ khi bạn yêu cầu.
+
 ## [2.1.0] - 2026-10-07
 
 ### Added

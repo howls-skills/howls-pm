@@ -25,9 +25,9 @@ stay under `testlog_dir`). `NN` is two digits, increasing per project, never reu
 - feature: <feature slug> · build: <commit sha or deploy id> · env: <test | local>
 - created: <yyyy-mm-dd hh:mm> · tester: <name>
 
-| Testcase_ID | Severity | Title | Steps | Expected | Actual | Evidence path | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-012 | block | <one line> | 1. … 2. … | <observable result> | <observable result> | .howl/tester/evidence/<file> | open |
+| Testcase_ID | Severity | Title | Steps | Expected | Actual | Evidence path | Status | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TC-012 | block | <one line> | 1. … 2. … | <observable result> | <observable result> | .howl/tester/evidence/<file> | open | - |
 ```
 
 - `Severity`: `block` (feature unusable or data wrong) · `major` (works with a wrong result or a workaround) ·
@@ -36,6 +36,8 @@ stay under `testlog_dir`). `NN` is two digits, increasing per project, never reu
 - Only the tester edits this column (the dev writes its own fix batch, never the bug batch); a `reopened` row
   returns in the next routing round.
 - Steps are blackbox (UI actions, HTTP calls); no code locations.
+- `Source`: `-`, or `jira:<KEY>` when the bug comes from a Jira ticket; a batch without the column reads as `-`
+  (older batches stay valid). Only the tester writes it, from the brief or the user; `pm-bug-sync` reads it.
 
 ## Fix batch — `.howl/dev/fixes/fix-NN.md`
 
