@@ -80,7 +80,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
-| team execution | `pm-herdr` (howls-herdr), when installed and `HERDR_ENV=1` ([references/delegation.md](references/delegation.md#herdr)) |
+| team execution (every role step) | `pm-herdr` (howls-herdr), when installed and `HERDR_ENV=1` ([references/delegation.md](references/delegation.md#herdr)) |
 
 Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in
 the session's available skills.
@@ -127,8 +127,9 @@ Load only the file you need.
    (manifest scripts, `Makefile`, `CLAUDE.md` / `AGENTS.md`). Never guess a command.
 10. Changelog gate: a run with a user-visible change is not done until `dev-docs` wrote its `[Unreleased]` bullets.
 11. Prod deploy, rollback, push, tag and publish happen only after the user confirms, even when DevOps is on.
-12. Herdr: when `pm-herdr` is installed and `HERDR_ENV=1`, offer it at Gate 1 for M/L
-    ([references/delegation.md](references/delegation.md#herdr)); otherwise subagents, silently. Never re-implement it.
+12. Herdr: when `pm-herdr` is installed and `HERDR_ENV=1`, offer it right after sizing for M/L, before step 1; it then
+    runs every role step ([references/delegation.md](references/delegation.md#herdr)). Otherwise subagents, silently.
+    Never re-implement it.
 
 ## Repo constraints
 - Never commit, push, deploy, publish, migrate a real database or touch a running environment unless the user asks.

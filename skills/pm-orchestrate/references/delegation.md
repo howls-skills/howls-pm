@@ -64,8 +64,11 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 
 ## Herdr
 
-When `pm-herdr` (plugin howls-herdr) is installed and `HERDR_ENV=1`, an M/L run may hand step 3–4 to a herdr team:
-Gate 1 shows `executor: pm-herdr` in the plan's `## Team` block and approves it with the plan (no second gate).
-After approval, load `pm-herdr` and follow its "pm-orchestrate contract" section — the only definition of inputs,
-ledger writes and the `### Return — herdr <slug>` block; then continue at step 5 (Gate 2). A ledger `next:` starting
-with `herdr:` resumes through `pm-herdr`.
+When `pm-herdr` (plugin howls-herdr) is installed and `HERDR_ENV=1`, an M/L run picks `executor: subagents | pm-herdr`
+right after sizing (step 0, one question), before step 1. With `pm-herdr`, every step handed to a role runs in a herdr
+pane instead of a subagent: BA from step 1, Dev/Tester/DevOps in steps 3–4, docs and report; one pane per role
+instance, closed when that role's assignment is done. Gate 1 confirms the choice in the plan's `## Team` block (no
+second gate) and the ledger `team:` line records it. Load `pm-herdr` and follow its "pm-orchestrate contract" section
+— the only definition of inputs, ledger writes and the `### Return — herdr <slug>` block; then continue at step 5
+(Gate 2). A ledger `next:` starting with `herdr:` resumes through `pm-herdr`. `pm-herdr`'s direct-dev entry may hand a
+task back here (no SRS and a `hard` task) to run the full flow.

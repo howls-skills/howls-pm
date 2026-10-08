@@ -13,6 +13,8 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 5. Clarify: ask only what changes the plan, as one numbered list. Unanswered after one re-ask → apply the stated
    default and record a `Ruling:`. Several independent goals → offer to split; extras go to `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
+7. M/L with `pm-herdr` installed and `HERDR_ENV=1` → ask `executor: subagents | pm-herdr` now; it applies from step 1
+   ([delegation.md](delegation.md#herdr)).
 
 ## Step 1 · Analyse (BA) and split (PM)
 
@@ -32,7 +34,7 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 
 `EnterPlanMode` with a summary linking the SRS and design drafts, the task plan, and the team switches:
 `tester: off | happy | normal | carefully` (M/L default `normal`, or `.howls-tester.json` `level`), `devops: on | off`
-(on when `.howl/config.yaml` has `envs:`), `executor: subagents | pm-herdr`. `ExitPlanMode` = approval.
+(on when `.howl/config.yaml` has `envs:`), `executor` as chosen in step 0. `ExitPlanMode` = approval.
 
 After approval, before any code: SRS, design and plan → `status: approved`; ledger →
 `.howl/pm/runs/<slug>.md` ([../templates/run-ledger.template.md](../templates/run-ledger.template.md)) with
@@ -52,7 +54,7 @@ Three tracks start together; the PM routes between them and never blocks one tra
   4. Another dev runs `dev-review`; findings route through the PM (classes below).
   5. Merge, then `devops-deploy` to test + `devops-monitor` (DevOps off: the PM writes the local run command in the
      ledger). A feature whose tasks are all merged and deployed → ledger `ready`.
-  6. Dev panes or agents that finished their tasks wait for bug batches; they take no new scope.
+  6. A dev that finished its tasks takes no new scope; a later bug batch goes to a fresh brief (a herdr pane closes as soon as its role is done).
 - **Tester** (when on): `tester-testcase` from the approved SRS at the Gate 1 level (never from code), then
   `tester-run` on each `ready` feature, results written case by case, bugs grouped into a batch
   ([handoff.md](handoff.md)). Several modules → one tester per module, one checklist file each.

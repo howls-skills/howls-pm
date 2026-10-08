@@ -2,6 +2,18 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.3.0] - 2026-10-08
+
+### Changed
+
+- `pm-orchestrate`: `executor: subagents | pm-herdr` được chọn ngay sau sizing (bước 0) cho run M/L, trước bước 1, rồi Gate 1 xác nhận trong `## Team` và ghi vào ledger.
+- `pm-herdr` là kênh thực thi cho mọi bước giao vai (BA từ bước 1, Dev/Tester/DevOps bước 3–4, docs, report): mỗi vai một pane, đóng khi vai xong việc.
+- Cửa gọi thẳng dev của `pm-herdr` có thể trả task về `pm-orchestrate` (không có SRS và task khó) để chạy full flow.
+
+### Removed
+
+- Trường `battle: yes | no` trong mẫu task plan.
+
 ## [2.2.0] - 2026-10-07
 
 ### Added

@@ -15,7 +15,7 @@ PM không viết SRS, design, code, test hay deploy: việc của từng vai do 
 
 Cỡ việc: **S** sửa trong hàm/component có sẵn (luồng ngắn, plan 3 dòng) · **M** thêm một màn hình/endpoint, ≤5 file · **L** module mới, luồng trạng thái, schema, nhiều module.
 
-Khi có `pm-herdr` (plugin howls-herdr) và `HERDR_ENV=1`, Gate 1 có thể chọn `executor: pm-herdr`: build, test, vòng batch chạy bằng các pane Herdr; hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-herdr.
+Khi có `pm-herdr` (plugin howls-herdr) và `HERDR_ENV=1`, run M/L chọn `executor: pm-herdr` ngay sau bước sizing (Gate 1 xác nhận): mọi bước giao vai (BA, Dev, Tester, DevOps, docs, report) chạy bằng pane Herdr, mỗi vai một pane, đóng khi vai xong việc; gọi thẳng dev qua `pm-herdr` mà không có SRS và task khó thì được trả về `pm-orchestrate` chạy full flow. Hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-herdr.
 
 ## Đặt tên skill (hiến pháp ở `pm-evolve/references/constitution.md`)
 
