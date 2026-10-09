@@ -2,6 +2,16 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [3.0.0] - 2026-10-09
+
+### Changed
+
+- **BREAKING:** `pm-orchestrate` mặc định `executor: pm-herdr` cho mọi run (mọi cỡ, kể cả S), không hỏi; chỉ khi herdr không sẵn (thiếu `HERDR_ENV=1` hoặc chưa cài `pm-herdr`) mới báo thiếu gì và hỏi có dùng subagents không.
+
+### Fixed
+
+- `pm-orchestrate` không nhận ra herdr dù đã cài howls-herdr: bước 0.7 nay luôn chạy `printenv HERDR_ENV` và nhận skill `pm-herdr` cả khi có prefix plugin (`howls-herdr:pm-herdr`); không còn lặng lẽ chuyển sang subagents.
+
 ## [2.5.0] - 2026-10-09
 
 ### Added

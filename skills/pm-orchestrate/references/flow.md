@@ -14,8 +14,12 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 5. Clarify: ask only what changes the plan, as one numbered list. Unanswered after one re-ask → apply the stated
    default and record a `Ruling:`. Several independent goals → offer to split; extras go to `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
-7. M/L with `pm-herdr` installed and `HERDR_ENV=1` → ask `executor: subagents | pm-herdr` now; it applies from step 1
-   ([delegation.md](delegation.md#herdr)).
+7. Herdr check (always run it, never skip): `printenv HERDR_ENV` via Bash, and look in the session's available skills
+   for a name ending in `pm-herdr` (it may carry a plugin prefix, e.g. `howls-herdr:pm-herdr`).
+   - Both present → `executor: pm-herdr` by default, every size, no question; it applies from step 1
+     ([delegation.md](delegation.md#herdr)).
+   - Either missing → ask once, naming what is missing (`HERDR_ENV unset: run inside herdr` or `pm-herdr not
+     installed`): `executor: subagents` or stop so the user can start herdr. Never fall back silently.
 
 ## Step 1 · Analyse (BA) and split (PM)
 
