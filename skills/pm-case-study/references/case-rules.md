@@ -29,7 +29,8 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 
 - **`type`**: `bug` = wrong code; `gotcha` = correct-looking code that fails on this stack; `lesson` = process or
   behaviour; `pattern` = a working shape to reuse; `decision` = a ruling the next run will face again.
-- **`status`**: `open` = fix not yet verified; `resolved` = verified; `promoted` = in the `CLAUDE.md` pitfalls;
+- **`status`**: `open` = fix not yet verified; `resolved` = verified; `promoted` = in the `AGENTS.md` known pitfalls
+  (or `CLAUDE.md` `## Pitfalls` without a `howl:context` block);
   `evolved` = folded into a project skill by `pm-evolve` (`source` names it); `deprecated` = superseded or wrong.
 
 ### Body
@@ -42,7 +43,7 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 - **Sweep** — one grep/SQL command that finds other places with the same mechanism, or `none` when the cause
   is truly single-site. `dev-bugfix` runs it after the fix; recurrence of the bug is stopped here, not by the Fix.
 - **Rule** — one imperative line naming the alternative (`Use X, not Y`; `Run A before B`). It is copied into the
-  index and into `CLAUDE.md` on promote, so it must stand alone.
+  index and into the `AGENTS.md` known pitfalls on promote, so it must stand alone.
 - **Evidence** — at most 3 refs, newest first (commit, test name, finding, `see <id>`); an update replaces the oldest.
 
 ## Confidence

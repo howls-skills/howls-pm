@@ -10,6 +10,7 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
    re-plan. `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning.
+   No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
 5. Clarify: ask only what changes the plan, as one numbered list. Unanswered after one re-ask → apply the stated
    default and record a `Ruling:`. Several independent goals → offer to split; extras go to `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
@@ -19,8 +20,10 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 ## Step 1 · Analyse (BA) and split (PM)
 
 - **BA**: `ba-srs` (read an existing SRS or write one) then `ba-design` (modules, API conventions, ADRs), both
-  `status: draft`. A request carrying an error or a regression gets the reproduction and the suspected area in the
-  SRS input; the root cause belongs to `dev-bugfix`.
+  `status: draft`. A feature with new or changed screens → `ba-ui` adds to `DESIGN.md` only the tokens, components
+  and screen patterns this feature uses (`ba-ui` missing → skip, SKILL.md fallback); the diff is approved at
+  Gate 1. A request carrying an error or a regression gets the reproduction and the suspected area in the SRS
+  input; the root cause belongs to `dev-bugfix`.
 - **PM**: the task plan from [../templates/plan.template.md](../templates/plan.template.md): tasks taken from the
   design, each with owner role, tier, wave, dependencies, the files the design names and the SRS rows it satisfies;
   the dependency graph decides waves (tasks in one wave share no file).
@@ -32,8 +35,8 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 
 ## Step 2 · Gate 1
 
-`EnterPlanMode` with a summary linking the SRS and design drafts, the task plan, and the team switches:
-`tester: off | happy | normal | carefully` (M/L default `normal`, or `.howls-tester.json` `level`), `devops: on | off`
+`EnterPlanMode` with a summary linking the SRS and design drafts, the `DESIGN.md` diff (when `ba-ui` ran), the task
+plan, and the team switches: `tester: off | happy | normal | carefully` (M/L default `normal`, or `.howls-tester.json` `level`), `devops: on | off`
 (on when `.howl/config.yaml` has `envs:`), `executor` as chosen in step 0. `ExitPlanMode` = approval.
 
 After approval, before any code: SRS, design and plan → `status: approved`; ledger →

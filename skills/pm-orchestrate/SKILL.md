@@ -7,8 +7,9 @@ description: 'PM role: plans and orchestrates any software change in any stack a
   keeps a git-tracked run ledger under `.howl/pm/runs/`, resumes interrupted runs and ends with a done report. Use for
   a feature, bug fix, refactor or multi-step change before anything is written; triggers include "pm", "plan and
   build", "làm tính năng", "sửa bug này", "resume the run", "tiếp tục run". Commands: none (invoke by name). Not for:
-  writing the SRS or design (ba-srs, ba-design), code (dev-implement, dev-bugfix), test cases or test runs
-  (tester-testcase, tester-run), deploys (devops-deploy), lessons (pm-case-study), project skills (pm-evolve).'
+  writing the SRS or design (ba-srs, ba-design, ba-ui), code (dev-implement, dev-bugfix), test cases or test runs
+  (tester-testcase, tester-run), deploys (devops-deploy), lessons (pm-case-study), project skills (pm-evolve), the
+  AGENTS.md context block (pm-init).'
 ---
 # pm-orchestrate
 
@@ -57,9 +58,11 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 - Both flows: [references/flow.md](references/flow.md).
 
 ## Flow (summary; steps in [references/flow.md](references/flow.md))
-0. Recall (`pm-case-study recall`) → size.
-1. BA: `ba-srs` + `ba-design` (S: skipped unless a rule or field is open). PM: task plan + dependency graph.
-2. **Gate 1** (user): SRS + design + task plan + Tester level `happy | normal | carefully` or off + DevOps on/off.
+0. Recall (`pm-case-study recall`) → size. No `howl:context` block in `AGENTS.md` → suggest `pm-init context` once.
+1. BA: `ba-srs` + `ba-design` (S: skipped unless a rule or field is open); new or changed screens → also `ba-ui`
+   adds to `DESIGN.md` only what this feature uses. PM: task plan + dependency graph.
+2. **Gate 1** (user): SRS + design (+ `DESIGN.md` diff) + task plan + Tester level `happy | normal | carefully` or
+   off + DevOps on/off.
 3. In parallel: DevOps prepares the test environment; Dev runs every task (task plan → `dev-implement` → another dev's
    `dev-review` → merge → test deploy) and the PM marks the feature `ready`; Tester writes `tester-testcase` from the
    SRS and runs `tester-run` on every `ready` feature.
@@ -72,10 +75,11 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 ## Dispatch table
 | Step | Role · skill (plugin) |
 | --- | --- |
+| project context (`AGENTS.md` block) | PM · `pm-init` (howls-pm), suggested at step 0, never auto-run |
 | recall / retro | PM · `pm-case-study` (howls-pm) |
 | project skills | PM · `pm-evolve` (howls-pm), suggested after a retro, never inside a run |
 | codebase map | Dev · `dev-codemap` (howls-dev), when the map is missing or stale |
-| SRS · design | BA · `ba-srs`, `ba-design` (howls-ba) |
+| SRS · design · UI design (`DESIGN.md`) | BA · `ba-srs`, `ba-design`, `ba-ui` (howls-ba) |
 | task code · review · bug fix · docs | Dev · `dev-implement`, `dev-review`, `dev-bugfix`, `dev-docs` (howls-dev) |
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
@@ -91,6 +95,8 @@ the output, or brief a subagent acting as that role to produce the minimum below
 ledger and the done report.
 
 - **BA**: entities with fields, states, roles and ≤8 Given/When/Then rows; one paragraph naming the modules touched.
+- **BA UI** (`ba-ui` missing): skip the `DESIGN.md` step, note `fallback: ba-ui` in the ledger; devs follow the
+  existing screens.
 - **Dev**: failing test first, minimal code, a separate subagent reviews the diff; commands per rule 9.
 - **Tester**: one pass/fail line per acceptance row against the running app, with evidence.
 - **DevOps**: the PM writes how to run the app locally in the ledger; no deploy.

@@ -1,6 +1,6 @@
 # howls-pm
 
-Plugin Claude Code độc lập (4 skill trong `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`); marketplace `howls-skills` ở repo riêng: https://scm.howlpendragon.io.vn/howls-skills/howls-skills.git.
+Plugin Claude Code độc lập (5 skill trong `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init`); marketplace `howls-skills` ở repo riêng: https://scm.howlpendragon.io.vn/howls-skills/howls-skills.git.
 
 ## Nguồn version
 
@@ -22,6 +22,6 @@ Plugin Claude Code độc lập (4 skill trong `skills/`: `pm-orchestrate`, `pm-
 - Nội dung SKILL.md, reference, template: tiếng Anh. README, CHANGELOG, CLAUDE.md: tiếng Việt.
 - `SKILL.md` ≤ 200 dòng; chi tiết vào `references/`, mẫu vào `templates/`.
 - Không ghi tên dự án, URL, tên người, đường dẫn máy cụ thể, tech stack cụ thể vào skill: lệnh và cấu trúc lấy từ repo của người dùng hoặc `.howl/config.yaml`.
-- Tên skill theo hiến pháp `skills/pm-evolve/references/constitution.md` (`<vai>-<chức năng>`, vai `pm|ba|dev|tester|devops`); plugin khác tham chiếu theo tên: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync` (howls-pm); `pm-herdr` (howls-herdr); `ba-srs`, `ba-design` (howls-ba); `dev-codemap`, `dev-implement`, `dev-bugfix`, `dev-review`, `dev-docs` (howls-dev); `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester); `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops).
+- Tên skill theo hiến pháp `skills/pm-evolve/references/constitution.md` (`<vai>-<chức năng>`, vai `pm|ba|dev|tester|devops`); plugin khác tham chiếu theo tên: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init` (howls-pm); `pm-herdr` (howls-herdr); `ba-srs`, `ba-design`, `ba-ui` (howls-ba); `dev-codemap`, `dev-implement`, `dev-bugfix`, `dev-review`, `dev-docs` (howls-dev); `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester); `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops).
 - Bảng vai canonical ở `pm-orchestrate` `## Roles`; mỗi skill core có dòng nạp override `.claude/skills/<tên>-x-*` ngay dưới tiêu đề.
 - Một quy tắc chỉ nằm ở một skill; nơi khác link theo tên skill.

@@ -22,10 +22,10 @@ Owner map — the role and core whose rules the candidate is about:
 | Case is about | Role | Core candidates |
 | --- | --- | --- |
 | `backend`, `frontend`, `ui`, `api`, `db` code | dev | `dev-implement` · `dev-bugfix` · `dev-review` · `dev-codemap` |
-| SRS wording, business rules, architecture, ADRs | ba | `ba-srs` · `ba-design` |
+| SRS wording, business rules, architecture, ADRs, `DESIGN.md` | ba | `ba-srs` · `ba-design` · `ba-ui` |
 | `test` cases, test runs, evidence | tester | `tester-testcase` · `tester-run` · `tester-evidence` · `tester-report` |
 | `build`, `infra`, CI, deploy, release, monitoring | devops | `devops-pipeline` · `devops-deploy` · `devops-release` · `devops-monitor` |
-| `process`: planning, gates, routing, lessons | pm | `pm-orchestrate` · `pm-case-study` · `pm-herdr` |
+| `process`: planning, gates, routing, lessons, the `AGENTS.md` block | pm | `pm-orchestrate` · `pm-case-study` · `pm-init` · `pm-herdr` |
 
 Pick the core whose SKILL.md actually holds the rule at issue. Route, first match wins:
 

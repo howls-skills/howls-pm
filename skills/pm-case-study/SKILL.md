@@ -2,11 +2,12 @@
 name: pm-case-study
 description: 'PM role, experience base for a project: recalls past lessons before a run, records one observed mistake
   ("record this lesson", "ghi lại bài học"), runs the end-of-run retro ("what did we learn", "retro", "rút kinh
-  nghiệm") and promotes a proven case to the project CLAUDE.md pitfalls. Cases are short classified rules under
-  `.howl/pm/study/` (Trigger, Root cause, Fix, Sweep, Rule, Evidence), never narratives. Commands: `recall` · `search` ·
-  `record` · `retro <slug>` · `promote <id>`. Not for: writing an SRS (ba-srs), code (dev-implement) or tests
-  (tester-testcase); reviewing a diff (dev-review); mapping the codebase (dev-codemap); turning cases into project
-  skills (pm-evolve); anything derivable by reading the repo.'
+  nghiệm") and promotes a proven case to the project known pitfalls (`AGENTS.md` `howl:context` block). Cases
+  are short classified rules under `.howl/pm/study/` (Trigger, Root cause, Fix, Sweep, Rule, Evidence), never
+  narratives. Commands: `recall` · `search` · `record` · `retro <slug>` · `promote <id>`. Not for: writing an SRS
+  (ba-srs), code (dev-implement) or tests (tester-testcase); reviewing a diff (dev-review); mapping the codebase
+  (dev-codemap); turning cases into project skills (pm-evolve); installing the context block (pm-init); anything
+  derivable by reading the repo.'
 argument-hint: "recall | search | record | retro <slug> | promote <id>"
 ---
 # pm-case-study
@@ -33,13 +34,15 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
 | `search <query>` | Free text | ≤10 cases matched over the index and case bodies |
 | `record` | One mistake observed now: what broke, real cause, fix, source ref | One case file (new or updated) + index row |
 | `retro <slug>` | Run ledger, review findings, diff, test log, user corrections | ≤5 cases + index rows |
-| `promote <id>` | A case with `confidence: 0.7` | One pitfall line in the project `CLAUDE.md`; `status: promoted` |
+| `promote <id>` | A case with `confidence: 0.7` | One pitfall line in the project `AGENTS.md` block; `status: promoted` |
 
 - **`retro`**: the ledger is `.howl/pm/runs/<slug>.md` or `.howl/pm/runs/done/<slug>.md`; the diff is
   `git diff <baseline_commit>..HEAD`. Without a ledger (standalone use), the sources are the conversation and the
   diff. The last line is `study: <ids | nothing to record>`, copied by `pm-orchestrate`.
-- **`promote`**: adds `- <Rule line> (case <id>)` under a `## Pitfalls` heading of the project `CLAUDE.md` (create the
-  heading when missing); shows the diff before writing; never rewrites other sections.
+- **`promote`**: adds `- <Rule line> (case <id>)` under `## Known pitfalls` inside the `<!-- howl:context -->` block
+  of the project `AGENTS.md` (replacing the `- none yet` line); shows the diff before writing; never rewrites other
+  lines. No block → fallback: the same line under a `## Pitfalls` heading of the project `CLAUDE.md` (create the
+  heading when missing), and suggest `pm-init context`.
 
 ```md
 ### Recall — <intent>
@@ -75,7 +78,8 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
 8. Never delete a case: wrong or stale → `status: deprecated`; the replacing case names it in `supersedes`.
 9. `recall` returns ≤5 cases, strongest match first; an area-only match is not a hit.
    - When the claude-mem `mem-search` skill is installed, also search it; otherwise skip silently.
-10. `promote` requires `confidence: 0.7`; it never edits anything outside the project's `CLAUDE.md` `## Pitfalls`.
+10. `promote` requires `confidence: 0.7`; it edits only `## Known pitfalls` of the `AGENTS.md` `howl:context` block
+    (fallback without a block: the project's `CLAUDE.md` `## Pitfalls`), nothing else.
 11. Case bodies and the index are written in the language of the conversation; frontmatter keys and values English.
 
 ## Done report (< 30 lines)

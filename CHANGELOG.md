@@ -2,6 +2,19 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.5.0] - 2026-10-09
+
+### Added
+
+- Skill `pm-init` (`context [<dir>]`): tạo khung `.howl/` còn thiếu (`pm/runs/done/INDEX.md`, `pm/study/index.md`), chèn block quản lý `<!-- howl:context -->` … `<!-- /howl:context -->` vào `AGENTS.md` (cách làm việc, ràng buộc repo, lưu ý chạy/kiểm tra, known pitfalls) và block `@AGENTS.md` vào `CLAUDE.md`; không đổi nội dung ngoài marker, hiện diff trước khi ghi, marker lệch thì dừng, chạy lại không đổi gì; đề nghị chuyển `## Pitfalls` cũ của `CLAUDE.md` vào block (hỏi trước).
+- Template `pm-init/templates/AGENTS.template.md`.
+
+### Changed
+
+- `pm-case-study promote` ghi `- <Rule> (case <id>)` vào `## Known pitfalls` trong block `howl:context` của `AGENTS.md`; chưa có block thì vẫn ghi `## Pitfalls` của `CLAUDE.md` và gợi ý `pm-init context`.
+- `pm-orchestrate`: bước 0 gợi ý `pm-init context` một lần khi repo chưa có block `howl:context`; feature có màn hình mới/đổi thì bước BA chạy thêm `ba-ui` (howls-ba) bổ sung vào `DESIGN.md` đúng phần feature dùng, duyệt ở Gate 1; thiếu `ba-ui` thì bỏ qua và ghi `fallback: ba-ui`.
+- `pm-evolve`: bảng owner map thêm `pm-init` (pm) và `ba-ui` (ba).
+
 ## [2.4.0] - 2026-10-09
 
 ### Added
