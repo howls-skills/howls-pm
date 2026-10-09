@@ -4,12 +4,14 @@ description: 'PM role: coordinates project skills for every role so the team ada
   process without editing a core skill — scans `.howl/pm/study/` for recurring or proven cases, routes each to the
   owning role, has that role draft an override (`<core>-x-<slug>`, replaces rules of one core skill of its role) or a
   custom skill (`<role>-x-<slug>`, adds a capability), installs it into `<project>/.claude/skills/` after the user
-  approves, and after a core upgrade checks every project skill (applies / conflict / duplicate / orphan). Owns the
+  approves, after a core upgrade checks every project skill (applies / conflict / duplicate / orphan), and exports
+  installed project skills with their cases into a bundle that another project (or a restore) imports. Owns the
   skill constitution (naming, shape, role boundary). Commands: `scan [<tag|area>]` · `override <slug> --for <core>
-  [--from cases|brief]` · `custom <slug> --role <role> [--from cases|brief]` · `edit <name>` · `doctor [<dir>]`.
+  [--from cases|brief]` · `custom <slug> --role <role> [--from cases|brief]` · `edit <name>` · `doctor [<dir>]` ·
+  `export [<name>...|all] [--to <dir>]` · `import <bundle> [<name>...] [--force]`.
   Not for: recording cases or the retro (pm-case-study); running a feature (pm-orchestrate); editing core skills in
   their plugin repositories.'
-argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>]"
+argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
 ---
 # pm-evolve
 
@@ -26,6 +28,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 - A role needs a project-specific capability up front (a deploy recipe, a test data setup):
   `custom <slug> --role <role> --from brief`.
 - After a core plugin upgrade, or after installing a project skill: `doctor`.
+- Reuse project skills in another project of the same stack, or back them up: `export`, then `import` there.
 - Not for: recording a case (`pm-case-study`), editing a core skill (only its plugin repository does that).
 
 ## Input / Output
@@ -36,6 +39,8 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `custom <slug> --role <role> [--from cases\|brief]` | Member cases or a brief | Draft `.howl/<role>/evolve/<role>-x-<slug>/SKILL.md` → `[Y/E/N]` → installed |
 | `edit <name>` | An installed project skill | Re-drafted copy under `.howl/<role>/evolve/`, approved, copied back |
 | `doctor [<dir>]` | Project dir (default cwd), its project skills, the installed core skills | Table `skill · kind · core · verdict · evidence · decision` |
+| `export [<name>...\|all] [--to <dir>]` | Installed project skills, their member cases | Bundle dir (default `.howl/pm/exports/skills-<yyyy-mm-dd>/`) with `manifest.md` |
+| `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases |
 
 `<role>` is the first segment of the skill name (`pm | ba | dev | tester | devops`). Installed path:
 `<project>/.claude/skills/<name>/SKILL.md`.
@@ -46,6 +51,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | Naming, shape, role boundary of core, override and custom skills | [references/constitution.md](references/constitution.md) |
 | `scan` routing, `override`, `custom`, `edit` | [references/evolve.md](references/evolve.md) |
 | `doctor` | [references/doctor.md](references/doctor.md) |
+| `export`, `import` | [references/share.md](references/share.md) |
 | Blank project skill | [templates/project-skill.template.md](templates/project-skill.template.md) |
 | Any console block or `.howl/` document | [../pm-orchestrate/references/format.md](../pm-orchestrate/references/format.md) |
 
@@ -68,10 +74,13 @@ Load only the file you need.
    never edits a core skill or commits.
 9. A cluster whose members are all `scope: stack` → add `upstream candidate: <name>` to the report; a human may fold
    it into the core plugin. Nothing is sent.
+10. `import` runs the `doctor` checks against this project's core skills before the `[Y/E/N]`; a row verdict
+    `orphan`, `malformed name` or `role breach` is never installed. `export` never includes drafts, commits or sends.
 
 ## Done report (< 30 lines)
-One block headed `### Done — evolve` (or `### Done — doctor`):
+One block headed `### Done — evolve` (or `### Done — doctor`, `### Done — export`, `### Done — import`):
 - Command · candidates shown / chosen, or skills checked.
-- Route table `case · role · core · route · reason` (`scan`), or the doctor table.
+- Route table `case · role · core · route · reason` (`scan`), or the doctor table, or the import table.
 - Draft path · installed name (or draft only); upstream candidates.
-- Last line, one line: `evolve: <installed <name> | drafted | nothing>` or `doctor: ok | n items need you`.
+- Last line, one line: `evolve: <installed <name> | drafted | nothing>` or `doctor: ok | n items need you`, or
+  `export: <n> skills, <m> cases → <bundle>`, or `import: installed <n> · skipped <m> · blocked <k>`.

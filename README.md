@@ -10,7 +10,7 @@ PM không viết SRS, design, code, test hay deploy: việc của từng vai do 
 |---|---|---|
 | `pm-orchestrate` | "làm tính năng …", "sửa bug này", "pm", "plan and build", "tiếp tục run" | Recall → cỡ S/M/L → BA viết SRS + design → PM chia task → **Gate 1** (SRS + design + task plan + mức Tester `happy/normal/carefully` + bật DevOps) → Dev, Tester, DevOps song song → vòng batch bug/fix → **Gate 2** nghiệm thu → docs, release, retro, báo cáo Done. |
 | `pm-case-study` | "recall", "retro", "rút kinh nghiệm", "ghi lại bài học", "promote" | Nhắc lại tối đa 5 bài học trước run, ghi bài học sau lỗi, retro cuối run, đưa bài học đã kiểm chứng vào `## Pitfalls` của `CLAUDE.md` dự án, gợi ý `pm-evolve scan`. |
-| `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.claude/skills/`; `doctor` kiểm skill dự án sau khi nâng cấp core. Giữ hiến pháp đặt tên. |
+| `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor", "export skill", "import skill" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.claude/skills/`; `doctor` kiểm skill dự án sau khi nâng cấp core; `export` đóng gói skill dự án kèm case thành thư mục, `import` cài gói đó vào dự án khác (hoặc khôi phục) sau khi kiểm như `doctor`. Giữ hiến pháp đặt tên. |
 | `pm-bug-sync` | "export bug", "xuất danh sách bug", "sync jira", "cập nhật trạng thái bug lên Jira" | Chỉ chạy khi bạn yêu cầu. `export [<slug>\|all]`: gộp batch bug + fix thành `.howl/pm/exports/bugs-<ngày>.xlsx` (cần openpyxl). `jira [--dry-run]`: với bug có `Source` = `jira:<KEY>`, chuyển trạng thái Jira theo `jira.status_map` trong `.howl/config.yaml` và thêm comment; in bảng dự kiến, hỏi xác nhận một lần trước khi ghi. Dùng Atlassian MCP, không có thì REST với `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` từ biến môi trường. |
 
 Cỡ việc: **S** sửa trong hàm/component có sẵn (luồng ngắn, plan 3 dòng) · **M** thêm một màn hình/endpoint, ≤5 file · **L** module mới, luồng trạng thái, schema, nhiều module.
@@ -53,6 +53,6 @@ Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug
 .claude-plugin/plugin.json           version nguồn
 skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger)
 skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index)
-skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor), templates/ (project-skill)
+skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill)
 skills/pm-bug-sync/SKILL.md          xuất bug + đồng bộ Jira + references/ (jira), scripts/ (export_bugs.py)
 ```

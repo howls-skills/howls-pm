@@ -2,6 +2,14 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [2.4.0] - 2026-10-09
+
+### Added
+
+- `pm-evolve export [<name>...|all] [--to <dir>]`: đóng gói skill dự án đã cài (`*-x-*`) kèm case thành viên thành thư mục `.howl/pm/exports/skills-<yyyy-mm-dd>/` (`manifest.md`, `skills/`, `cases/`); quét secret/hostname trước khi ghi, không gồm draft.
+- `pm-evolve import <bundle> [<name>...] [--force]`: kiểm từng skill như `doctor` với core ở dự án đích (`orphan`/`malformed name`/`role breach` bị chặn), hỏi `[Y/E/N]` rồi cài vào `.claude/skills/`; case chưa có được thêm với `status: evolved`, case trùng id giữ bản đích; không ghi đè skill đã có trừ `--force`.
+- Reference `pm-evolve/references/share.md`.
+
 ## [2.3.0] - 2026-10-08
 
 ### Changed
