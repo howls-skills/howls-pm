@@ -24,7 +24,7 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 ## Step 1 · Analyse (BA) and split (PM)
 
 - **BA**: `ba-srs` (read an existing SRS or write one) then `ba-design` (modules, API conventions, ADRs), both
-  `status: draft`. A feature with new or changed screens → `ba-ui` adds to `DESIGN.md` only the tokens, components
+  `status: draft`. A feature with new or changed screens → `ba-ui` adds to `.howl/ba/DESIGN.md` only the tokens, components
   and screen patterns this feature uses (`ba-ui` missing → skip, SKILL.md fallback); the diff is approved at
   Gate 1. A request carrying an error or a regression gets the reproduction and the suspected area in the SRS
   input; the root cause belongs to `dev-bugfix`.

@@ -1,6 +1,7 @@
 # Share: export and import project skills
 
-Load for `export` and `import`. Moves installed project skills (and their member cases) between projects, or into a
+Load for `export` and `import`. Moves installed project skills (with their member cases
+and the UI design `.howl/ba/DESIGN.md`) between projects, or into a
 backup and back. A bundle is a plain directory; zip it yourself to send it. Shape and naming:
 [constitution.md](constitution.md).
 
@@ -11,13 +12,14 @@ backup and back. A bundle is a plain directory; zip it yourself to send it. Shap
   manifest.md          # header + one row per skill
   skills/<name>/       # the installed skill directory, copied whole
   cases/<id>.md        # member cases listed under ## Cases (none for a --from brief skill)
+  design/DESIGN.md     # copy of .howl/ba/DESIGN.md, when the project has one
 ```
 
 `manifest.md`:
 
 ```text
 # Project skills bundle
-exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, …
+exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, … · design: yes | no
 
 | name | kind | core | core_version | cases |
 | --- | --- | --- | --- | --- |
@@ -30,12 +32,12 @@ exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, …
 1. Select from `<project>/.claude/skills/*-x-*/` — the named skills, or every one for `all` (default). Drafts under
    `.howl/*/evolve/` are never exported.
 2. Parse each name per constitution §A; a malformed name is skipped and reported.
-3. Scan each skill and member case for secrets, hostnames, personal data (tokens, `password`, URLs, IPs, emails);
+3. Scan each skill, member case and `DESIGN.md` for secrets, hostnames, personal data (tokens, `password`, URLs, IPs, emails);
    a hit is shown to the user with the line, and the skill is exported only if they say so.
 4. Write the bundle to `--to <dir>`, default `.howl/pm/exports/skills-<yyyy-mm-dd>/` (append `-2`, `-3` when it
    exists). Member case ids come from the skill's `## Cases` table; a missing case file is reported, not fatal.
-   Core versions: [doctor.md](doctor.md) §1.
-5. Nothing is committed or sent. Reply line: `export: <n> skills, <m> cases → <bundle>`.
+   Core versions: [doctor.md](doctor.md) §1. `.howl/ba/DESIGN.md` exists → copy it to `design/DESIGN.md`.
+5. Nothing is committed or sent. Reply line: `export: <n> skills, <m> cases, design <yes|no> → <bundle>`.
 
 ## 2. Import (`import <bundle> [<name>...] [--force]`)
 
@@ -53,6 +55,8 @@ exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, …
    - copy `<bundle>/skills/<name>/` to `<project>/.claude/skills/<name>/`;
    - for each member case of an installed skill: id absent in `.howl/pm/study/cases/` → copy it with
      `status: evolved` and `source` += `import <bundle dir name>`, and add its index row (format:
-     `pm-case-study`); id present → keep the local case, report `case kept <id>`.
-5. Reply line: `import: installed <n> · skipped <m> · blocked <k>`; rows flagged `edit after` →
+     `pm-case-study`); id present → keep the local case, report `case kept <id>`;
+   - bundle has `design/DESIGN.md`: no `.howl/ba/DESIGN.md` here → copy it there; one exists → keep the local file,
+     report `design kept` (`--force` replaces it after showing the diff). Later edits go through `ba-ui`.
+5. Reply line: `import: installed <n> · skipped <m> · blocked <k> · design <copied|kept|none>`; rows flagged `edit after` →
    `pm-evolve edit <name>`; suggest `doctor`.

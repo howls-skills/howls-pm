@@ -5,7 +5,7 @@ description: 'PM role: coordinates project skills for every role so the team ada
   owning role, has that role draft an override (`<core>-x-<slug>`, replaces rules of one core skill of its role) or a
   custom skill (`<role>-x-<slug>`, adds a capability), installs it into `<project>/.claude/skills/` after the user
   approves, after a core upgrade checks every project skill (applies / conflict / duplicate / orphan), and exports
-  installed project skills with their cases into a bundle that another project (or a restore) imports. Owns the
+  installed project skills with their cases and `.howl/ba/DESIGN.md` into a bundle that another project (or a restore) imports. Owns the
   skill constitution (naming, shape, role boundary). Commands: `scan [<tag|area>]` · `override <slug> --for <core>
   [--from cases|brief]` · `custom <slug> --role <role> [--from cases|brief]` · `edit <name>` · `doctor [<dir>]` ·
   `export [<name>...|all] [--to <dir>]` · `import <bundle> [<name>...] [--force]`.
@@ -39,8 +39,8 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `custom <slug> --role <role> [--from cases\|brief]` | Member cases or a brief | Draft `.howl/<role>/evolve/<role>-x-<slug>/SKILL.md` → `[Y/E/N]` → installed |
 | `edit <name>` | An installed project skill | Re-drafted copy under `.howl/<role>/evolve/`, approved, copied back |
 | `doctor [<dir>]` | Project dir (default cwd), its project skills, the installed core skills | Table `skill · kind · core · verdict · evidence · decision` |
-| `export [<name>...\|all] [--to <dir>]` | Installed project skills, their member cases | Bundle dir (default `.howl/pm/exports/skills-<yyyy-mm-dd>/`) with `manifest.md` |
-| `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases |
+| `export [<name>...\|all] [--to <dir>]` | Installed project skills, their member cases, `.howl/ba/DESIGN.md` | Bundle dir (default `.howl/pm/exports/skills-<yyyy-mm-dd>/`) with `manifest.md` |
+| `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases + `DESIGN.md` |
 
 `<role>` is the first segment of the skill name (`pm | ba | dev | tester | devops`). Installed path:
 `<project>/.claude/skills/<name>/SKILL.md`.

@@ -60,7 +60,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 ## Flow (summary; steps in [references/flow.md](references/flow.md))
 0. Recall (`pm-case-study recall`) → size. No `howl:context` block in `AGENTS.md` → suggest `pm-init context` once.
 1. BA: `ba-srs` + `ba-design` (S: skipped unless a rule or field is open); new or changed screens → also `ba-ui`
-   adds to `DESIGN.md` only what this feature uses. PM: task plan + dependency graph.
+   adds to `.howl/ba/DESIGN.md` only what this feature uses. PM: task plan + dependency graph.
 2. **Gate 1** (user): SRS + design (+ `DESIGN.md` diff) + task plan + Tester level `happy | normal | carefully` or
    off + DevOps on/off.
 3. In parallel: DevOps prepares the test environment; Dev runs every task (task plan → `dev-implement` → another dev's
@@ -79,7 +79,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | recall / retro | PM · `pm-case-study` (howls-pm) |
 | project skills | PM · `pm-evolve` (howls-pm), suggested after a retro, never inside a run |
 | codebase map | Dev · `dev-codemap` (howls-dev), when the map is missing or stale |
-| SRS · design · UI design (`DESIGN.md`) | BA · `ba-srs`, `ba-design`, `ba-ui` (howls-ba) |
+| SRS · design · UI design (`.howl/ba/DESIGN.md`) | BA · `ba-srs`, `ba-design`, `ba-ui` (howls-ba) |
 | task code · review · bug fix · docs | Dev · `dev-implement`, `dev-review`, `dev-bugfix`, `dev-docs` (howls-dev) |
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |

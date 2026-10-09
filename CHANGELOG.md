@@ -2,6 +2,16 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [3.1.0] - 2026-10-09
+
+### Added
+
+- `pm-evolve export` đóng gói kèm `.howl/ba/DESIGN.md` vào `design/DESIGN.md` của bundle (quét secret như skill/case; manifest ghi `design: yes | no`); `import` chép vào `.howl/ba/DESIGN.md` khi dự án chưa có, đã có thì giữ bản local (`--force` thay sau khi xem diff).
+
+### Changed
+
+- `pm-orchestrate`, `pm-init` (template AGENTS.md), `pm-evolve`: tham chiếu design UI ở `.howl/ba/DESIGN.md` (theo howls-ba 3.0.0).
+
 ## [3.0.0] - 2026-10-09
 
 ### Changed

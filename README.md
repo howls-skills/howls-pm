@@ -37,7 +37,7 @@ Repo: https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git
 
 ```
 AGENTS.md                       block howl:context (pm-init); CLAUDE.md chỉ import @AGENTS.md
-DESIGN.md                       design UI, chỉ ba-ui (howls-ba) ghi, lớn dần theo màn hình
+ba/DESIGN.md                    design UI, chỉ ba-ui (howls-ba) ghi, lớn dần theo màn hình
 .howl/pm/plans/<slug>.md        task plan (task, tier, wave, phụ thuộc, Team: tester/devops/executor)
 .howl/pm/runs/<slug>.md         ledger run (task, feature ready, batch, ruling, bằng chứng)
 .howl/pm/runs/done/<slug>.md    ledger đã xong + INDEX.md

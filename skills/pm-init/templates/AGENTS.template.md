@@ -8,7 +8,7 @@
 - An open ledger in `.howl/pm/runs/*.md` means a run is unfinished: resume it per `pm-orchestrate`; do not re-plan.
 - Read `.howl/dev/project.md` before exploring the code; when it is missing, run `dev-codemap`.
 - Run `pm-case-study recall` (or check `.howl/pm/study/index.md`) before touching an area listed there.
-- UI work: read `DESIGN.md` first. Only `ba-ui` (howls-ba) writes it; it starts empty and grows as screens land.
+- UI work: read `.howl/ba/DESIGN.md` first. Only `ba-ui` (howls-ba) writes it; it starts empty and grows as screens land.
 - Project skills live in `.claude/skills/<core>-x-*` (override) and `<role>-x-*` (custom), per `pm-evolve`.
   - Never edit a core skill copy in place.
 - Principles: YAGNI, KISS, DRY, SOLID.
