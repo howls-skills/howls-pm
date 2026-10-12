@@ -8,7 +8,7 @@ skills installed now. Reads and reports first; nothing is written until the user
 Find the core's SKILL.md by its frontmatter name, first hit in this order:
 
 ```sh
-for d in "<root>/.claude/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache" "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+for d in "<root>/.agents/skills" "<root>/.claude/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache" "$HOME/.claude/skills" "$HOME/.agents/skills"; do
   grep -rlx --include=SKILL.md "name: <core>" "$d" 2>/dev/null
 done | sort -V | tail -1
 ```
@@ -18,7 +18,7 @@ three directories), else the SKILL.md frontmatter `metadata.version`, else `unkn
 
 ## 2. Project skills
 
-Glob `<root>/.claude/skills/*-x-*/SKILL.md`. Parse each directory name per constitution §A:
+Glob `<root>/.agents/skills/*-x-*/SKILL.md` and `<root>/.claude/skills/*-x-*` (layout: constitution §C). Parse each directory name per constitution §A:
 
 - left of the first `-x-` is a role (`pm | ba | dev | tester | devops`) → **custom** of that role;
 - left of the first `-x-` is a core name → **override** of that core;
@@ -45,6 +45,10 @@ Drafts under `.howl/*/evolve/` not yet installed → report `drafted, not instal
 
 **Every project skill**:
 
+- **old layout** — `.claude/skills/<name>` is a real directory, not a symlink.
+- **broken link** — `.claude/skills/<name>` is a symlink whose target is missing.
+- **missing link** — `.agents/skills/<name>/` has no `.claude/skills/<name>` symlink.
+
 - **missing hint** — the description lists ≥2 commands and there is no `argument-hint`, or the two lists differ.
 - **role breach** — an override whose core belongs to another role than its name's role, or a body that does
   another role's work (constitution §A role boundary).
@@ -61,11 +65,18 @@ Drafts under `.howl/*/evolve/` not yet installed → report `drafted, not instal
 | `malformed name` | not one of the constitution shapes | edit (rename) or delete |
 | `missing hint` | ≥2 commands without a matching `argument-hint` | edit |
 | `role breach` | crosses the role boundary | edit or delete |
+| `old layout` | real directory in `.claude/skills/` | move |
+| `broken link` | `.claude/skills/<name>` points nowhere | fix |
+| `missing link` | canonical dir without the Claude symlink | fix |
 
 Print one row per skill: `skill · kind · core · verdict · evidence · decision`. Every non-`applies` row goes into
-one question with keep / edit / delete per row.
+one question with keep / edit / delete (or move / fix) per row.
 
 - `edit` → `pm-evolve edit <name>`.
-- `delete` → remove `<root>/.claude/skills/<name>/`; each member case gets `status: resolved`,
+- `move` → `mkdir -p .agents/skills && git mv .claude/skills/<name> .agents/skills/<name>`, then the symlink per
+  constitution §C.
+- `fix` → `missing link`: create the symlink; `broken link`: remove it, then recreate it when `.agents/skills/<name>/`
+  exists (else report `orphan link removed`).
+- `delete` → remove `<root>/.agents/skills/<name>/` and the symlink `<root>/.claude/skills/<name>`; each member case gets `status: resolved`,
   `source` += `upstream <core>`, its index row rewritten.
 - `keep` → nothing.

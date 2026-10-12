@@ -3,8 +3,8 @@ name: pm-evolve
 description: 'PM role: coordinates project skills for every role so the team adapts to the project''s stack and
   process without editing a core skill — scans `.howl/pm/study/` for recurring or proven cases, routes each to the
   owning role, has that role draft an override (`<core>-x-<slug>`, replaces rules of one core skill of its role) or a
-  custom skill (`<role>-x-<slug>`, adds a capability), installs it into `<project>/.claude/skills/` after the user
-  approves, after a core upgrade checks every project skill (applies / conflict / duplicate / orphan), and exports
+  custom skill (`<role>-x-<slug>`, adds a capability), installs it into `<project>/.agents/skills/` (symlinked from
+  `.claude/skills/`) after the user approves, after a core upgrade checks every project skill (applies / conflict / duplicate / orphan), and exports
   installed project skills with their cases and `.howl/ba/DESIGN.md` into a bundle that another project (or a restore) imports. Owns the
   skill constitution (naming, shape, role boundary). Commands: `scan [<tag|area>]` · `override <slug> --for <core>
   [--from cases|brief]` · `custom <slug> --role <role> [--from cases|brief]` · `edit <name>` · `doctor [<dir>]` ·
@@ -43,7 +43,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases + `DESIGN.md` |
 
 `<role>` is the first segment of the skill name (`pm | ba | dev | tester | devops`). Installed path:
-`<project>/.claude/skills/<name>/SKILL.md`.
+`<project>/.agents/skills/<name>/SKILL.md` (canonical) + symlink `<project>/.claude/skills/<name>` (constitution §C).
 
 ## References to load
 | Situation | File |
@@ -53,7 +53,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `doctor` | [references/doctor.md](references/doctor.md) |
 | `export`, `import` | [references/share.md](references/share.md) |
 | Blank project skill | [templates/project-skill.template.md](templates/project-skill.template.md) |
-| Any console block or `.howl/` document | [../pm-orchestrate/references/format.md](../pm-orchestrate/references/format.md) |
+| Any console block or `.howl/` document | `pm-orchestrate` references/format.md |
 
 Load only the file you need.
 

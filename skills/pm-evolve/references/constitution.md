@@ -11,8 +11,8 @@ or checking any skill.
 | Kind | Shape | Example | Lives in |
 | --- | --- | --- | --- |
 | core | `<role>-<function>` | `dev-implement`, `tester-run` | its plugin (`howls-<role>`, or `howls-herdr` for `pm-herdr`) |
-| override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | `<project>/.claude/skills/` |
-| custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | `<project>/.claude/skills/` |
+| override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
+| custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
 
 - `<role>` ∈ `pm | ba | dev | tester | devops`.
 - `<function>` is a verb or noun naming the job, kebab-case, never containing `-x-`.
@@ -47,7 +47,7 @@ or checking any skill.
 
 - **Override-loading line**, right under the title, one line:
   "Project overrides: when `.claude/skills/<name>-x-*/SKILL.md` exists in the project, read it first; its rules win
-  over this file."
+  over this file." It reaches a project skill through its `.claude/skills/` symlink (§C), whichever agent reads it.
 - A core skill is read-only in a project: the only way to change core behaviour in a project is an override.
 - Rule numbers are append-only: change a rule's text in place, never delete or renumber (overrides cite `rule n`).
 - Protected rules — an override may not touch them; name them, never copy their text:
@@ -64,7 +64,10 @@ or checking any skill.
     with `--from brief`.
 - Runs inside the owning role's steps like any other skill; creates no new step and no new gate.
 - Cite a core rule by skill name and rule number (`dev-implement rule 4`), never by a path link.
-- Lives only in `<project>/.claude/skills/`; never copied into a plugin repository.
+- Lives only in `<project>/.agents/skills/<name>/` (canonical; codex and agy read it) plus a relative symlink
+  `<project>/.claude/skills/<name>` → `../../.agents/skills/<name>` (Claude reads it), created from the project root
+  with `mkdir -p .claude/skills && ln -s ../../.agents/skills/<name> .claude/skills/<name>`; both are git-tracked.
+  Never copied into a plugin repository.
 - **Override** (`<core>-x-<slug>`): exactly one core in the name, of the drafting role.
   - Frontmatter `supersedes:` lists `- rule <n>: "<fragment>"`, each fragment a verbatim ≤80-char slice of that core
     rule (`doctor` matches it with `grep -F`); an empty list means additive only.

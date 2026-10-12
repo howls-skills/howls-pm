@@ -29,7 +29,8 @@ exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, … · design: yes | no
 
 ## 1. Export (`export [<name>...|all] [--to <dir>]`)
 
-1. Select from `<project>/.claude/skills/*-x-*/` — the named skills, or every one for `all` (default). Drafts under
+1. Select from the canonical `<project>/.agents/skills/*-x-*/` (an `old layout` skill still in `.claude/skills/` is
+   read there; suggest `doctor`) — the named skills, or every one for `all` (default). Drafts under
    `.howl/*/evolve/` are never exported.
 2. Parse each name per constitution §A; a malformed name is skipped and reported.
 3. Scan each skill, member case and `DESIGN.md` for secrets, hostnames, personal data (tokens, `password`, URLs, IPs, emails);
@@ -48,11 +49,12 @@ exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, … · design: yes | no
    - `orphan`, `malformed name`, `role breach` → `blocked` (never installed);
    - `conflict`, `stale citation`, `missing hint` → `install`, flagged `edit after`;
    - `applies` / `duplicate` → `install` (`duplicate`: suggest skipping, the core already covers it);
-   - `<project>/.claude/skills/<name>/` exists → `exists` (skipped unless `--force` or the user says so).
+   - `<project>/.agents/skills/<name>/` or `<project>/.claude/skills/<name>` exists → `exists` (skipped unless `--force` or the user says so).
 3. Print `skill · kind · core · verdict · action`, then one question: `[Y]es · [E]dit (drop or force rows) · [N]o`.
    Bundle `core_version` ≠ installed version is evidence in the row, not a verdict.
 4. After `Yes`:
-   - copy `<bundle>/skills/<name>/` to `<project>/.claude/skills/<name>/`;
+   - copy `<bundle>/skills/<name>/` to `<project>/.agents/skills/<name>/` and create the `.claude/skills/<name>`
+     symlink (constitution §C);
    - for each member case of an installed skill: id absent in `.howl/pm/study/cases/` → copy it with
      `status: evolved` and `source` += `import <bundle dir name>`, and add its index row (format:
      `pm-case-study`); id present → keep the local case, report `case kept <id>`;

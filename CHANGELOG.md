@@ -2,6 +2,19 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [3.2.0] - 2026-10-12
+
+### Added
+
+- README: cài bằng `npx skills add` cho claude, codex, agy (theo dự án và `-g` toàn máy), kèm cách tạo `~/.gemini/config/skills.json` để agy đọc `~/.agents/skills`.
+- `pm-evolve doctor`: phát hiện skill dự án kiểu cũ (thư mục thật trong `.claude/skills/`) → đề nghị chuyển sang `.agents/skills/` + symlink (hỏi trước); báo symlink hỏng hoặc thiếu và sửa sau khi xác nhận.
+
+### Changed
+
+- `pm-evolve`: skill dự án (override, custom) cài bản gốc vào `<project>/.agents/skills/<tên>/` (codex, agy đọc trực tiếp) kèm symlink tương đối `.claude/skills/<tên>` → `../../.agents/skills/<tên>` cho Claude, cả hai commit vào git; `export`/`import`/`edit` dùng bản gốc, `import` tạo lại symlink. Dòng nạp override của skill core vẫn đọc `.claude/skills/<tên>-x-*` qua symlink.
+- `pm-bug-sync` chạy độc lập không cần thư mục plugin: script ở `<SKILL_DIR>/scripts/export_bugs.py`; bỏ các link `../` ra ngoài thư mục skill (`pm-bug-sync`, `pm-evolve`, `pm-init`).
+- Template `AGENTS.md` của `pm-init` ghi skill dự án ở `.agents/skills/` (symlink vào `.claude/skills/`).
+
 ## [3.1.0] - 2026-10-09
 
 ### Added

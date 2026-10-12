@@ -47,7 +47,7 @@ did not exist; the user's own text is never rewritten.
 | Situation | File |
 | --- | --- |
 | Building the `AGENTS.md` block or a new `AGENTS.md` | [templates/AGENTS.template.md](templates/AGENTS.template.md) |
-| Creating `.howl/pm/study/index.md` | [../pm-case-study/templates/index.template.md](../pm-case-study/templates/index.template.md) |
+| Creating `.howl/pm/study/index.md` | `pm-case-study` templates/index.template.md |
 
 ## Splice
 

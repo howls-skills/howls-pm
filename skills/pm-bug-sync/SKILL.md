@@ -11,6 +11,9 @@ argument-hint: "export [<slug>|all] | jira [--dry-run]"
 ---
 # pm-bug-sync
 
+`<SKILL_DIR>` = the directory containing this SKILL.md; `references/` and `scripts/` resolve from it, so the skill
+works without a plugin directory.
+
 Project overrides: when `.claude/skills/pm-bug-sync-x-*/SKILL.md` exists in the project, read it first; its rules
 win over this file.
 
@@ -24,7 +27,7 @@ references/format.md.
 - Not for: anything inside the fix loop; the PM routes batches through `pm-orchestrate`.
 
 ## Input / Output
-Script: `${CLAUDE_PLUGIN_ROOT}/skills/pm-bug-sync/scripts/export_bugs.py` (Python 3 + openpyxl; when `python3`
+Script: `<SKILL_DIR>/scripts/export_bugs.py` (Python 3 + openpyxl; when `python3`
 lacks openpyxl, use another interpreter that has it, or ask the user to install it; `--json` needs stdlib only).
 
 | Command | Input | Output |
@@ -44,7 +47,7 @@ lacks openpyxl, use another interpreter that has it, or ask the user to install 
 | Situation | File |
 | --- | --- |
 | `jira`: channel, credentials, status map, REST v3 calls, comment, idempotence, sync log | [references/jira.md](references/jira.md) |
-| Bug and fix batch formats, `Source` column | `pm-orchestrate` [references/handoff.md](../pm-orchestrate/references/handoff.md) |
+| Bug and fix batch formats, `Source` column | `pm-orchestrate` references/handoff.md |
 
 ## Jira flow
 1. Rows: `--json`, keep `Source` = `jira:<KEY>`; none → print `jira: no Jira-sourced bugs` and stop.

@@ -9,7 +9,8 @@
 - Read `.howl/dev/project.md` before exploring the code; when it is missing, run `dev-codemap`.
 - Run `pm-case-study recall` (or check `.howl/pm/study/index.md`) before touching an area listed there.
 - UI work: read `.howl/ba/DESIGN.md` first. Only `ba-ui` (howls-ba) writes it; it starts empty and grows as screens land.
-- Project skills live in `.claude/skills/<core>-x-*` (override) and `<role>-x-*` (custom), per `pm-evolve`.
+- Project skills live in `.agents/skills/<core>-x-*` (override) and `<role>-x-*` (custom), symlinked into
+  `.claude/skills/`, per `pm-evolve`.
   - Never edit a core skill copy in place.
 - Principles: YAGNI, KISS, DRY, SOLID.
 - Commands (lint, typecheck, build, test, coverage) come from `.howl/config.yaml` `commands:`, else from the repo.

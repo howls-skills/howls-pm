@@ -66,7 +66,7 @@ the file.
 
 ## 4. Approve
 
-One question: install into `<project>/.claude/skills/` — `[Y]es · [E]dit · [N]o`.
+One question: install into `<project>/.agents/skills/` (+ `.claude/skills/` symlink) — `[Y]es · [E]dit · [N]o`.
 
 - `Edit` → the role applies the user's change to the draft; ask again.
 - `No` → keep the draft, do nothing else.
@@ -75,8 +75,8 @@ One question: install into `<project>/.claude/skills/` — `[Y]es · [E]dit · [
 
 After `Yes`:
 
-1. Copy `.howl/<role>/evolve/<name>/` to `<project>/.claude/skills/<name>/` (refuse to overwrite unless the user
-   says so).
+1. Copy `.howl/<role>/evolve/<name>/` to `<project>/.agents/skills/<name>/` (refuse to overwrite unless the user
+   says so), then create the `.claude/skills/<name>` symlink (constitution §C).
 2. Member cases: `status: evolved`, `source` += `skill <name>`, index rows rewritten. A `--from brief` skill skips
    this.
 3. Reply line: `evolve: installed <name> (n cases | brief)`; suggest `doctor` after the next core upgrade.
@@ -86,6 +86,6 @@ Core skills load the override automatically through their override-loading line;
 
 ## 6. Edit
 
-`edit <name>` copies `<project>/.claude/skills/<name>/` back to `.howl/<role>/evolve/<name>/`, the owning role
+`edit <name>` copies `<project>/.agents/skills/<name>/` back to `.howl/<role>/evolve/<name>/`, the owning role
 applies the change (a rename stays within the same role and one of the two project shapes), §4 approves, §5.1
-copies back. On a rename, remove the old directory only after the new one is installed.
+copies back. On a rename, remove the old directory and its symlink only after the new one is installed.

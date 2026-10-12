@@ -10,7 +10,7 @@ PM không viết SRS, design, code, test hay deploy: việc của từng vai do 
 |---|---|---|
 | `pm-orchestrate` | "làm tính năng …", "sửa bug này", "pm", "plan and build", "tiếp tục run" | Recall → cỡ S/M/L → BA viết SRS + design → PM chia task → **Gate 1** (SRS + design + task plan + mức Tester `happy/normal/carefully` + bật DevOps) → Dev, Tester, DevOps song song → vòng batch bug/fix → **Gate 2** nghiệm thu → docs, release, retro, báo cáo Done. |
 | `pm-case-study` | "recall", "retro", "rút kinh nghiệm", "ghi lại bài học", "promote" | Nhắc lại tối đa 5 bài học trước run, ghi bài học sau lỗi, retro cuối run, đưa bài học đã kiểm chứng vào `## Known pitfalls` trong block `howl:context` của `AGENTS.md` dự án (chưa có block thì vào `## Pitfalls` của `CLAUDE.md`), gợi ý `pm-evolve scan`. |
-| `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor", "export skill", "import skill" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.claude/skills/`; `doctor` kiểm skill dự án sau khi nâng cấp core; `export` đóng gói skill dự án kèm case thành thư mục, `import` cài gói đó vào dự án khác (hoặc khôi phục) sau khi kiểm như `doctor`. Giữ hiến pháp đặt tên. |
+| `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor", "export skill", "import skill" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.agents/skills/` (bản gốc, git-tracked) kèm symlink `.claude/skills/<tên>`; `doctor` phát hiện skill dự án kiểu cũ (thư mục thật trong `.claude/skills/`) và đề nghị chuyển; `doctor` kiểm skill dự án sau khi nâng cấp core; `export` đóng gói skill dự án kèm case thành thư mục, `import` cài gói đó vào dự án khác (hoặc khôi phục) sau khi kiểm như `doctor`. Giữ hiến pháp đặt tên. |
 | `pm-init` | "init project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án" | `context [<dir>]`: tạo khung `.howl/` còn thiếu (không ghi đè), chèn block quản lý `<!-- howl:context -->` … `<!-- /howl:context -->` vào `AGENTS.md` (cách làm việc qua `pm-orchestrate`, ràng buộc repo, lưu ý chạy/kiểm tra, known pitfalls) và block `@AGENTS.md` vào `CLAUDE.md`; không đụng nội dung ngoài marker, hiện diff trước khi ghi, chạy lại không đổi gì. `pm-orchestrate` gợi ý lệnh này khi repo chưa có block. |
 | `pm-bug-sync` | "export bug", "xuất danh sách bug", "sync jira", "cập nhật trạng thái bug lên Jira" | Chỉ chạy khi bạn yêu cầu. `export [<slug>\|all]`: gộp batch bug + fix thành `.howl/pm/exports/bugs-<ngày>.xlsx` (cần openpyxl). `jira [--dry-run]`: với bug có `Source` = `jira:<KEY>`, chuyển trạng thái Jira theo `jira.status_map` trong `.howl/config.yaml` và thêm comment; in bảng dự kiến, hỏi xác nhận một lần trước khi ghi. Dùng Atlassian MCP, không có thì REST với `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` từ biến môi trường. |
 
@@ -22,13 +22,28 @@ Mặc định `executor: pm-herdr`: có `pm-herdr` (plugin howls-herdr) và `HER
 
 - Skill core: `<vai>-<chức năng>`, vai ∈ `pm | ba | dev | tester | devops`.
 - Skill dự án: override `<skill core>-x-<slug>`, custom `<vai>-x-<slug>`; mỗi vai chỉ tạo/sửa skill của vai mình.
-- Mỗi skill core đọc `.claude/skills/<tên>-x-*` trước; luật trong đó thắng.
+- Mỗi skill core đọc `.claude/skills/<tên>-x-*` trước (qua symlink tới `.agents/skills/`); luật trong đó thắng.
 
 ## Cài đặt
 
 ```bash
 claude plugin marketplace add https://scm.howlpendragon.io.vn/howls-skills/howls-skills.git
 claude plugin install howls-pm@howls-skills
+```
+
+### Cài bằng `npx skills` (claude, codex, agy)
+
+```bash
+# theo dự án: bản gốc ở .agents/skills/<tên>/, Claude dùng symlink .claude/skills/<tên>
+npx skills add https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git -a claude-code -a codex -a antigravity-cli -y
+# toàn máy: bản gốc ở ~/.agents/skills/, symlink trong ~/.claude/skills và ~/.codex/skills
+npx skills add https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git -g -a claude-code -a codex -a antigravity-cli -y
+```
+
+agy (Antigravity CLI) không đọc skill toàn máy ở `~/.gemini/antigravity-cli/skills`; trỏ nó tới `~/.agents/skills` một lần:
+
+```bash
+mkdir -p ~/.gemini/config && printf '{"entries":[{"path":"%s/.agents/skills"}]}\n' "$HOME" > ~/.gemini/config/skills.json
 ```
 
 Repo: https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git
