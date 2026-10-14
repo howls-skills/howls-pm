@@ -29,7 +29,10 @@ self_check() {
   local dir dead   # base stays global for the EXIT trap
   base=$(mktemp -d) && trap 'rm -rf "$base"' EXIT
   mkdir -p "$base/p/.howl-lock" && echo $$ >"$base/p/.howl-lock/pid"            # live lock
-  dir=$(claim "$base" p) && [ "$dir" = "$base/p-2" ] || { echo "fail: live lock → $dir"; exit 1; }
+  # MCP hosts may start without the nvm PATH: fall back to the newest nvm npx.
+npx=$(command -v npx || ls -d "$HOME"/.nvm/versions/node/*/bin/npx 2>/dev/null | sort -V | tail -1)
+[ -n "$npx" ] || { echo "playwright-mcp: npx not found" >&2; exit 1; }
+dir=$(claim "$base" p) && [ "$dir" = "$base/p-2" ] || { echo "fail: live lock → $dir"; exit 1; }
   rm -rf "$base/p-2/.howl-lock"
   sleep 0 & dead=$!; wait "$dead"
   echo "$dead" >"$base/p/.howl-lock/pid"                                        # stale lock
@@ -43,7 +46,7 @@ self_check() {
 [ "${1:-}" = "--self-check" ] && { self_check; exit; }
 
 dir=$(claim "${HOWL_PW_PROFILES:-$HOME/.howl/playwright-profiles}" "$(basename "$PWD")") || exit 1
-npx -y @playwright/mcp@latest --browser chrome --user-data-dir "$dir" "$@" <&0 &   # <&0: keep stdin for stdio
+"$npx" -y @playwright/mcp@latest --browser chrome --user-data-dir "$dir" "$@" <&0 &   # <&0: keep stdin for stdio
 child=$!
 trap 'kill "$child" 2>/dev/null; rm -rf "$dir/.howl-lock"' EXIT   # lock only, never the profile
 trap 'exit 143' TERM INT HUP

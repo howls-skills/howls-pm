@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [4.0.1] - 2026-10-14
+
+### Fixed
+
+- `playwright-mcp.sh`: MCP host khởi động thiếu PATH của nvm vẫn tìm được `npx` (lấy bản mới nhất trong `~/.nvm`), báo lỗi rõ khi không có.
+
 ## [4.0.0] - 2026-10-14
 
 ### Added
