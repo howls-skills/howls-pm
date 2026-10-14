@@ -32,12 +32,14 @@ stay under `testlog_dir`). `NN` is two digits, increasing per project, never reu
 
 - `Severity`: `block` (feature unusable or data wrong) · `major` (works with a wrong result or a workaround) ·
   `minor` (cosmetic, wording).
-- `Status`: `open` → `fixed` (a matching fix batch row exists) → `verified` or `reopened` (tester retest).
+- `Status`: `open` → `fixed` (a matching fix batch row exists) → `verified` or `reopened` (tester retest); or
+  `open` → `wontdo` (set by the tester at the retest when the fix row is `wontdo`; nothing to retest).
 - Only the tester edits this column (the dev writes its own fix batch, never the bug batch); a `reopened` row
   returns in the next routing round.
 - Steps are blackbox (UI actions, HTTP calls); no code locations.
 - `Source`: `-`, or `jira:<KEY>` when the bug comes from a Jira ticket; a batch without the column reads as `-`
-  (older batches stay valid). Only the tester writes it, from the brief or the user; `pm-bug-sync` reads it.
+  (older batches stay valid). The tester writes it from the brief or the user; `pm-bug-sync pull` writes it in the
+  new batch it creates from Jira (`Testcase_ID` = the Jira key there); `pm-bug-sync jira` reads it.
 
 ## Fix batch — `.howl/dev/fixes/fix-NN.md`
 
@@ -56,12 +58,15 @@ answers: bug-NN
 | TC-012 | <one sentence, the mechanism> | `<path>`, `<path>` | `<test id>` | fixed |
 ```
 
-- `Status` is always `fixed`; a row the dev cannot fix stays out of the table and goes to the PM as one line with
-  the reason (needs BA, needs DevOps, not reproducible).
+- `Status` ∈ `fixed | wontdo`. `wontdo` = not a bug or will not be fixed: `Root cause` states the reason (works as
+  the SRS says, duplicate of `<id>`, out of scope), `Fix (files)` and `Regression unit test` are `-`; the tester
+  skips it in the retest. A row the dev cannot fix for now stays out of the table and goes to the PM as one line
+  with the reason (needs BA, needs DevOps, not reproducible).
 - After the fix batch, the deploy step re-runs (flow.md step 3.5) before the PM forwards it to the tester.
 
 ## PM checks before forwarding
 
-- Bug batch: every row has a `Testcase_ID` from the tester's test cases, a severity and an evidence path that exists.
-- Fix batch: every row names an existing test and appears in the bug batch; the unit suite is green.
+- Bug batch: every row has a `Testcase_ID` from the tester's test cases (the Jira key in a `pm-bug-sync pull` batch), a severity and an evidence path that exists.
+- Fix batch: every `fixed` row names an existing test, every `wontdo` row a reason, and appears in the bug batch;
+  the unit suite is green.
 - A row that is really an SRS question → BA route, removed from the dev's assignment.

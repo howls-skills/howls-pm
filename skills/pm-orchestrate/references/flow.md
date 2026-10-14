@@ -87,6 +87,8 @@ Starts when every dev task is merged and the first bug batch exists:
 2. `dev-bugfix batch <bug-NN>` fixes each row with a regression unit test and writes the fix batch.
 3. The PM forwards the fix batch to the tester: `tester-run retest <fix-NN>`; rows go `verified` or `reopened`.
 4. Repeat until no `block` row is open or the user accepts the remaining rows (a `Ruling:` per accepted row).
+   A `wontdo` fix row (not a bug / will not fix, reason in `Root cause`) closes the row without a retest and never
+   blocks the loop or Gate 2.
    Same row reopened twice → a fresh dev on a stronger model, the batch history verbatim.
 
 Tester off: the loop runs on `dev-review` findings only.
@@ -94,7 +96,8 @@ Tester off: the loop runs on `dev-review` findings only.
 ## Step 5 · Gate 2 (acceptance)
 
 `tester-report` (Tester off: the final `dev-review check` — lint, typecheck, build, unit and C1) → one question to the
-user with the verdict, open bugs and accepted risks. Rejected → back to step 3 or 4 with the reason as a `Ruling:`.
+user with the verdict, open bugs, `wontdo` rows with their reasons, and accepted risks. Rejected → back to step 3
+or 4 with the reason as a `Ruling:`.
 
 ## Step 6 · Release and study
 

@@ -67,7 +67,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
    `dev-review` → merge → test deploy) and the PM marks the feature `ready`; Tester writes `tester-testcase` from the
    SRS and runs `tester-run` on every `ready` feature.
 4. Fix loop: bug batch → `dev-bugfix` → fix batch → `tester-run retest`, until no `block` bug is open or the user
-   accepts.
+   accepts; `wontdo` rows never block, they are listed at Gate 2.
 5. **Gate 2** (user): acceptance from `tester-report` (no Tester: `dev-review check`).
 6. `dev-docs` → `devops-release` → prod only when the user confirms → `devops-monitor` → `pm-case-study retro`
    (+ `pm-evolve scan` suggestion) → archive the ledger.
@@ -147,7 +147,8 @@ Load only the file you need.
 1. **Run**: size · flow · roles on; sub-bullets `part: n of m` (when split), `fallback: <roles> | none`.
 2. **Files**: one sub-bullet per created or modified path.
 3. **Verify**: each command and its exit code; `C1: <n>% | statement-only` on the changed files.
-4. **Tests**: `cases: n · passed n · failed n`, `bugs: open n · fixed n · verified n`, `review: block N · should N`,
-   `acceptance: <tester-report path | dev-review check>`, `changelog: <n bullets> | none`, `study: <ids | nothing to record>`.
+4. **Tests**: `cases: n · passed n · failed n`, `bugs: open n · fixed n · verified n · wontdo n`,
+   `review: block N · should N`, `acceptance: <tester-report path | dev-review check>`, `changelog: <n bullets> | none`,
+   `study: <ids | nothing to record>`.
 5. **Next**: owner steps (prod deploy, migrate, release), `pm-orchestrate "<slug> part <n+1>"` after a split,
    `pm-evolve scan` when the retro flagged candidates, and the archived ledger path.

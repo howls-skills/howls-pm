@@ -1,87 +1,141 @@
 # Jira
 
-Load for `pm-bug-sync jira`. Owns the Jira channel order, the REST v3 calls, the comment body and the sync log.
+Load for `pm-bug-sync pull`, `jira` and `jira deployed`. Owns the channels, the config, the REST v2 calls, the
+transition with resolution, the comment body and the sync log.
 
-## Channel
-
-1. **Atlassian MCP**: any available tool matching `mcp__*atlassian*` (get issue, get transitions, transition issue,
-   add comment). Use it when it is listed and authenticated.
-2. **REST v3 with curl**, when no Atlassian MCP is listed or it fails to authenticate. Needs `JIRA_BASE_URL`,
-   `JIRA_EMAIL`, `JIRA_API_TOKEN` in the environment.
-   - Check presence only: `test -n "$JIRA_BASE_URL" && test -n "$JIRA_EMAIL" && test -n "$JIRA_API_TOKEN"`.
-   - Missing → ask the user to `export` them in their shell and stop. Never ask for the token value, never echo,
-     print, log or write any of them, never run with `set -x`.
-
-## Status map
-
-`.howl/config.yaml`:
+## Config — `.howl/config.yaml`
 
 ```yaml
 jira:
-  status_map:        # bug batch Status -> Jira target status name
-    fixed: In Review
-    verified: Done
-    reopened: Reopened
+  channel: browser            # browser (default) | mcp | rest
+  base_url: https://jira.example.local
+  jql: project = ABC AND issuetype = Bug AND status in (Open, Reopened)
+  status_map:                 # state -> Jira target
+    fixed:    {status: Fixed}
+    wontdo:   {status: Resolved, resolution: "Won't Do"}
+    deployed: {status: Resolved, resolution: Done}
 ```
 
-Missing keys fall back to these defaults. `open` (and any status absent from the map) never changes Jira.
+- Missing keys fall back to these defaults; `base_url` has no default (missing → ask the user, then suggest adding it).
+- A row's state: `wontdo` when its bug `Status` or `Fix status` is `wontdo`; `fixed` when the bug `Status` is
+  `fixed` or `verified`, or the `Fix status` is `fixed`; anything else (`open`, `reopened`) never changes Jira,
+  unless the user added a `status_map` key equal to that bug `Status`.
+- `jira deployed` uses `deployed` for every selected row in state `fixed`.
 
-## REST v3 calls
+## Channels
 
-Common flags (the token stays in the environment variable, expanded by the shell):
+### `browser` (default; Jira Server / Data Center behind SSO + OTP)
+
+Playwright MCP from the project wrapper `.howl/bin/playwright-mcp.sh` (installed by `pm-init`; tools missing → tell
+the user to run `pm-init` and restart Claude, then stop). The profile is persistent, so a login survives between runs.
+
+1. `browser_navigate` to `jira.base_url`; `browser_snapshot`.
+2. A login, SSO or OTP page → tell the user: "Log in to Jira in the opened browser window (password + OTP), then
+   tell me when done." Wait for the user's reply; never type, read, print or store a password, OTP, cookie or
+   token, never take a screenshot of the login form.
+3. Session check: `GET /rest/api/2/myself` → 200 continues; 401 → back to step 2 once, then stop.
+4. Every call runs inside the page with `browser_evaluate`:
+
+```js
+async () => {
+  const r = await fetch('/rest/api/2/<path>', {method: 'GET', credentials: 'include',
+    headers: {'X-Atlassian-Token': 'no-check', 'Content-Type': 'application/json'}, body: undefined});
+  return {status: r.status, body: await r.text()};
+}
+```
+
+- A 401 mid-run → stop the whole run, ask the user to log in again in the window, record the rest as not run.
+- Read only `status` and the fields you need from `body`; never return `document.cookie` or headers.
+
+### `mcp` (Jira Cloud)
+
+Any tool matching `mcp__*atlassian*` (search, get issue, transitions, transition, edit issue, add comment), when
+listed and authenticated.
+
+### `rest` (Jira Cloud, API token)
+
+curl with `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` from the environment. Check presence only
+(`test -n "$JIRA_API_TOKEN"` …); missing → ask the user to `export` them and stop. Never ask for, echo, log or write
+a token; never `set -x`. Same paths as below with `/rest/api/3`; comment bodies are ADF:
 
 ```bash
 J=(-sS -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json")
+BODY=$(jq -n --arg t "$TEXT" '{body:{type:"doc",version:1,content:($t|split("\n")|map(select(length>0))
+  |map({type:"paragraph",content:[{type:"text",text:.}]}))}}')
 ```
 
-| Need | Call |
-| --- | --- |
-| Current status | `curl "${J[@]}" "$JIRA_BASE_URL/rest/api/3/issue/$KEY?fields=status"` → `.fields.status.name` |
-| Transitions | `curl "${J[@]}" "$JIRA_BASE_URL/rest/api/3/issue/$KEY/transitions"` → `.transitions[] \| {id, to: .to.name}` |
-| Apply transition | `curl "${J[@]}" -X POST -d '{"transition":{"id":"'"$TID"'"}}' "$JIRA_BASE_URL/rest/api/3/issue/$KEY/transitions"` → HTTP 204 |
-| Latest comment | `curl "${J[@]}" "$JIRA_BASE_URL/rest/api/3/issue/$KEY/comment?orderBy=-created&maxResults=1"` |
-| Add comment | `curl "${J[@]}" -X POST -d "$BODY" "$JIRA_BASE_URL/rest/api/3/issue/$KEY/comment"` → HTTP 201 |
+## REST v2 calls (browser channel)
 
-- Choose the transition whose `to.name` equals the target status, case-insensitive. None → skip the row with
+| Need | Call | OK |
+| --- | --- | --- |
+| Search (pull) | `POST /search` `{"jql":J,"startAt":S,"maxResults":50,"fields":["summary","priority","description","status","attachment"]}` | 200 |
+| Status + resolution | `GET /issue/KEY?fields=status,resolution` | 200 |
+| Transitions | `GET /issue/KEY/transitions?expand=transitions.fields` → `{id, to.name, fields.resolution?}` | 200 |
+| Transition | `POST /issue/KEY/transitions` `{"transition":{"id":TID}}` (+ `fields`, below) | 204 |
+| Set resolution | `PUT /issue/KEY` `{"fields":{"resolution":{"name":R}}}` | 204 |
+| Latest comment | `GET /issue/KEY/comment?orderBy=-created&maxResults=1` | 200 |
+| Add comment | `POST /issue/KEY/comment` `{"body":"<plain text>"}` | 201 |
+
+- Pick the transition whose `to.name` equals the target status, case-insensitive. None → `skip` with
   `no transition to <target> from <current>`.
-- Add `-w '%{http_code}'` to the write calls and record the code; any other code than 204 / 201 → `fail` with the
-  code and the `errorMessages` of the response.
-- 401 / 403 on the first call → stop the whole sync and tell the user the credentials or permissions failed.
+- Any other code than the OK column → `fail` with the code and the response `errorMessages` / `errors`.
+- 403 on the first call → stop: the user lacks permission.
+
+### Transition with resolution
+
+Target has `resolution: R`:
+
+1. `POST /issue/KEY/transitions` `{"transition":{"id":TID},"fields":{"resolution":{"name":R}}}` → 204 done.
+2. Rejected (400, the transition has no resolution screen) → `POST` again without `fields`, then
+   `PUT /issue/KEY` `{"fields":{"resolution":{"name":R}}}`.
+3. Still rejected → `fail` with `resolution <R> not settable: <errorMessages>`; the status change from step 2 stays,
+   say so in the reason.
+
+Idempotent: current status equals the target and (no resolution in the target, or `resolution.name` equals it) →
+no transition.
+
+## Pull
+
+1. JQL = the argument, else `jira.jql`; neither → ask the user.
+2. Page `POST /search` with `startAt` 0, 50, 100 … until `startAt + maxResults >= total`; keep the raw `issues`
+   arrays (`key`, `self`, `fields`). `mcp`: the search tool with the same fields; `rest`: `POST /rest/api/3/search/jql`
+   paged by `nextPageToken`.
+3. Write `{"issues":[…all pages…]}` to `.howl/pm/exports/jira-issues-<yyyy-mm-dd>.json`.
+4. `python3 <script> --root . --from-jira <that json>` → `.howl/pm/exports/jira-bugs-<yyyy-mm-dd>.xlsx` (every
+   pulled issue) and a new `.howl/tester/batches/bug-NN.md` (NN = highest existing + 1) holding only keys not in any
+   batch yet: `Testcase_ID` = key, Title = summary, Severity from priority (Blocker/Highest/Critical `block`,
+   High/Major `major`, else `minor`), Steps / Expected / Actual from description headings (no heading → all in
+   Steps), Evidence = browse link + attachment links, Status `open`, Source `jira:<KEY>`.
+5. No new key → no batch; report `pull: n issues, all already batched`.
 
 ## Comment
 
-Plain lines, first line is the marker; no secrets, tokens, hostnames of internal systems or personal data.
+Plain lines, first line is the marker; no secrets, tokens, internal hostnames or personal data.
 
 ```text
-[pm-bug-sync batch bug-NN] <Testcase_ID>: <Status>
+[pm-bug-sync batch bug-NN] <Testcase_ID>: <state>
 Root cause: <Root cause | n/a>
 Fix files: <Fix files | n/a>
 Regression test: <Regression test | n/a>
 Evidence: <Evidence path>
 ```
 
-ADF body, one paragraph per non-empty line:
-
-```bash
-BODY=$(jq -n --arg t "$TEXT" \
-  '{body:{type:"doc",version:1,content:($t|split("\n")|map(select(length>0))
-    |map({type:"paragraph",content:[{type:"text",text:.}]}))}}')
-```
-
-Idempotence: when the latest comment's text contains `[pm-bug-sync batch bug-NN] <Testcase_ID>` for this row, do
-not comment again; when the current status already equals the target, do not transition. Both true → `skip` with
-`already <target>`.
+`deployed` uses the same lines with state `deployed`. Idempotence: when the latest comment contains
+`[pm-bug-sync batch bug-NN] <Testcase_ID>: <state>`, do not comment again. Status at target and marker present →
+`skip` with `already <target>`.
 
 ## Sync log — `.howl/pm/exports/jira-sync-<yyyy-mm-dd>.md`
 
 Append one section per run (several runs a day share the file):
 
 ```markdown
-## <hh:mm> — <slug | all>
+## <hh:mm> — <jira | jira deployed | pull> · <slug | all | keys>
 | Key | Batch · Testcase_ID | Result | Reason |
 | --- | --- | --- | --- |
-| ABC-12 | bug-03 · TC-001 | ok | In Progress → In Review, commented |
-| ABC-15 | bug-03 · TC-004 | skip | already Done |
+| ABC-12 | bug-03 · TC-001 | ok | In Progress → Fixed, commented |
+| ABC-15 | bug-03 · TC-004 | ok | Fixed → Resolved (Won't Do), commented |
+| ABC-17 | bug-04 · ABC-17 | skip | already Resolved (Done) |
 ```
 
-`Result` ∈ `ok | skip | fail`. A `--dry-run` writes no log.
+`Result` ∈ `ok | skip | fail`. `--dry-run` writes no log; `pull` logs one line per new batch row with Result `ok`
+and Reason `added to bug-NN`.

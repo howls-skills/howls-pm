@@ -2,6 +2,21 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [4.0.0] - 2026-10-14
+
+### Added
+
+- `pm-init`: template `playwright-mcp.sh` — chép vào dự án `.howl/bin/playwright-mcp.sh` và thêm server `playwright` vào `.mcp.json` (merge, giữ server khác; chạy lại không đổi gì). Playwright MCP chạy trên profile Chrome bền theo dự án `~/.howl/playwright-profiles/<dự án>` (đổi gốc bằng `HOWL_PW_PROFILES`), phiên khác đang giữ thì dùng `<dự án>-2`, `-3`…; giữ đăng nhập giữa các lần chạy, không xoá profile; `--self-check` kiểm tra khoá. Cần khởi động lại Claude sau khi ghi `.mcp.json`.
+- `pm-bug-sync pull [<JQL>]`: kéo bug Jira theo JQL (mặc định `jira.jql`) ra `.howl/pm/exports/jira-bugs-<ngày>.xlsx` và tạo batch bug mới `.howl/tester/batches/bug-NN.md` (Status `open`, Source `jira:<KEY>`, Evidence = link Jira), bỏ qua key đã có trong batch.
+- `pm-bug-sync jira deployed [<KEY>...|all]`: chạy sau khi deploy, chuyển bug đã sửa sang `Resolved` + resolution `Done`.
+- `export_bugs.py --from-jira <issues.json> [--batch-out <file>]`; xlsx thêm cột `Fix status`; `--self-check` kiểm cả pull.
+- Định dạng batch fix: Status `wontdo` (không phải bug / không sửa, Root cause ghi lý do); bug batch thêm Status `wontdo`; `wontdo` không chặn vòng sửa lỗi và Gate 2, chỉ liệt kê.
+
+### Changed
+
+- **BREAKING:** `pm-bug-sync` kênh Jira mặc định là `browser` (`jira.channel: browser|mcp|rest`): Playwright mở `jira.base_url`, người dùng tự đăng nhập SSO + OTP trên cửa sổ, skill gọi REST v2 bằng phiên trong trình duyệt; không đọc/in mật khẩu, OTP, cookie. Jira Cloud đặt `channel: mcp` hoặc `rest`.
+- **BREAKING:** `jira.status_map` dạng mới `{status, resolution}`; mặc định fix `fixed` → `Fixed`, `wontdo` → `Resolved` (Won't Do), `deployed` → `Resolved` (Done). Chuyển trạng thái kèm resolution, transition không có màn hình resolution thì đặt resolution bằng cập nhật issue.
+
 ## [3.2.0] - 2026-10-12
 
 ### Added

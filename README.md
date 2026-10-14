@@ -11,8 +11,23 @@ PM không viết SRS, design, code, test hay deploy: việc của từng vai do 
 | `pm-orchestrate` | "làm tính năng …", "sửa bug này", "pm", "plan and build", "tiếp tục run" | Recall → cỡ S/M/L → BA viết SRS + design → PM chia task → **Gate 1** (SRS + design + task plan + mức Tester `happy/normal/carefully` + bật DevOps) → Dev, Tester, DevOps song song → vòng batch bug/fix → **Gate 2** nghiệm thu → docs, release, retro, báo cáo Done. |
 | `pm-case-study` | "recall", "retro", "rút kinh nghiệm", "ghi lại bài học", "promote" | Nhắc lại tối đa 5 bài học trước run, ghi bài học sau lỗi, retro cuối run, đưa bài học đã kiểm chứng vào `## Known pitfalls` trong block `howl:context` của `AGENTS.md` dự án (chưa có block thì vào `## Pitfalls` của `CLAUDE.md`), gợi ý `pm-evolve scan`. |
 | `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor", "export skill", "import skill" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.agents/skills/` (bản gốc, git-tracked) kèm symlink `.claude/skills/<tên>`; `doctor` phát hiện skill dự án kiểu cũ (thư mục thật trong `.claude/skills/`) và đề nghị chuyển; `doctor` kiểm skill dự án sau khi nâng cấp core; `export` đóng gói skill dự án kèm case thành thư mục, `import` cài gói đó vào dự án khác (hoặc khôi phục) sau khi kiểm như `doctor`. Giữ hiến pháp đặt tên. |
-| `pm-init` | "init project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án" | `context [<dir>]`: tạo khung `.howl/` còn thiếu (không ghi đè), chèn block quản lý `<!-- howl:context -->` … `<!-- /howl:context -->` vào `AGENTS.md` (cách làm việc qua `pm-orchestrate`, ràng buộc repo, lưu ý chạy/kiểm tra, known pitfalls) và block `@AGENTS.md` vào `CLAUDE.md`; không đụng nội dung ngoài marker, hiện diff trước khi ghi, chạy lại không đổi gì. `pm-orchestrate` gợi ý lệnh này khi repo chưa có block. |
-| `pm-bug-sync` | "export bug", "xuất danh sách bug", "sync jira", "cập nhật trạng thái bug lên Jira" | Chỉ chạy khi bạn yêu cầu. `export [<slug>\|all]`: gộp batch bug + fix thành `.howl/pm/exports/bugs-<ngày>.xlsx` (cần openpyxl). `jira [--dry-run]`: với bug có `Source` = `jira:<KEY>`, chuyển trạng thái Jira theo `jira.status_map` trong `.howl/config.yaml` và thêm comment; in bảng dự kiến, hỏi xác nhận một lần trước khi ghi. Dùng Atlassian MCP, không có thì REST với `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` từ biến môi trường. |
+| `pm-init` | "init project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án" | `context [<dir>]`: tạo khung `.howl/` còn thiếu (không ghi đè), chèn block quản lý `<!-- howl:context -->` … `<!-- /howl:context -->` vào `AGENTS.md` (cách làm việc qua `pm-orchestrate`, ràng buộc repo, lưu ý chạy/kiểm tra, known pitfalls) và block `@AGENTS.md` vào `CLAUDE.md`; không đụng nội dung ngoài marker, hiện diff trước khi ghi, chạy lại không đổi gì; cài wrapper Playwright MCP `.howl/bin/playwright-mcp.sh` và thêm server `playwright` vào `.mcp.json` dự án (giữ nguyên server khác). `pm-orchestrate` gợi ý lệnh này khi repo chưa có block. |
+| `pm-bug-sync` | "export bug", "xuất danh sách bug", "pull bug jira", "kéo bug từ jira", "sync jira", "cập nhật trạng thái bug lên Jira" | Chỉ chạy khi bạn yêu cầu. `export [<slug>\|all]`: gộp batch bug + fix thành `.howl/pm/exports/bugs-<ngày>.xlsx` (cần openpyxl). `pull [<JQL>]`: kéo bug Jira theo JQL (mặc định `jira.jql`) ra `jira-bugs-<ngày>.xlsx` và một batch bug mới `bug-NN.md` (Source `jira:<KEY>`, bỏ qua key đã có) để dev sửa. `jira [--dry-run]`: fix `fixed` → Jira `Fixed`, fix `wontdo` → `Resolved` + resolution `Won't Do`, kèm comment. `jira deployed [<KEY>...\|all]`: chạy sau khi deploy, bug đã sửa → `Resolved` + resolution `Done`. In bảng dự kiến, hỏi xác nhận một lần trước khi ghi. Kênh mặc định `browser` (Jira Server/DC đăng nhập SSO + OTP): mở Chrome qua Playwright, bạn tự đăng nhập và nhập OTP, skill gọi REST v2 bằng phiên trong trình duyệt; Jira Cloud dùng `channel: mcp` (Atlassian MCP) hoặc `rest` (`JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN`). |
+
+Cấu hình Jira trong `.howl/config.yaml`:
+
+```yaml
+jira:
+  channel: browser            # browser (mặc định) | mcp | rest
+  base_url: https://jira.example.local
+  jql: project = ABC AND issuetype = Bug AND status in (Open, Reopened)
+  status_map:
+    fixed:    {status: Fixed}
+    wontdo:   {status: Resolved, resolution: "Won't Do"}
+    deployed: {status: Resolved, resolution: Done}
+```
+
+Playwright theo dự án: `pm-init` cài `.howl/bin/playwright-mcp.sh`, chạy Playwright MCP trên profile Chrome bền `~/.howl/playwright-profiles/<tên dự án>` (đổi gốc bằng `HOWL_PW_PROFILES`); phiên khác đang giữ thì dùng `<tên dự án>-2`, `-3`…; giữ đăng nhập giữa các lần chạy, không bao giờ xoá profile. Sau khi `pm-init` ghi `.mcp.json` cần khởi động lại Claude. Kiểm tra khoá profile: `bash .howl/bin/playwright-mcp.sh --self-check`.
 
 Cỡ việc: **S** sửa trong hàm/component có sẵn (luồng ngắn, plan 3 dòng) · **M** thêm một màn hình/endpoint, ≤5 file · **L** module mới, luồng trạng thái, schema, nhiều module.
 
@@ -60,10 +75,11 @@ ba/DESIGN.md                    design UI, chỉ ba-ui (howls-ba) ghi, lớn d�
 .howl/pm/study/index.md         danh mục bài học
 .howl/pm/study/cases/<id>.md    từng bài học (Trigger, Root cause, Fix, Rule, Evidence)
 .howl/<vai>/evolve/<tên>/       bản nháp skill dự án chờ duyệt
-.howl/pm/exports/               bugs-<ngày>.xlsx, jira-sync-<ngày>.md (pm-bug-sync)
+.howl/pm/exports/               bugs-<ngày>.xlsx, jira-bugs-<ngày>.xlsx, jira-issues-<ngày>.json, jira-sync-<ngày>.md (pm-bug-sync)
+.howl/bin/playwright-mcp.sh     wrapper Playwright MCP, profile Chrome theo dự án (pm-init; .mcp.json trỏ tới)
 ```
 
-Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug `.howl/tester/batches/bug-NN.md` (cột cuối `Source`: `-` hoặc `jira:<KEY>`), fix `.howl/dev/fixes/fix-NN.md`. Lệnh lint/typecheck/build/test/coverage lấy từ `.howl/config.yaml` (`commands`) hoặc từ repo.
+Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug `.howl/tester/batches/bug-NN.md` (cột cuối `Source`: `-` hoặc `jira:<KEY>`), fix `.howl/dev/fixes/fix-NN.md` (Status `fixed` hoặc `wontdo` — không phải bug / không sửa, ghi lý do ở Root cause; `wontdo` không chặn Gate 2). Lệnh lint/typecheck/build/test/coverage lấy từ `.howl/config.yaml` (`commands`) hoặc từ repo.
 
 ## Cấu trúc
 
@@ -72,6 +88,6 @@ Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug
 skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger)
 skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index)
 skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill)
-skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS)
-skills/pm-bug-sync/SKILL.md          xuất bug + đồng bộ Jira + references/ (jira), scripts/ (export_bugs.py)
+skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS, playwright-mcp.sh)
+skills/pm-bug-sync/SKILL.md          xuất bug, kéo bug Jira, đồng bộ trạng thái Jira + references/ (jira), scripts/ (export_bugs.py)
 ```
