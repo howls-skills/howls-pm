@@ -17,7 +17,8 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 7. Herdr check (always run it, never skip): `printenv HERDR_ENV` via Bash, and look in the session's available skills
    for a name ending in `pm-herdr` (it may carry a plugin prefix, e.g. `howls-herdr:pm-herdr`).
    - Both present → `executor: pm-herdr` by default, every size, no question; it applies from step 1
-     ([delegation.md](delegation.md#herdr)).
+     ([delegation.md](delegation.md#herdr)). Rename the current pane right away, before step 1:
+     `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"` (pm-herdr label format).
    - Either missing → ask once, naming what is missing (`HERDR_ENV unset: run inside herdr` or `pm-herdr not
      installed`): `executor: subagents` or stop so the user can start herdr. Never fall back silently.
 

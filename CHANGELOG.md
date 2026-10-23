@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [4.0.2] - 2026-10-23
+
+### Fixed
+
+- `pm-orchestrate` flow step 0.7: herdr check pass → đổi tên pane hiện tại thành `pm - <provider> <model> - <account>` ngay, trước bước 1 (trước đây chỉ đổi ở Phase 0 của pm-herdr, sau Gate 1).
+
 ## [4.0.1] - 2026-10-14
 
 ### Fixed
