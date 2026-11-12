@@ -8,7 +8,7 @@ next: <one imperative line — the very next action, rewritten at every transiti
 updated: <yyyy-mm-dd hh:mm> · <tool or human>
 changelog: pending | <n bullets> | none (<why invisible>)
 srs: .howl/ba/srs/<slug>.md · design: .howl/ba/design/<slug>.md · plan: .howl/pm/plans/<slug>.md
-team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr>
+team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr | pm-orca>
 recall: <case ids | none> · fallback: <roles | none>
 
 > `finished` is written by the archive step only, then the file moves to `.howl/pm/runs/done/`.

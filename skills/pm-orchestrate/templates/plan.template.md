@@ -14,7 +14,7 @@ created: <yyyy-mm-dd>
 
 ## Team
 
-tester: off | happy | normal | carefully · devops: on | off · executor: subagents | pm-herdr
+tester: off | happy | normal | carefully · devops: on | off · executor: subagents | pm-herdr | pm-orca
 
 ## Tasks
 

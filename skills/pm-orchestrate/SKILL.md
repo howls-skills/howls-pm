@@ -84,7 +84,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
-| team execution (every role step) | `pm-herdr` (howls-herdr; listed name may carry a plugin prefix), when the flow step 0.7 check passes ([references/delegation.md](references/delegation.md#herdr)) |
+| team execution (every role step) | `pm-herdr` (howls-herdr; listed name may carry a plugin prefix), when the flow step 0.7 check passes ([references/delegation.md](references/delegation.md#herdr)); `pm-orca` (howls-orca) only when the user asks for Orca ([references/delegation.md](references/delegation.md#orca)) |
 
 Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in
 the session's available skills.
@@ -106,7 +106,7 @@ ledger and the done report.
 | --- | --- |
 | Any run, S or M/L | [references/flow.md](references/flow.md) |
 | Bug batch, fix batch, any cross-role handoff | [references/handoff.md](references/handoff.md) |
-| Any fan-out, a reviewer, Explore agents, `pm-herdr` | [references/delegation.md](references/delegation.md) |
+| Any fan-out, a reviewer, Explore agents, `pm-herdr`, `pm-orca` | [references/delegation.md](references/delegation.md) |
 | Any design or implementation decision | [references/principles.md](references/principles.md) |
 | Writing, resuming, pausing or archiving a ledger | [references/run-state.md](references/run-state.md) |
 | Any console block or `.howl/` document | [references/format.md](references/format.md) |

@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [4.1.0] - 2026-11-12
+
+### Added
+
+- `pm-orchestrate`: executor `pm-orca` (plugin howls-orca) — chạy mọi bước giao vai bằng terminal Orca. Opt-in: chỉ chọn khi user yêu cầu Orca, có skill `pm-orca` và `orca status --json` báo runtime chạy; không bao giờ tự chọn. Mặc định `pm-herdr` và fallback `subagents` không đổi.
+
 ## [4.0.2] - 2026-10-23
 
 ### Fixed

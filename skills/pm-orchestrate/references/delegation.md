@@ -72,3 +72,10 @@ second gate) and the ledger `team:` line records it. Load `pm-herdr` and follow 
 — the only definition of inputs, ledger writes and the `### Return — herdr <slug>` block; then continue at step 5
 (Gate 2). A ledger `next:` starting with `herdr:` resumes through `pm-herdr`. `pm-herdr`'s direct-dev entry may hand a
 task back here (no SRS and a `hard` task) to run the full flow.
+
+## Orca
+
+`executor: pm-orca` (howls-orca) is opt-in: chosen only when the user asks for Orca ([flow.md](flow.md) step 0.7),
+never by default. It is the same channel contract as herdr with Orca terminals instead of herdr panes: load `pm-orca`
+and follow its "pm-orchestrate contract" section (inputs, ledger writes, the `### Return — orca <slug>` block), then
+continue at step 5 (Gate 2). A ledger `next:` starting with `orca:` resumes through `pm-orca`.

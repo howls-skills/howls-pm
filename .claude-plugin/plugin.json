@@ -1,6 +1,6 @@
 {
   "name": "howls-pm",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "description": "Bộ skill vai PM cho Claude Code, dùng cho mọi tech stack: pm-orchestrate lập kế hoạch, chia task, chạy 2 gate (SRS + design + task plan; nghiệm thu), điều phối BA, Dev, Tester, DevOps song song và chuyển batch bug/fix giữa các vai, giữ ledger run trong .howl/pm/; pm-init cài block quản lý howl:context vào AGENTS.md (CLAUDE.md chỉ @import AGENTS.md) và khung .howl/; pm-case-study ghi nhận và nhắc lại bài học; pm-evolve điều phối skill dự án cho từng vai (override / custom) kiểm tra sau khi nâng cấp core, export/import skill dự án giữa các dự án; pm-init cài thêm wrapper Playwright MCP với profile Chrome bền theo dự án; pm-bug-sync xuất danh sách bug ra xlsx, kéo bug từ Jira thành batch bug, cập nhật trạng thái Jira (Fixed, Resolved Won't Do, Resolved Done sau deploy) qua trình duyệt đăng nhập SSO + OTP hoặc Atlassian MCP/REST, chỉ khi người dùng yêu cầu.",
   "author": {
     "name": "Howl"

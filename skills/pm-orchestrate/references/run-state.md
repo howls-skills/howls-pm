@@ -9,7 +9,7 @@ itself: [../templates/run-ledger.template.md](../templates/run-ledger.template.m
 | State | Written when |
 | --- | --- |
 | `todo` | the task is copied from the plan at persist |
-| `doing (<owner>)` | before the brief goes out, never after; owner `main`, `agent-<n> (<model>)` or a herdr pane |
+| `doing (<owner>)` | before the brief goes out, never after; owner `main`, `agent-<n> (<model>)` a herdr pane or an orca terminal |
 | `done` | merged, with same-run evidence, after the role's return is verified |
 | `blocked: <why>` | missing decision, broken runner or failed dependency |
 

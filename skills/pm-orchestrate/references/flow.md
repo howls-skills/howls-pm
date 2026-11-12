@@ -21,6 +21,9 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
      `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"` (pm-herdr label format).
    - Either missing → ask once, naming what is missing (`HERDR_ENV unset: run inside herdr` or `pm-herdr not
      installed`): `executor: subagents` or stop so the user can start herdr. Never fall back silently.
+   - The user asked for Orca ("chạy team orca", "qua orca", `pm-orca`) → skip the herdr check: `executor: pm-orca`
+     when a skill name ending in `pm-orca` is listed and `orca status --json` reports `runtime.reachable: true`
+     ([delegation.md](delegation.md#orca)); either missing → say which and ask as above. Never pick `pm-orca` unasked.
 
 ## Step 1 · Analyse (BA) and split (PM)
 
