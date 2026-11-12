@@ -64,8 +64,8 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 
 ## Herdr
 
-`executor: pm-herdr` is the default; the herdr check of [flow.md](flow.md) step 0.7 runs right after sizing, before
-step 1, and asks for `subagents` only when herdr is unavailable. With `pm-herdr`, every step handed to a role runs in a herdr
+The executor is the user's answer to the question of [flow.md](flow.md) step 0.7, asked on every run right after
+sizing, before step 1; there is no default. With `pm-herdr`, every step handed to a role runs in a herdr
 pane instead of a subagent: BA from step 1, Dev/Tester/DevOps in steps 3–4, docs and report; one pane per role
 instance, closed when that role's assignment is done. Gate 1 confirms the choice in the plan's `## Team` block (no
 second gate) and the ledger `team:` line records it. Load `pm-herdr` and follow its "pm-orchestrate contract" section
@@ -75,7 +75,7 @@ task back here (no SRS and a `hard` task) to run the full flow.
 
 ## Orca
 
-`executor: pm-orca` (howls-orca) is opt-in: chosen only when the user asks for Orca ([flow.md](flow.md) step 0.7),
-never by default. It is the same channel contract as herdr with Orca terminals instead of herdr panes: load `pm-orca`
+`executor: pm-orca` (howls-orca, experimental) is the third answer to the step 0.7 question ([flow.md](flow.md)).
+It is the same channel contract as herdr with Orca terminals instead of herdr panes: load `pm-orca`
 and follow its "pm-orchestrate contract" section (inputs, ledger writes, the `### Return — orca <slug>` block), then
 continue at step 5 (Gate 2). A ledger `next:` starting with `orca:` resumes through `pm-orca`.

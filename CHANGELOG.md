@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [5.0.0] - 2026-11-12
+
+### Changed
+
+- **BREAKING:** `pm-orchestrate` bước 0.7 hỏi executor ở mọi run, mọi cỡ: `subagents`, `pm-herdr` hay `pm-orca`. Không còn tự chọn `pm-herdr` khi có `HERDR_ENV=1`, không còn coi `pm-orca` là opt-in; lựa chọn chưa sẵn sàng được liệt kê kèm lý do thiếu. Run resume giữ executor trong ledger.
+
 ## [4.1.0] - 2026-11-12
 
 ### Added

@@ -31,9 +31,7 @@ Playwright theo dự án: `pm-init` cài `.howl/bin/playwright-mcp.sh`, chạy P
 
 Cỡ việc: **S** sửa trong hàm/component có sẵn (luồng ngắn, plan 3 dòng) · **M** thêm một màn hình/endpoint, ≤5 file · **L** module mới, luồng trạng thái, schema, nhiều module.
 
-Mặc định `executor: pm-herdr`: có `pm-herdr` (plugin howls-herdr) và `HERDR_ENV=1` thì mọi run (mọi cỡ) dùng herdr ngay sau bước sizing, không hỏi (Gate 1 xác nhận); thiếu một trong hai thì PM báo thiếu gì và hỏi có dùng subagents không: mọi bước giao vai (BA, Dev, Tester, DevOps, docs, report) chạy bằng pane Herdr, mỗi vai một pane, đóng khi vai xong việc; gọi thẳng dev qua `pm-herdr` mà không có SRS và task khó thì được trả về `pm-orchestrate` chạy full flow. Hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-herdr.
-
-`executor: pm-orca` (plugin howls-orca, thử nghiệm): cùng hợp đồng với `pm-herdr` nhưng chạy vai bằng terminal Orca; chỉ dùng khi user yêu cầu ("chạy team orca"), PM không tự chọn.
+Executor: mỗi run (mọi cỡ) PM hỏi một câu ngay sau bước sizing — `subagents`, `pm-herdr` (plugin howls-herdr, cần `HERDR_ENV=1`) hay `pm-orca` (plugin howls-orca, thử nghiệm, cần app Orca đang chạy); lựa chọn chưa sẵn sàng được nêu kèm lý do, PM không tự chọn và không fallback im lặng (Gate 1 xác nhận lại). Với herdr / orca, worker chạy agy > codex > claude, chỉ đổi provider khi mọi account của provider hiện tại hết quota. Với `pm-herdr`: mọi bước giao vai (BA, Dev, Tester, DevOps, docs, report) chạy bằng pane Herdr, mỗi vai một pane, đóng khi vai xong việc; gọi thẳng dev qua `pm-herdr` mà không có SRS và task khó thì được trả về `pm-orchestrate` chạy full flow. Hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-herdr.
 
 ## Đặt tên skill (hiến pháp ở `pm-evolve/references/constitution.md`)
 

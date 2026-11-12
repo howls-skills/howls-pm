@@ -14,16 +14,23 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 5. Clarify: ask only what changes the plan, as one numbered list. Unanswered after one re-ask → apply the stated
    default and record a `Ruling:`. Several independent goals → offer to split; extras go to `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
-7. Herdr check (always run it, never skip): `printenv HERDR_ENV` via Bash, and look in the session's available skills
-   for a name ending in `pm-herdr` (it may carry a plugin prefix, e.g. `howls-herdr:pm-herdr`).
-   - Both present → `executor: pm-herdr` by default, every size, no question; it applies from step 1
-     ([delegation.md](delegation.md#herdr)). Rename the current pane right away, before step 1:
+7. Executor question (every run, every size; never skip, never pick for the user). Check availability first:
+   - `subagents`: always available.
+   - `pm-herdr`: `printenv HERDR_ENV` is `1` and a skill name ending in `pm-herdr` is listed (it may carry a plugin
+     prefix, e.g. `howls-herdr:pm-herdr`).
+   - `pm-orca` (experimental): a skill name ending in `pm-orca` is listed and `orca status --json` reports
+     `runtime.reachable: true` (CLI off PATH on macOS: `/Applications/Orca.app/Contents/Resources/bin/orca`).
+
+   Then ask ONE question: `executor: subagents | pm-herdr | pm-orca`. List all three; mark an unavailable one with
+   what is missing (`HERDR_ENV unset: run inside herdr`, `pm-herdr not installed`, `pm-orca not installed`,
+   `Orca not running`) and do not accept it until that is fixed. No default, no silent fallback; the answer applies
+   from step 1 ([delegation.md](delegation.md#herdr)). A resumed run keeps the `executor` already in its ledger.
+   The user already named the executor in this request (invoked `pm-herdr` / `pm-orca`, or said which to use) →
+   that is the answer; still run the availability check and report a missing piece.
+   - `pm-herdr` chosen → rename the current pane right away, before step 1:
      `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"` (pm-herdr label format).
-   - Either missing → ask once, naming what is missing (`HERDR_ENV unset: run inside herdr` or `pm-herdr not
-     installed`): `executor: subagents` or stop so the user can start herdr. Never fall back silently.
-   - The user asked for Orca ("chạy team orca", "qua orca", `pm-orca`) → skip the herdr check: `executor: pm-orca`
-     when a skill name ending in `pm-orca` is listed and `orca status --json` reports `runtime.reachable: true`
-     ([delegation.md](delegation.md#orca)); either missing → say which and ask as above. Never pick `pm-orca` unasked.
+   - `pm-herdr` or `pm-orca` chosen → workers run agy > codex > claude for every role and task, switching provider
+     only when every account of the current one is out of quota (the skill's `providers.md`).
 
 ## Step 1 · Analyse (BA) and split (PM)
 

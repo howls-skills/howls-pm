@@ -84,7 +84,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
-| team execution (every role step) | `pm-herdr` (howls-herdr; listed name may carry a plugin prefix), when the flow step 0.7 check passes ([references/delegation.md](references/delegation.md#herdr)); `pm-orca` (howls-orca) only when the user asks for Orca ([references/delegation.md](references/delegation.md#orca)) |
+| team execution (every role step) | `subagents`, `pm-herdr` (howls-herdr) or `pm-orca` (howls-orca; listed names may carry a plugin prefix) — whichever the user picks at the flow step 0.7 question ([references/delegation.md](references/delegation.md#herdr)) |
 
 Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in
 the session's available skills.
@@ -133,8 +133,8 @@ Load only the file you need.
    (manifest scripts, `Makefile`, `CLAUDE.md` / `AGENTS.md`). Never guess a command.
 10. Changelog gate: a run with a user-visible change is not done until `dev-docs` wrote its `[Unreleased]` bullets.
 11. Prod deploy, rollback, push, tag and publish happen only after the user confirms, even when DevOps is on.
-12. Herdr is the default executor: run the herdr check of [references/flow.md](references/flow.md) step 0.7 on every
-    run; when it passes, `pm-herdr` runs every role step without asking; when it fails, ask before using subagents ([references/delegation.md](references/delegation.md#herdr)). Never re-implement it.
+12. Executor: ask the question of [references/flow.md](references/flow.md) step 0.7 on every run — `subagents`,
+    `pm-herdr` or `pm-orca`; never pick one for the user, never fall back silently ([references/delegation.md](references/delegation.md#herdr)). Never re-implement an executor.
 
 ## Repo constraints
 - Never commit, push, deploy, publish, migrate a real database or touch a running environment unless the user asks.
