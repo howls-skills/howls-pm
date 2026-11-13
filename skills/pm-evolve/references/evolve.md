@@ -25,7 +25,7 @@ Owner map — the role and core whose rules the candidate is about:
 | SRS wording, business rules, architecture, ADRs, `.howl/ba/DESIGN.md` | ba | `ba-srs` · `ba-design` · `ba-ui` |
 | `test` cases, test runs, evidence | tester | `tester-testcase` · `tester-run` · `tester-evidence` · `tester-report` |
 | `build`, `infra`, CI, deploy, release, monitoring | devops | `devops-pipeline` · `devops-deploy` · `devops-release` · `devops-monitor` |
-| `process`: planning, gates, routing, lessons, the `AGENTS.md` block | pm | `pm-orchestrate` · `pm-case-study` · `pm-init` · `pm-herdr` |
+| `process`: planning, gates, routing, lessons, the `AGENTS.md` block | pm | `pm-orchestrate` · `pm-case-study` · `pm-init` · `pm-orca` · `pm-herdr` |
 
 Pick the core whose SKILL.md actually holds the rule at issue. Route, first match wins:
 
@@ -49,7 +49,7 @@ Print one row per chosen candidate, then one question to confirm (accept / adjus
 
 ## 3. Draft
 
-The PM briefs the owning role (a subagent briefed as that role, or that role's `pm-herdr` pane) with the member
+The PM briefs the owning role (a subagent briefed as that role, or that role's `pm-orca` / `pm-herdr` pane) with the member
 cases or the brief and [../templates/project-skill.template.md](../templates/project-skill.template.md). The role
 writes `.howl/<role>/evolve/<name>/SKILL.md`:
 
@@ -81,8 +81,7 @@ After `Yes`:
    this.
 3. Reply line: `evolve: installed <name> (n cases | brief)`; suggest `doctor` after the next core upgrade.
 
-Core skills load the override automatically through their override-loading line; `pm-herdr` copies
-`.claude/skills/<role>-*` into the workers' suite.
+Core skills load the override automatically through their override-loading line.
 
 ## 6. Edit
 

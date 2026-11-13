@@ -10,7 +10,7 @@ or checking any skill.
 
 | Kind | Shape | Example | Lives in |
 | --- | --- | --- | --- |
-| core | `<role>-<function>` | `dev-implement`, `tester-run` | its plugin (`howls-<role>`, or `howls-herdr` for `pm-herdr`) |
+| core | `<role>-<function>` | `dev-implement`, `tester-run` | its plugin (`howls-<role>`, or `howls-orca` / `howls-herdr` for `pm-orca` / `pm-herdr`) |
 | override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
 | custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
 

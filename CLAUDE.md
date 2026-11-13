@@ -1,27 +1,26 @@
 # howls-pm
 
-Plugin Claude Code độc lập (5 skill trong `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init`); marketplace `howls-skills` ở repo riêng: https://scm.howlpendragon.io.vn/howls-skills/howls-skills.git.
+Standalone Claude Code plugin (5 skills in `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init`); the `howls-skills` marketplace lives in its own repo: https://github.com/howls-skills/howls-skills-marketplace (backup on scm.howlpendragon.io.vn). Skills are installed with that repo's `install.sh`.
 
-## Nguồn version
+## Version source
 
 - `.claude-plugin/plugin.json` → `version`.
-- Sau khi release: sync `version` của entry `howls-pm` trong `.claude-plugin/marketplace.json` của repo marketplace.
+- After a release: sync the `version` of the `howls-pm` entry in the marketplace repo's `.claude-plugin/marketplace.json`.
 
-## Quy tắc bump version + changelog (bắt buộc)
+## Version bump + changelog rules (mandatory)
 
-- Mọi commit sửa nội dung ⇒ cùng commit đó nâng version + thêm mục `CHANGELOG.md`. Không bump khi chỉ sửa `CLAUDE.md`, `.gitignore`.
-- Semver: patch = fix, docs, refactor không đổi hành vi; minor = thêm skill/reference/template/tính năng, đổi hành vi tương thích ngược; major = đổi tên skill, đường dẫn `.howl/`, định dạng ledger/case/index, hành vi mặc định.
-- Nhiều thay đổi một commit ⇒ lấy mức cao nhất, bump một lần.
-- Mục changelog: `## [x.y.z] - YYYY-MM-DD` (ngày hôm nay, ISO), nhóm `### Added / Changed / Fixed / Removed`, mỗi dòng nói việc gì thay đổi cho người dùng.
-- Trước khi commit kiểm tra link tương đối giữa các file còn đúng; sửa `pm-bug-sync/scripts/export_bugs.py` thì chạy `--self-check` (cần openpyxl).
-- Sau khi commit: `git tag v<version>`.
-- Commit message theo Conventional Commits, tiếng Việt.
+- Every commit that changes content ⇒ the same commit bumps the version and adds a `CHANGELOG.md` entry. No bump when only `CLAUDE.md` or `.gitignore` change.
+- Semver: patch = fix, docs, refactor without behaviour change; minor = new skill/reference/template/feature, backward-compatible behaviour change; major = renamed skill, `.howl/` path, ledger/case/index format, default behaviour.
+- Several changes in one commit ⇒ take the highest level, bump once.
+- Changelog entry: `## [x.y.z] - YYYY-MM-DD` (today, ISO), groups `### Added / Changed / Fixed / Removed`, each line says what changes for the user.
+- Before committing, check that relative links between files still resolve; after editing `pm-bug-sync/scripts/export_bugs.py` run `--self-check` (needs openpyxl).
+- After committing: `git tag v<version>`.
 
-## Quy ước
+## Conventions
 
-- Nội dung SKILL.md, reference, template: tiếng Anh. README, CHANGELOG, CLAUDE.md: tiếng Việt.
-- `SKILL.md` ≤ 200 dòng; chi tiết vào `references/`, mẫu vào `templates/`.
-- Không ghi tên dự án, URL, tên người, đường dẫn máy cụ thể, tech stack cụ thể vào skill: lệnh và cấu trúc lấy từ repo của người dùng hoặc `.howl/config.yaml`.
-- Tên skill theo hiến pháp `skills/pm-evolve/references/constitution.md` (`<vai>-<chức năng>`, vai `pm|ba|dev|tester|devops`); plugin khác tham chiếu theo tên: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init` (howls-pm); `pm-herdr` (howls-herdr); `ba-srs`, `ba-design`, `ba-ui` (howls-ba); `dev-codemap`, `dev-implement`, `dev-bugfix`, `dev-review`, `dev-docs` (howls-dev); `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester); `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops).
-- Bảng vai canonical ở `pm-orchestrate` `## Roles`; mỗi skill core có dòng nạp override `.claude/skills/<tên>-x-*` ngay dưới tiêu đề.
-- Một quy tắc chỉ nằm ở một skill; nơi khác link theo tên skill.
+- Language: skill content (SKILL.md, references, templates) and CLAUDE.md in English; README and CHANGELOG follow DOC_LANG (Vietnamese, full diacritics); commit messages follow Conventional Commits, in Vietnamese.
+- `SKILL.md` ≤ 200 lines; details go to `references/`, samples to `templates/`.
+- No project names, URLs, people's names, machine-specific paths or specific tech stacks in a skill: commands and structure come from the user's repo or `.howl/config.yaml`.
+- Skill names follow the constitution `skills/pm-evolve/references/constitution.md` (`<role>-<function>`, role `pm|ba|dev|tester|devops`); other plugins are referenced by name: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init` (howls-pm); `pm-orca` (howls-orca, primary pane executor); `pm-herdr` (howls-herdr, deprecated: bug fixes only); `ba-srs`, `ba-design`, `ba-ui` (howls-ba); `dev-codemap`, `dev-implement`, `dev-bugfix`, `dev-review`, `dev-docs` (howls-dev); `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester); `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops).
+- The canonical role table is `pm-orchestrate` `## Roles`; every core skill has the override-loading line `.claude/skills/<name>-x-*` right under its title.
+- A rule lives in exactly one skill; elsewhere link to it by skill name.

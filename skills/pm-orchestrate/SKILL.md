@@ -3,8 +3,8 @@ name: pm-orchestrate
 description: 'PM role: plans and orchestrates any software change in any stack across the five roles (PM, BA, Dev,
   Tester, DevOps) — recalls past lessons, sizes the request S/M/L, has BA write the SRS and design, splits the work
   into a task plan with a dependency graph, runs Gate 1 (SRS + design + task plan + Tester level + DevOps on/off),
-  dispatches Dev, Tester and DevOps in parallel, routes bug and fix batches between them, runs Gate 2 (acceptance),
-  keeps a git-tracked run ledger under `.howl/pm/runs/`, resumes interrupted runs and ends with a done report. Use for
+  dispatches Dev, Tester and DevOps in parallel, routes bug/fix batches, runs Gate 2 (acceptance),
+  keeps a run ledger under `.howl/pm/runs/`, resumes interrupted runs and ends with a done report. Use for
   a feature, bug fix, refactor or multi-step change before anything is written; triggers include "pm", "plan and
   build", "làm tính năng", "sửa bug này", "resume the run", "tiếp tục run". Commands: none (invoke by name). Not for:
   writing the SRS or design (ba-srs, ba-design, ba-ui), code (dev-implement, dev-bugfix), test cases or test runs
@@ -84,7 +84,7 @@ Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
-| team execution (every role step) | `subagents`, `pm-herdr` (howls-herdr) or `pm-orca` (howls-orca; listed names may carry a plugin prefix) — whichever the user picks at the flow step 0.7 question ([references/delegation.md](references/delegation.md#herdr)) |
+| team execution (every role step) | `subagents`, `pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated; listed names may carry a plugin prefix) — whichever the user picks at the flow step 0.7 question ([references/delegation.md](references/delegation.md#orca), [#herdr](references/delegation.md#herdr)) |
 
 Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in
 the session's available skills.
@@ -134,7 +134,9 @@ Load only the file you need.
 10. Changelog gate: a run with a user-visible change is not done until `dev-docs` wrote its `[Unreleased]` bullets.
 11. Prod deploy, rollback, push, tag and publish happen only after the user confirms, even when DevOps is on.
 12. Executor: ask the question of [references/flow.md](references/flow.md) step 0.7 on every run — `subagents`,
-    `pm-herdr` or `pm-orca`; never pick one for the user, never fall back silently ([references/delegation.md](references/delegation.md#herdr)). Never re-implement an executor.
+    `pm-orca` or `pm-herdr` (deprecated); never pick one for the user, never fall back silently
+    ([delegation.md#orca](references/delegation.md#orca), [#herdr](references/delegation.md#herdr)). Never
+    re-implement an executor.
 
 ## Repo constraints
 - Never commit, push, deploy, publish, migrate a real database or touch a running environment unless the user asks.

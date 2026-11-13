@@ -26,15 +26,15 @@ jira:
 
 ### `browser` (default; Jira Server / Data Center behind SSO + OTP)
 
-Playwright MCP from the project wrapper `.howl/bin/playwright-mcp.sh` (installed by `pm-init`; tools missing → tell
-the user to run `pm-init` and restart Claude, then stop). The profile is persistent, so a login survives between runs.
+Orca's embedded browser first, when `orca status --json` reports `.result.runtime.reachable: true`; otherwise
+Playwright MCP. Both use a persistent profile, so a login survives between runs.
 
-1. `browser_navigate` to `jira.base_url`; `browser_snapshot`.
-2. A login, SSO or OTP page → tell the user: "Log in to Jira in the opened browser window (password + OTP), then
-   tell me when done." Wait for the user's reply; never type, read, print or store a password, OTP, cookie or
-   token, never take a screenshot of the login form.
-3. Session check: `GET /rest/api/2/myself` → 200 continues; 401 → back to step 2 once, then stop.
-4. Every call runs inside the page with `browser_evaluate`:
+Login (both): a login, SSO or OTP page → tell the user: "Log in to Jira in the opened browser window (password +
+OTP), then tell me when done." Wait for the user's reply; never type, read, print or store a password, OTP, cookie or
+token, never take a screenshot of the login form. Session check: `GET /rest/api/2/myself` → 200 continues; 401 →
+login once more, then stop.
+
+Every REST call runs inside the page as this async function:
 
 ```js
 async () => {
@@ -46,6 +46,26 @@ async () => {
 
 - A 401 mid-run → stop the whole run, ask the user to log in again in the window, record the rest as not run.
 - Read only `status` and the fields you need from `body`; never return `document.cookie` or headers.
+
+#### Orca
+
+1. Profile: never `default` (it is imported from the machine's real Chrome). `orca tab profile list --json`; no
+   profile labelled `howl-<project>` → create it once with `orca tab profile create --label howl-<project> --scope
+   isolated --json`. Keep its id.
+2. `orca tab create --url <jira.base_url> --profile <id> --json`; keep the returned `browserPageId` and pass it as
+   `--page <browserPageId>` to every later command.
+3. `orca snapshot --page <browserPageId>`; a login page → the user logs in in that visible Orca tab (Login above).
+4. Each call: `orca eval --page <browserPageId> --expression '(<the function above>)()' --json`. The result is not
+   the resolved `{status, body}` object (the promise was not awaited) → switch to Playwright MCP for the rest of the
+   run and tell the user.
+
+#### Playwright MCP (fallback)
+
+The project wrapper `.howl/bin/playwright-mcp.sh` (installed by `pm-init`; tools missing → tell the user to run
+`pm-init` and restart Claude, then stop).
+
+1. `browser_navigate` to `jira.base_url`; `browser_snapshot`; a login page → Login above.
+2. Each call: `browser_evaluate` with the function above.
 
 ### `mcp` (Jira Cloud)
 

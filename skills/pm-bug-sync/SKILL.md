@@ -1,16 +1,15 @@
 ---
 name: pm-bug-sync
-description: 'PM role: moves bug data between a project and Jira, only when the user asks. Exports the bug batches
-  and fix batches under `.howl/` (format of pm-orchestrate references/handoff.md) to one xlsx with every bug joined
-  to its fix; pulls Jira bugs by JQL into an xlsx and a new bug batch for the dev to fix; moves Jira issues of bugs
-  whose `Source` is `jira:<KEY>` to the mapped status (fixed → Fixed, won''t do → Resolved, deployed → Resolved
-  Done) with a comment, after one user confirmation. Jira Server/DC behind SSO + OTP through a Playwright browser
-  the user logs into; Jira Cloud through Atlassian MCP or REST. Use when the user says "export bug", "xuất danh
-  sách bug", "xuất bug ra excel", "bug report xlsx", "pull bug jira", "kéo bug từ jira", "export bug từ jira",
-  "sync jira", "cập nhật trạng thái bug lên Jira", "đồng bộ bug Jira", "đã deploy, đóng bug Jira". Commands:
-  `export [<slug>|all]` · `pull [<JQL>]` · `jira [--dry-run]` · `jira deployed [<KEY>...|all] [--dry-run]`. Not
-  for: finding or retesting bugs (tester-run), fixing them (dev-bugfix), the acceptance report (tester-report),
-  routing batches (pm-orchestrate), creating Jira issues.'
+description: 'PM role: moves bug data between a project and Jira, only when the user asks. Exports the bug and fix
+  batches under `.howl/` to one xlsx; pulls Jira bugs by JQL into an xlsx and a new bug batch; moves Jira bugs with
+  `Source` `jira:<KEY>` to the mapped status (Fixed, Resolved, Resolved Done after deploy) with a comment, after one
+  user confirmation. Jira Server/DC (SSO + OTP) through a browser the user logs into (Orca, else Playwright); Jira
+  Cloud through Atlassian MCP or REST. Use when the user says "export bug", "xuất danh sách bug", "xuất bug ra
+  excel", "bug report xlsx", "pull bug jira", "kéo bug từ jira", "export bug từ jira", "sync jira", "cập nhật trạng
+  thái bug lên Jira", "đồng bộ bug Jira", "đã deploy, đóng bug Jira". Commands: `export [<slug>|all]` · `pull
+  [<JQL>]` · `jira [--dry-run]` · `jira deployed [<KEY>...|all] [--dry-run]`. Not for: finding or retesting bugs
+  (tester-run), fixing them (dev-bugfix), the acceptance report (tester-report), routing batches (pm-orchestrate),
+  creating Jira issues.'
 argument-hint: "export [<slug>|all] | pull [<JQL>] | jira [--dry-run] | jira deployed [<KEY>...|all] [--dry-run]"
 ---
 # pm-bug-sync
@@ -62,10 +61,11 @@ lacks openpyxl, use another interpreter that has it, or ask the user to install 
 
 ## Channel
 `.howl/config.yaml` `jira.channel`, default `browser`:
-- `browser` (Jira Server/DC, SSO + OTP): Playwright MCP from `.howl/bin/playwright-mcp.sh` (`pm-init` installs it),
-  navigate to `jira.base_url`; a login page → the user logs in and enters the OTP in the opened window, the agent
-  waits for the user to say done. REST v2 runs in the page with `browser_evaluate` + `fetch(..., {credentials:
-  'include'})`. 401 → stop and ask the user to log in again.
+- `browser` (Jira Server/DC, SSO + OTP): Orca's embedded browser on a dedicated `howl-<project>` profile when
+  `orca status --json` reports the runtime reachable, else Playwright MCP from `.howl/bin/playwright-mcp.sh`
+  (`pm-init` installs it); open `jira.base_url`; a login page → the user logs in and enters the OTP in the opened
+  window, the agent waits for the user to say done. REST v2 runs in the page (`orca eval` or `browser_evaluate`) with
+  `fetch(..., {credentials: 'include'})`. 401 → stop and ask the user to log in again.
 - `mcp` / `rest` (Jira Cloud): Atlassian MCP, or curl with token env vars.
 
 ## Jira flow (`jira`, `jira deployed`)

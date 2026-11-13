@@ -80,10 +80,14 @@ Count lines equal to `<!-- howl:context -->` (open) and `<!-- /howl:context -->`
 - A `CLAUDE.md` with unbalanced markers never blocks `AGENTS.md`, which was spliced first.
 
 ## Playwright wrapper
-Every Playwright use in the project (`tester-run`, `tester-evidence`, `pm-bug-sync` browser channel) goes through
-one MCP server that runs on a persistent Chrome profile per project: `~/.howl/playwright-profiles/<project>`
-(`$HOWL_PW_PROFILES` overrides the base), or `<project>-2`, `-3` … while another session holds it. Logins survive
-between runs; profiles are never deleted.
+The fallback browser channel, used when Orca is not running (Orca's embedded browser comes first). Every Playwright
+use in the project (`tester-run`, `tester-evidence`, `pm-bug-sync` browser channel) goes through one MCP server that
+runs on a persistent Chrome profile per project: `~/.howl/playwright-profiles/<project>` (`$HOWL_PW_PROFILES`
+overrides the base; `$HOWL_PW_PROFILE` pins the name), or `<project>-2`, `-3` … while another session holds it.
+`<project>` is the main repo's name, the same from a worktree. Logins survive between runs; profiles are never
+deleted. Claude gets the server through the project `.mcp.json` written here; codex and agy get the same server at
+user scope from the marketplace repo's `install.sh --playwright`, which installs the wrapper at
+`~/.howl/bin/playwright-mcp.sh`.
 
 1. `.howl/bin/playwright-mcp.sh` absent → copy [templates/playwright-mcp.sh](templates/playwright-mcp.sh) there and
    `chmod +x`; present and identical → `wrapper up to date`; present and different → show the diff, replace after

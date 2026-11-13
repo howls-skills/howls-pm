@@ -27,11 +27,11 @@ jira:
     deployed: {status: Resolved, resolution: Done}
 ```
 
-Playwright theo dự án: `pm-init` cài `.howl/bin/playwright-mcp.sh`, chạy Playwright MCP trên profile Chrome bền `~/.howl/playwright-profiles/<tên dự án>` (đổi gốc bằng `HOWL_PW_PROFILES`); phiên khác đang giữ thì dùng `<tên dự án>-2`, `-3`…; giữ đăng nhập giữa các lần chạy, không bao giờ xoá profile. Sau khi `pm-init` ghi `.mcp.json` cần khởi động lại Claude. Kiểm tra khoá profile: `bash .howl/bin/playwright-mcp.sh --self-check`.
+Playwright theo dự án (kênh trình duyệt dự phòng khi Orca không chạy; trình duyệt nhúng của Orca được dùng trước): `pm-init` cài `.howl/bin/playwright-mcp.sh`, chạy Playwright MCP trên profile Chrome bền `~/.howl/playwright-profiles/<tên dự án>` (đổi gốc bằng `HOWL_PW_PROFILES`, ghim tên bằng `HOWL_PW_PROFILE`; tên dự án lấy theo repo chính nên worktree dùng chung profile); phiên khác đang giữ thì dùng `<tên dự án>-2`, `-3`…; giữ đăng nhập giữa các lần chạy, không bao giờ xoá profile. Sau khi `pm-init` ghi `.mcp.json` cần khởi động lại Claude. Kiểm tra khoá profile: `bash .howl/bin/playwright-mcp.sh --self-check`.
 
 Cỡ việc: **S** sửa trong hàm/component có sẵn (luồng ngắn, plan 3 dòng) · **M** thêm một màn hình/endpoint, ≤5 file · **L** module mới, luồng trạng thái, schema, nhiều module.
 
-Executor: mỗi run (mọi cỡ) PM hỏi một câu ngay sau bước sizing — `subagents`, `pm-herdr` (plugin howls-herdr, cần `HERDR_ENV=1`) hay `pm-orca` (plugin howls-orca, thử nghiệm, cần app Orca đang chạy); lựa chọn chưa sẵn sàng được nêu kèm lý do, PM không tự chọn và không fallback im lặng (Gate 1 xác nhận lại). Với herdr / orca, worker chạy agy > codex > claude, chỉ đổi provider khi mọi account của provider hiện tại hết quota. Với `pm-herdr`: mọi bước giao vai (BA, Dev, Tester, DevOps, docs, report) chạy bằng pane Herdr, mỗi vai một pane, đóng khi vai xong việc; gọi thẳng dev qua `pm-herdr` mà không có SRS và task khó thì được trả về `pm-orchestrate` chạy full flow. Hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-herdr.
+Executor: mỗi run (mọi cỡ) PM hỏi một câu ngay sau bước sizing — `subagents`, `pm-orca` (plugin howls-orca, executor chính, cần app Orca đang chạy và pane gốc chạy claude) hay `pm-herdr` (plugin howls-herdr, **deprecated**: chỉ sửa lỗi, nên dùng `pm-orca`; cần `HERDR_ENV=1`); lựa chọn chưa sẵn sàng được nêu kèm lý do, PM không tự chọn và không fallback im lặng (Gate 1 xác nhận lại). Với herdr / orca, worker chạy agy > codex > claude, chỉ đổi provider khi mọi account của provider hiện tại hết quota. Với `pm-herdr`: mọi bước giao vai (BA, Dev, Tester, DevOps, docs, report) chạy bằng pane Herdr, mỗi vai một pane, đóng khi vai xong việc; gọi thẳng dev qua `pm-orca` hoặc `pm-herdr` mà không có SRS và task khó thì được trả về `pm-orchestrate` chạy full flow. Hợp đồng nằm ở mục "pm-orchestrate contract" trong SKILL.md của howls-orca / howls-herdr.
 
 ## Đặt tên skill (hiến pháp ở `pm-evolve/references/constitution.md`)
 
@@ -42,18 +42,17 @@ Executor: mỗi run (mọi cỡ) PM hỏi một câu ngay sau bước sizing —
 ## Cài đặt
 
 ```bash
-claude plugin marketplace add https://scm.howlpendragon.io.vn/howls-skills/howls-skills.git
+# cài skill cho claude, codex, agy bằng install.sh của repo marketplace (cờ xem README marketplace)
+git clone https://github.com/howls-skills/howls-skills-marketplace.git && cd howls-skills-marketplace
+./install.sh
+# thêm Playwright MCP mức user cho codex và agy (wrapper ở ~/.howl/bin/playwright-mcp.sh)
+./install.sh --playwright
+# hoặc chỉ plugin Claude Code
+claude plugin marketplace add https://github.com/howls-skills/howls-skills-marketplace.git
 claude plugin install howls-pm@howls-skills
 ```
 
-### Cài bằng `npx skills` (claude, codex, agy)
-
-```bash
-# theo dự án: bản gốc ở .agents/skills/<tên>/, Claude dùng symlink .claude/skills/<tên>
-npx skills add https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git -a claude-code -a codex -a antigravity-cli -y
-# toàn máy: bản gốc ở ~/.agents/skills/, symlink trong ~/.claude/skills và ~/.codex/skills
-npx skills add https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git -g -a claude-code -a codex -a antigravity-cli -y
-```
+Marketplace: https://github.com/howls-skills/howls-skills-marketplace (bản dự phòng ở scm.howlpendragon.io.vn).
 
 agy (Antigravity CLI) không đọc skill toàn máy ở `~/.gemini/antigravity-cli/skills`; trỏ nó tới `~/.agents/skills` một lần:
 
@@ -61,7 +60,7 @@ agy (Antigravity CLI) không đọc skill toàn máy ở `~/.gemini/antigravity-
 mkdir -p ~/.gemini/config && printf '{"entries":[{"path":"%s/.agents/skills"}]}\n' "$HOME" > ~/.gemini/config/skills.json
 ```
 
-Repo: https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git
+Repo: https://github.com/howls-skills/howls-pm (dự phòng: https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git)
 
 ## File sinh ra trong dự án (`.howl/`, nên commit vào git)
 

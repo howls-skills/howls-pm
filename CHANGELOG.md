@@ -2,6 +2,29 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [5.1.0] - 2026-11-13
+
+### Added
+
+- `playwright-mcp.sh`: tên profile không còn phụ thuộc thư mục đang đứng — lấy theo repo chính (giống nhau ở `<ROOT>`, `<ROOT>/.howl` và worktree trong `<ROOT>/.howl/.wt/`), ngoài git thì theo tên thư mục; `HOWL_PW_PROFILE` ghim tên profile cho tester chạy song song. `--self-check` kiểm thêm phần này.
+- `pm-bug-sync` kênh `browser`: dùng trình duyệt nhúng của Orca trước khi `orca status --json` báo runtime chạy (profile riêng `howl-<dự án>`, không bao giờ dùng `default`), Playwright MCP là dự phòng; đăng nhập SSO/OTP vẫn do người dùng làm trong tab Orca.
+- `pm-evolve`: không bao giờ chia sẻ bundle bằng `orca skills share` / `orca artifacts share` (tạo link công khai).
+
+### Changed
+
+- `pm-orca` là executor pane chính, bỏ nhãn thử nghiệm; điều kiện sẵn sàng thêm: pane gốc phải chạy claude. Gọi thẳng dev qua `pm-orca` không có SRS và task khó được trả về `pm-orchestrate` như `pm-herdr`.
+- `pm-herdr` chuyển sang deprecated (chỉ sửa lỗi); câu hỏi executor ghi `pm-herdr (deprecated)`.
+- `pm-orchestrate` bước 3.5: PM là người merge; `task base` = commit của `feat/<slug>` lúc PM giao brief.
+- Định dạng batch bug trong `handoff.md` khớp với batch tester ghi thật: frontmatter `batch` / `created` / `checklist`, đường dẫn bằng chứng trong `testlog_dir`; tester đặt `fixed` khi bắt đầu `retest` rồi `verified` / `reopened` từng case.
+- `pm-init`: wrapper Playwright là kênh trình duyệt dự phòng khi Orca không chạy; codex và agy nhận cùng server ở mức user từ `install.sh --playwright` của repo marketplace.
+- `pm-evolve` nêu `pm-orca` cạnh `pm-herdr` ở mọi chỗ nói về executor; README: cài bằng `install.sh` từ marketplace GitHub.
+
+### Fixed
+
+- `playwright-mcp.sh`: đường chạy chính không còn chết với lỗi "npx: unbound variable" (phần tìm `npx` trước đây nằm trong `self_check`).
+- `pm-orchestrate` bước 3.6: bỏ câu cũ "pane herdr đóng ngay khi vai xong" (cả hai executor đều giữ pane ấm).
+- Mô tả skill `pm-orchestrate`, `pm-evolve`, `pm-bug-sync` rút xuống ≤ 1024 ký tự.
+
 ## [5.0.0] - 2026-11-12
 
 ### Changed

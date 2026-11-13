@@ -1,7 +1,7 @@
 # Handoff
 
-Load whenever work crosses roles. Single owner of the bug batch and fix batch formats; `tester-run`, `dev-bugfix`
-and `pm-herdr` link here. Every handoff goes through the PM; no role writes to another role's directory.
+Load whenever work crosses roles. Single owner of the bug batch and fix batch formats; `tester-run`, `dev-bugfix`,
+`pm-orca` and `pm-herdr` link here. Every handoff goes through the PM; no role writes to another role's directory.
 
 ## Routes
 
@@ -21,19 +21,23 @@ Written by `tester-run`, always under `.howl/tester/batches/` whatever the teste
 stay under `testlog_dir`). `NN` is two digits, increasing per project, never reused.
 
 ```markdown
-# Bug batch bug-NN — <slug>
-- feature: <feature slug> · build: <commit sha or deploy id> · env: <test | local>
-- created: <yyyy-mm-dd hh:mm> · tester: <name>
+---
+batch: bug-NN
+created: yyyy-mm-dd
+checklist: <path to the .xlsx>
+---
+# Bug batch bug-NN — <feature slug>
 
 | Testcase_ID | Severity | Title | Steps | Expected | Actual | Evidence path | Status | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-012 | block | <one line> | 1. … 2. … | <observable result> | <observable result> | .howl/tester/evidence/<file> | open | - |
+| TC-012 | block | <one line> | 1. … 2. … | <observable result> | <observable result> | <testlog_dir>/<business-group>/Screenshots/<menu or API group>/<Testcase_ID>.png | open | - |
 ```
 
 - `Severity`: `block` (feature unusable or data wrong) · `major` (works with a wrong result or a workaround) ·
   `minor` (cosmetic, wording).
-- `Status`: `open` → `fixed` (a matching fix batch row exists) → `verified` or `reopened` (tester retest); or
-  `open` → `wontdo` (set by the tester at the retest when the fix row is `wontdo`; nothing to retest).
+- `Status`: `open` → `fixed` → `verified` or `reopened`; at the start of `retest` the tester sets `fixed` on every
+  row the fix batch answers as `fixed`, then `verified` or `reopened` per case. Or `open` → `wontdo` (set by the
+  tester at the retest when the fix row is `wontdo`; nothing to retest).
 - Only the tester edits this column (the dev writes its own fix batch, never the bug batch); a `reopened` row
   returns in the next routing round.
 - Steps are blackbox (UI actions, HTTP calls); no code locations.

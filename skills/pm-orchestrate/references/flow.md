@@ -16,10 +16,10 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
 7. Executor question (every run, every size; never skip, never pick for the user). Check availability first:
    - `subagents`: always available.
-   - `pm-herdr`: `printenv HERDR_ENV` is `1` and a skill name ending in `pm-herdr` is listed (it may carry a plugin
-     prefix, e.g. `howls-herdr:pm-herdr`).
-   - `pm-orca` (experimental): a skill name ending in `pm-orca` is listed and `orca status --json` reports
-     `runtime.reachable: true` (CLI off PATH on macOS: `/Applications/Orca.app/Contents/Resources/bin/orca`).
+   - `pm-herdr (deprecated)`: `printenv HERDR_ENV` is `1` and a skill name ending in `pm-herdr` is listed (it may
+     carry a plugin prefix, e.g. `howls-herdr:pm-herdr`).
+   - `pm-orca`: a skill name ending in `pm-orca` is listed, `orca status --json` reports `runtime.reachable: true`
+     (CLI off PATH on macOS: `/Applications/Orca.app/Contents/Resources/bin/orca`) and the root pane runs claude.
 
    Then ask ONE question: `executor: subagents | pm-herdr | pm-orca`. List all three; mark an unavailable one with
    what is missing (`HERDR_ENV unset: run inside herdr`, `pm-herdr not installed`, `pm-orca not installed`,
@@ -70,9 +70,10 @@ Three tracks start together; the PM routes between them and never blocks one tra
   3. `dev-implement` (mode `deferred` by default: tests written first, run once at the task-end gate): unit
      tests, C1 ≥ 90% on the source files the task touched (statement-only tools: `C1: statement-only`).
   4. Another dev runs `dev-review`; findings route through the PM (classes below).
-  5. Merge, then `devops-deploy` to test + `devops-monitor` (DevOps off: the PM writes the local run command in the
-     ledger). A feature whose tasks are all merged and deployed → ledger `ready`.
-  6. A dev that finished its tasks takes no new scope; a later bug batch goes to a fresh brief (a herdr pane closes as soon as its role is done).
+  5. The PM merges the task branch into `feat/<slug>` (task base = the commit of `feat/<slug>` when the PM handed
+     out the task brief), then `devops-deploy` to test + `devops-monitor` (DevOps off: the PM writes the local run
+     command in the ledger). A feature whose tasks are all merged and deployed → ledger `ready`.
+  6. A dev that finished its tasks takes no new scope; a later bug batch goes to a fresh brief.
 - **Tester** (when on): `tester-testcase` from the approved SRS at the Gate 1 level (never from code), then
   `tester-run` on each `ready` feature, results written case by case, bugs grouped into a batch
   ([handoff.md](handoff.md)). Several modules → one tester per module, one checklist file each.

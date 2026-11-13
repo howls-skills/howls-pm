@@ -1,16 +1,15 @@
 ---
 name: pm-evolve
-description: 'PM role: coordinates project skills for every role so the team adapts to the project''s stack and
-  process without editing a core skill — scans `.howl/pm/study/` for recurring or proven cases, routes each to the
-  owning role, has that role draft an override (`<core>-x-<slug>`, replaces rules of one core skill of its role) or a
-  custom skill (`<role>-x-<slug>`, adds a capability), installs it into `<project>/.agents/skills/` (symlinked from
-  `.claude/skills/`) after the user approves, after a core upgrade checks every project skill (applies / conflict / duplicate / orphan), and exports
-  installed project skills with their cases and `.howl/ba/DESIGN.md` into a bundle that another project (or a restore) imports. Owns the
-  skill constitution (naming, shape, role boundary). Commands: `scan [<tag|area>]` · `override <slug> --for <core>
-  [--from cases|brief]` · `custom <slug> --role <role> [--from cases|brief]` · `edit <name>` · `doctor [<dir>]` ·
-  `export [<name>...|all] [--to <dir>]` · `import <bundle> [<name>...] [--force]`.
-  Not for: recording cases or the retro (pm-case-study); running a feature (pm-orchestrate); editing core skills in
-  their plugin repositories.'
+description: 'PM role: project skills for every role, so the team adapts to the project''s stack and process
+  without editing a core skill — routes recurring or proven cases from `.howl/pm/study/` to the owning role to draft
+  an override (`<core>-x-<slug>`, replaces rules of one core skill) or a custom skill (`<role>-x-<slug>`, adds a
+  capability), installs it into `<project>/.agents/skills/` after the user approves, checks every project skill
+  after a core upgrade (applies / conflict / duplicate / orphan), and exports project skills with their cases and
+  `.howl/ba/DESIGN.md` into a bundle another project (or a restore) imports. Owns the skill constitution. Commands:
+  `scan [<tag|area>]` · `override <slug> --for <core> [--from cases|brief]` · `custom <slug> --role <role> [--from
+  cases|brief]` · `edit <name>` · `doctor [<dir>]` · `export [<name>...|all] [--to <dir>]` · `import <bundle>
+  [<name>...] [--force]`. Not for: recording cases or the retro (pm-case-study); running a feature
+  (pm-orchestrate); editing core skills.'
 argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
 ---
 # pm-evolve
@@ -65,7 +64,7 @@ Load only the file you need.
 3. Every name and file follows [references/constitution.md](references/constitution.md); a name that fits none of
    its shapes is refused.
 4. Role boundary: a role drafts only skills whose name starts with its own role, and overrides only core skills of
-   its own role. The PM never drafts another role's skill; it briefs that role (a subagent or a `pm-herdr` pane).
+   its own role. The PM never drafts another role's skill; it briefs that role (a subagent, or a `pm-orca` / `pm-herdr` pane).
 5. An override never touches a protected rule (constitution §B); each `supersedes` fragment is a verbatim ≤80-char
    slice of the core rule.
 6. After install: member cases get `status: evolved` and `source` += `skill <name>`; their index rows are rewritten.

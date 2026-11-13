@@ -38,7 +38,8 @@ exported: <yyyy-mm-dd> · core versions: <core>@<x.y.z>, … · design: yes | no
 4. Write the bundle to `--to <dir>`, default `.howl/pm/exports/skills-<yyyy-mm-dd>/` (append `-2`, `-3` when it
    exists). Member case ids come from the skill's `## Cases` table; a missing case file is reported, not fatal.
    Core versions: [doctor.md](doctor.md) §1. `.howl/ba/DESIGN.md` exists → copy it to `design/DESIGN.md`.
-5. Nothing is committed or sent. Reply line: `export: <n> skills, <m> cases, design <yes|no> → <bundle>`.
+5. Nothing is committed or sent. Never publish a bundle with `orca skills share` or `orca artifacts share`: both
+   create public links. Reply line: `export: <n> skills, <m> cases, design <yes|no> → <bundle>`.
 
 ## 2. Import (`import <bundle> [<name>...] [--force]`)
 
