@@ -25,7 +25,7 @@ Owner map — the role and core whose rules the candidate is about:
 | SRS wording, business rules, architecture, ADRs, `.howl/ba/DESIGN.md` | ba | `ba-srs` · `ba-design` · `ba-ui` |
 | `test` cases, test runs, evidence | tester | `tester-testcase` · `tester-run` · `tester-evidence` · `tester-report` |
 | `build`, `infra`, CI, deploy, release, monitoring | devops | `devops-pipeline` · `devops-deploy` · `devops-release` · `devops-monitor` |
-| `process`: planning, gates, routing, lessons, the `AGENTS.md` block | pm | `pm-orchestrate` · `pm-case-study` · `pm-init` · `pm-orca` · `pm-herdr` |
+| `process`: planning, gates, routing, lessons, the `AGENTS.md` block | pm | `pm-orchestrate` · `pm-case-study` · `pm-init` · `pm-orca` / `pm-herdr` |
 
 Pick the core whose SKILL.md actually holds the rule at issue. Route, first match wins:
 
@@ -53,9 +53,9 @@ The PM briefs the owning role (a subagent briefed as that role, or that role's `
 cases or the brief and [../templates/project-skill.template.md](../templates/project-skill.template.md). The role
 writes `.howl/<role>/evolve/<name>/SKILL.md`:
 
-- `name` = the directory name; `description` = the members' Trigger tokens (exact error fragments, symptoms) +
-  context markers (file types, commands, symbols) + one `Use when …` sentence + `Not for: <what the core covers>`;
-  third person, ≤1024 characters.
+- `name` = the directory name; `description` per constitution §A (≤450 characters): the members' Trigger tokens
+  (exact error fragments, symptoms) + context markers (file types, commands, symbols) + one `Use when …` sentence
+  + `Not for: <the core skill>`; third person. Two or more commands → `argument-hint`.
 - Override: `supersedes` and `core_version` (the core plugin's current version, see [doctor.md](doctor.md) §1).
 - Body per constitution §C, ≤80 lines; every Solution step traceable to a case id or the brief; no secrets or
   hostnames; every Trigger bullet greppable.
@@ -75,8 +75,8 @@ One question: install into `<project>/.agents/skills/` (+ `.claude/skills/` syml
 
 After `Yes`:
 
-1. Copy `.howl/<role>/evolve/<name>/` to `<project>/.agents/skills/<name>/` (refuse to overwrite unless the user
-   says so), then create the `.claude/skills/<name>` symlink (constitution §C).
+1. Copy `.howl/<role>/evolve/<name>/` to the installed path with its symlink (constitution §C); refuse to overwrite
+   unless the user says so.
 2. Member cases: `status: evolved`, `source` += `skill <name>`, index rows rewritten. A `--from brief` skill skips
    this.
 3. Reply line: `evolve: installed <name> (n cases | brief)`; suggest `doctor` after the next core upgrade.

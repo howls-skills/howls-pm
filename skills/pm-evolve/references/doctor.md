@@ -49,7 +49,8 @@ Drafts under `.howl/*/evolve/` not yet installed → report `drafted, not instal
 - **broken link** — `.claude/skills/<name>` is a symlink whose target is missing.
 - **missing link** — `.agents/skills/<name>/` has no `.claude/skills/<name>` symlink.
 
-- **missing hint** — the description lists ≥2 commands and there is no `argument-hint`, or the two lists differ.
+- **missing hint** — the skill documents ≥2 commands (description or `## Input / Output`) and has no `argument-hint`,
+  or the two lists differ.
 - **role breach** — an override whose core belongs to another role than its name's role, or a body that does
   another role's work (constitution §A role boundary).
 

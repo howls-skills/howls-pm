@@ -9,7 +9,7 @@ itself: [../templates/run-ledger.template.md](../templates/run-ledger.template.m
 | State | Written when |
 | --- | --- |
 | `todo` | the task is copied from the plan at persist |
-| `doing (<owner>)` | before the brief goes out, never after; owner `main`, `agent-<n> (<model>)` a herdr pane or an orca terminal |
+| `doing (<owner>)` | before the brief goes out, never after; owner `main`, `agent-<n> (<model>)` or a pane (`pm-orca` / `pm-herdr`) |
 | `done` | merged, with same-run evidence, after the role's return is verified |
 | `blocked: <why>` | missing decision, broken runner or failed dependency |
 
@@ -34,7 +34,7 @@ Fixed order, before any new work:
 
    | Artifact on disk | Step is at least |
    | --- | --- |
-   | `.howl/ba/srs/<slug>.md` or `.howl/ba/design/<slug>.md` (`draft`) | 1 |
+   | `.howl/ba/srs/<slug>.md` or `.howl/ba/design/<slug>.md` (`draft`; no ledger yet: flow.md step 0.2) | 1 |
    | `.howl/pm/plans/<slug>.md` `status: approved` | 3 |
    | any task line `done` | 3 |
    | any `.howl/tester/batches/bug-*.md` for this run | 4 |

@@ -1,7 +1,7 @@
 # Jira
 
-Load for `pm-bug-sync pull`, `jira` and `jira deployed`. Owns the channels, the config, the REST v2 calls, the
-transition with resolution, the comment body and the sync log.
+Load for `pm-bug-sync pull`, `jira` and `jira deployed`. Owns the config, both flows, the channels, the REST v2
+calls, the transition with resolution, the comment body and the sync log. `<script>` = `scripts/export_bugs.py`.
 
 ## Config — `.howl/config.yaml`
 
@@ -21,6 +21,19 @@ jira:
   `fixed` or `verified`, or the `Fix status` is `fixed`; anything else (`open`, `reopened`) never changes Jira,
   unless the user added a `status_map` key equal to that bug `Status`.
 - `jira deployed` uses `deployed` for every selected row in state `fixed`.
+
+## Jira flow (`jira`, `jira deployed`)
+
+1. Rows: `python3 <script> --root . --json`, keep `Source` = `jira:<KEY>`; none → print
+   `jira: no Jira-sourced bugs` and stop.
+2. State and target per row (Config above); other rows → `skip`.
+3. Log in (Channels), read each key: status, resolution, transitions, latest comment. No transition to the target →
+   `skip` with the reason; already at target with the marker comment present → `skip`.
+4. Print `### Jira plan — <command> · <slug|all|keys>`: one sub-bullet per key
+   `KEY · current → target (resolution) · <comment, ≤60 chars>`.
+5. `--dry-run` → stop here. Otherwise ask the user once to confirm the whole plan; no → write nothing.
+6. Apply: transition (with resolution, below), then the comment; record each key `ok | skip | fail` with a reason in
+   the sync log.
 
 ## Channels
 
@@ -127,6 +140,8 @@ no transition.
    High/Major `major`, else `minor`), Steps / Expected / Actual from description headings (no heading → all in
    Steps), Evidence = browse link + attachment links, Status `open`, Source `jira:<KEY>`.
 5. No new key → no batch; report `pull: n issues, all already batched`.
+6. Print `### Pull — <n> issues`: new batch path, `new n · already batched n`, xlsx path; tell the user the batch is
+   ready to route to a dev (`pm-orchestrate` or `dev-bugfix batch bug-NN`).
 
 ## Comment
 

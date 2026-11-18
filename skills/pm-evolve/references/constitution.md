@@ -11,8 +11,8 @@ or checking any skill.
 | Kind | Shape | Example | Lives in |
 | --- | --- | --- | --- |
 | core | `<role>-<function>` | `dev-implement`, `tester-run` | its plugin (`howls-<role>`, or `howls-orca` / `howls-herdr` for `pm-orca` / `pm-herdr`) |
-| override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
-| custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | `<project>/.agents/skills/` (canonical) + symlink `<project>/.claude/skills/` |
+| override | `<core>-x-<slug>` | `dev-implement-x-jakarta-filter` | the project (§C) |
+| custom | `<role>-x-<slug>` | `devops-x-k8s-canary` | the project (§C) |
 
 - `<role>` ∈ `pm | ba | dev | tester | devops`.
 - `<function>` is a verb or noun naming the job, kebab-case, never containing `-x-`.
@@ -23,17 +23,20 @@ or checking any skill.
 
 ### Description and commands
 
-- `description`: first sentence names the role and the job; then when to use; then
-  `` Commands: `a` · `b <arg>` `` (or `Commands: none (invoke by name)`); then `Not for:` naming the skills of
-  other roles that own the nearby work.
-- A skill with two or more commands also carries `argument-hint` with the same list, `|`-separated.
+- `description` ≤450 characters: the role and the job in one sentence, then the trigger phrases, then at most one
+  `Not for:` naming the ≤2 nearest skills. No step list, no output inventory, no command list.
+- Commands live in `argument-hint` (`|`-separated) whenever the skill has two or more.
 
 ### Body
 
-- Sections in order: `# <name>` → the override-loading line (core only) → `## When to use` → `## Input / Output`
-  → `## References to load` → `## Rules` → optional `## Done report`. One further skill-specific section may slot in
-  where it reads best.
-- References load on demand. One rule has one owner; other files link to it by skill name, never restate it.
+- Sections in order: `# <name>` → the override-loading line (core only) → `## Input / Output` →
+  `## References to load` → `## Rules` → optional `## Done report`. One further skill-specific section may slot in
+  where it reads best. No section restates the description (`When to use`, `Not for`, `Previous / next phase`).
+- `SKILL.md` holds what every branch needs; a reference file holds what only some branches reach, behind one
+  pointer that says when to load it.
+- One rule has one owner; other files link to it by skill name, never restate it.
+- A rule says what to do; a step ends on a result that can be checked. History, changelog and design rationale
+  belong to `CHANGELOG.md` and `README.md`, never to a skill.
 - Prose is English unless the plugin says otherwise. No secrets, hostnames or personal data.
 
 ### Role boundary

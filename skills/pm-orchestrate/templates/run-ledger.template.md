@@ -37,10 +37,8 @@ recall: <case ids | none> · fallback: <roles | none>
 - watch out: <the trap the next session would fall into, one complete sentence>
 
 ## Rulings
-- Ruling: <what was decided, one sentence>
-  - why: <one or two sentences>
-  - cost if wrong: <one sentence>
+> One entry per ruling, shape: pm-orchestrate `references/format.md` § Rulings.
 
 ## Evidence
 - <cmd> exit <code> · <n passed / n failed> · <yyyy-mm-dd hh:mm>
-- review round <n>: block <n> should <n> · <class per finding>
+- review round <n>: block <n> nit <n> · <class per finding>

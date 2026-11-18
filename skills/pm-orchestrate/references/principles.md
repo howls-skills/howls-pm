@@ -18,11 +18,3 @@ that exists today.
 ## DRY
 A rule is owned once (one skill file); code is owned once (one location in the project map). A copied block is a
 finding for the reviewer, not a solution. Link to the owner; never restate.
-
-## SOLID as four checks
-
-- **SRP per layer**: transport (request/response mapping) → domain (rules, transitions) → authorization →
-  storage. A class or module that does two rows is split.
-- **OCP**: a new state or action is a new entry in a transition table, never a new `if status ==` branch.
-- **ISP**: response shapes are allowlists of the fields a caller needs; storage models never cross the API boundary.
-- **DIP**: inject collaborators; no hidden global lookups, no construction of collaborators inside logic.

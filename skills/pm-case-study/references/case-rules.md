@@ -29,9 +29,8 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 
 - **`type`**: `bug` = wrong code; `gotcha` = correct-looking code that fails on this stack; `lesson` = process or
   behaviour; `pattern` = a working shape to reuse; `decision` = a ruling the next run will face again.
-- **`status`**: `open` = fix not yet verified; `resolved` = verified; `promoted` = in the `AGENTS.md` known pitfalls
-  (or `CLAUDE.md` `## Pitfalls` without a `howl:context` block);
-  `evolved` = folded into a project skill by `pm-evolve` (`source` names it); `deprecated` = superseded or wrong.
+- **`status`**: `open` = fix not yet verified; `resolved` = verified; `promoted` = written to the project pitfalls by
+  `promote`; `evolved` = folded into a project skill by `pm-evolve` (`source` names it); `deprecated` = superseded or wrong.
 
 ### Body
 
@@ -53,8 +52,12 @@ gates, the dedupe tree, the index row and the `recall` matching order.
 | `0.3` | first observation; fix applied, not yet verified by a later run |
 | `0.7` | the fix held in a later run (test, command, closed finding), or the trigger recurred and the same fix held |
 
-- Recalled, applied and the trigger did not appear → one step up, with a source ref for the move.
-- Recalled, ignored and the trigger bit again → `recurrence` +1 and an Evidence line; confidence unchanged.
+Moves for a recalled case (the retro follow-through):
+
+- Applied, trigger did not appear → one step up; add source `run <slug>`.
+- Applied, trigger still appeared → root cause incomplete: update the case; confidence unchanged.
+- Ignored, trigger bit again → `recurrence` +1, `last_seen`, Evidence `ignored in <slug>: <why>`; confidence unchanged.
+- Irrelevant → nothing.
 - Contradicted by evidence → `deprecated`; the replacement sets `supersedes`.
 
 ## Gates
@@ -90,7 +93,7 @@ A case without an index row is invisible to `recall`.
 
 ## How `recall` matches
 
-Stop when 5 hits are collected:
+`recall` returns at most 5 cases; stop when 5 hits are collected:
 
 1. `tags` — exact token match against the intent text and the given paths.
 2. Trigger text — grep case bodies for identifiers, file names and error fragments in the intent or in

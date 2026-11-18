@@ -1,6 +1,6 @@
 ---
 name: <core>-x-<slug> | <role>-x-<slug>
-description: '<symptoms and exact error fragments from the member cases> — <context markers: file types, commands, symbols>. Use when <the one question a run asks that this skill answers>. Not for: <what the owning core skill already covers>.'
+description: '<symptoms and exact error fragments from the member cases> — <context markers: file types, commands, symbols>. Use when <the one question a run asks that this skill answers>. Not for: <the owning core skill>.'  # ≤450 chars, constitution §A
 supersedes:                 # override only; omit for a custom skill
   - rule <n>: "<verbatim ≤80-char fragment of the core rule this replaces>"
 core_version: <x.y.z>       # override only; the core plugin version at creation

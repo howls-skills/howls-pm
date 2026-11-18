@@ -1,15 +1,9 @@
 ---
 name: pm-evolve
-description: 'PM role: project skills for every role, so the team adapts to the project''s stack and process
-  without editing a core skill — routes recurring or proven cases from `.howl/pm/study/` to the owning role to draft
-  an override (`<core>-x-<slug>`, replaces rules of one core skill) or a custom skill (`<role>-x-<slug>`, adds a
-  capability), installs it into `<project>/.agents/skills/` after the user approves, checks every project skill
-  after a core upgrade (applies / conflict / duplicate / orphan), and exports project skills with their cases and
-  `.howl/ba/DESIGN.md` into a bundle another project (or a restore) imports. Owns the skill constitution. Commands:
-  `scan [<tag|area>]` · `override <slug> --for <core> [--from cases|brief]` · `custom <slug> --role <role> [--from
-  cases|brief]` · `edit <name>` · `doctor [<dir>]` · `export [<name>...|all] [--to <dir>]` · `import <bundle>
-  [<name>...] [--force]`. Not for: recording cases or the retro (pm-case-study); running a feature
-  (pm-orchestrate); editing core skills.'
+description: 'PM role: project skills that adapt the core skills to one project without editing them — routes
+  proven cases to the owning role to draft an override (`<core>-x-<slug>`) or a custom skill (`<role>-x-<slug>`),
+  installs it after approval, checks project skills after a core upgrade, exports and imports them; owns the skill
+  constitution. Use for "evolve", "tiến hoá", "nâng cấp skill dự án". Not for: recording cases (pm-case-study).'
 argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
 ---
 # pm-evolve
@@ -20,15 +14,6 @@ over this file.
 Turns proven cases (or a hand-written brief) into project skills owned by one role, so the project survives an
 upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` overrides rules of one core skill;
 `<role>-x-<slug>` adds a capability for one role. The PM routes, shows and installs; the owning role drafts.
-
-## When to use
-- The user says "evolve" / "tiến hoá" / "nâng cấp skill dự án"; a retro reported evolve candidates (suggested in
-  the `pm-case-study` done report, never dispatched inside a run).
-- A role needs a project-specific capability up front (a deploy recipe, a test data setup):
-  `custom <slug> --role <role> --from brief`.
-- After a core plugin upgrade, or after installing a project skill: `doctor`.
-- Reuse project skills in another project of the same stack, or back them up: `export`, then `import` there.
-- Not for: recording a case (`pm-case-study`), editing a core skill (only its plugin repository does that).
 
 ## Input / Output
 | Command | Input | Output |
@@ -41,8 +26,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `export [<name>...\|all] [--to <dir>]` | Installed project skills, their member cases, `.howl/ba/DESIGN.md` | Bundle dir (default `.howl/pm/exports/skills-<yyyy-mm-dd>/`) with `manifest.md` |
 | `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases + `DESIGN.md` |
 
-`<role>` is the first segment of the skill name (`pm | ba | dev | tester | devops`). Installed path:
-`<project>/.agents/skills/<name>/SKILL.md` (canonical) + symlink `<project>/.claude/skills/<name>` (constitution §C).
+`<role>` is the first segment of the skill name (`pm | ba | dev | tester | devops`). Installed path: constitution §C.
 
 ## References to load
 | Situation | File |
@@ -57,8 +41,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 Load only the file you need.
 
 ## Rules
-1. Candidate = a cluster of ≥3 cases (`confidence: 0.7`, not deprecated, not evolved) **or** one case with
-   `recurrence ≥ 2` and `confidence: 0.7`. Rank by recurrence × confidence, show ≤5; none → `evolve: no candidate`.
+1. Candidates, their ranking and the ≤5 cap: [references/evolve.md](references/evolve.md#1-candidates-scan).
 2. Runs outside a feature run: no ledger; the user's confirm and the `[Y/E/N]` answer are the only gates. Nothing is
    installed on silence or as part of another command.
 3. Every name and file follows [references/constitution.md](references/constitution.md); a name that fits none of

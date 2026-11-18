@@ -41,8 +41,8 @@ checklist: <path to the .xlsx>
 - Only the tester edits this column (the dev writes its own fix batch, never the bug batch); a `reopened` row
   returns in the next routing round.
 - Steps are blackbox (UI actions, HTTP calls); no code locations.
-- `Source`: `-`, or `jira:<KEY>` when the bug comes from a Jira ticket; a batch without the column reads as `-`
-  (older batches stay valid). The tester writes it from the brief or the user; `pm-bug-sync pull` writes it in the
+- `Source`: `-`, or `jira:<KEY>` when the bug comes from a Jira ticket; a batch without the column reads as `-`.
+  The tester writes it from the brief or the user; `pm-bug-sync pull` writes it in the
   new batch it creates from Jira (`Testcase_ID` = the Jira key there); `pm-bug-sync jira` reads it.
 
 ## Fix batch — `.howl/dev/fixes/fix-NN.md`

@@ -7,52 +7,61 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 
 1. Dirty tree → one warning line, continue.
 2. Open ledgers in `.howl/pm/runs/` (never `runs/done/`) → resume ritual of [run-state.md](run-state.md); do not
-   re-plan. `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
+   re-plan. No ledger but `status: draft` documents for this slug under `.howl/ba/` or `.howl/pm/plans/` → an
+   earlier run stopped before Gate 1: reuse them, write only what is missing in step 1, go to Gate 1.
+   `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning.
    No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
-5. Clarify: ask only what changes the plan, as one numbered list. Unanswered after one re-ask → apply the stated
-   default and record a `Ruling:`. Several independent goals → offer to split; extras go to `deferred.md`.
+5. Clarify. Facts are yours to find (repo, docs, codebase map, an Explore agent); only decisions go to the user.
+   A decision that changes the size or the split → ask now, as one numbered list; every other decision waits for
+   Gate 1. Each question carries `Recommended: <answer> — <reason>` and is worded so "yes" accepts it. Unanswered
+   after one re-ask → apply the recommendation and record a `Ruling:`. Several independent goals → offer to split;
+   extras go to `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
-7. Executor question (every run, every size; never skip, never pick for the user). Check availability first:
+7. Executor question (every run, every size; no default, no silent fallback; a resumed run keeps the ledger's
+   `executor`). Ask ONE question, `executor: subagents | pm-orca | pm-herdr (deprecated)`, marking an unavailable
+   one with what is missing and refusing it until that is fixed:
    - `subagents`: always available.
-   - `pm-herdr (deprecated)`: `printenv HERDR_ENV` is `1` and a skill name ending in `pm-herdr` is listed (it may
-     carry a plugin prefix, e.g. `howls-herdr:pm-herdr`).
-   - `pm-orca`: a skill name ending in `pm-orca` is listed, `orca status --json` reports `runtime.reachable: true`
+   - `pm-orca`: a listed skill name ends in `pm-orca`, `orca status --json` reports `runtime.reachable: true`
      (CLI off PATH on macOS: `/Applications/Orca.app/Contents/Resources/bin/orca`) and the root pane runs claude.
+   - `pm-herdr`: `printenv HERDR_ENV` is `1` and a listed skill name ends in `pm-herdr`. Chosen → rename the pane
+     before step 1: `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"`.
 
-   Then ask ONE question: `executor: subagents | pm-herdr | pm-orca`. List all three; mark an unavailable one with
-   what is missing (`HERDR_ENV unset: run inside herdr`, `pm-herdr not installed`, `pm-orca not installed`,
-   `Orca not running`) and do not accept it until that is fixed. No default, no silent fallback; the answer applies
-   from step 1 ([delegation.md](delegation.md#herdr)). A resumed run keeps the `executor` already in its ledger.
-   The user already named the executor in this request (invoked `pm-herdr` / `pm-orca`, or said which to use) →
-   that is the answer; still run the availability check and report a missing piece.
-   - `pm-herdr` chosen → rename the current pane right away, before step 1:
-     `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"` (pm-herdr label format).
-   - `pm-herdr` or `pm-orca` chosen → workers run agy > codex > claude for every role and task, switching provider
-     only when every account of the current one is out of quota (the skill's `providers.md`).
+   The request already names the executor → that is the answer; still check availability. A pane executor applies
+   from step 1 ([delegation.md](delegation.md#pane-executors)).
 
 ## Step 1 · Analyse (BA) and split (PM)
 
-- **BA**: `ba-srs` (read an existing SRS or write one) then `ba-design` (modules, API conventions, ADRs), both
+- **BA**: `ba-srs` (read an existing SRS or write one) then `ba-design` (modules, API conventions, test seams, ADRs), both
   `status: draft`. A feature with new or changed screens → `ba-ui` adds to `.howl/ba/DESIGN.md` only the tokens, components
   and screen patterns this feature uses (`ba-ui` missing → skip, SKILL.md fallback); the diff is approved at
   Gate 1. A request carrying an error or a regression gets the reproduction and the suspected area in the SRS
   input; the root cause belongs to `dev-bugfix`.
-- **PM**: the task plan from [../templates/plan.template.md](../templates/plan.template.md): tasks taken from the
-  design, each with owner role, tier, wave, dependencies, the files the design names and the SRS rows it satisfies;
-  the dependency graph decides waves (tasks in one wave share no file).
+- **PM**: the task plan from [../templates/plan.template.md](../templates/plan.template.md), cut into vertical
+  slices. A task is one narrow, complete path through every layer its behaviour crosses (schema → logic →
+  interface → test); it ends in one observable behaviour and one `Verify` command that can fail, and fits one fresh
+  worker context ([delegation.md](delegation.md): a brief over 30 lines is two tasks). A layer-only task is allowed
+  only for a wide mechanical refactor, as expand → migrate → contract tasks. Each task carries owner role, tier,
+  wave, dependencies, the files the design names and the SRS rows it satisfies; the dependency graph decides waves
+  (tasks in one wave share no file).
   - More than ~8 tasks → `## Parts`; part 1 is the most important self-contained slice.
-- Optional exploration: 1–4 `sonnet` Explore agents with fixed scopes returning `file:line` lines
-  ([delegation.md](delegation.md)), kept in the plan's `## Code map` with `explored_at: <sha>`.
-- **S**: no BA step unless a rule, field or state is open; the plan is ≤3 lines (intent · files · test) and Tester
-  and DevOps default to off.
+- Optional exploration: 1–4 `sonnet` Explore agents with fixed scopes
+  ([delegation.md](delegation.md#invariants)), kept in the plan's `## Code map` with `explored_at: <sha>`.
 
 ## Step 2 · Gate 1
 
-`EnterPlanMode` with a summary linking the SRS and design drafts, the `DESIGN.md` diff (when `ba-ui` ran), the task
-plan, and the team switches: `tester: off | happy | normal | carefully` (M/L default `normal`, or `.howls-tester.json` `level`), `devops: on | off`
-(on when `.howl/config.yaml` has `envs:`), `executor` as chosen in step 0. `ExitPlanMode` = approval.
+The drafts are on disk before Plan mode starts: SRS and design with `status: draft`, the `DESIGN.md` additions
+as an uncommitted diff. `EnterPlanMode` with the `Gate 1` block of [format.md](format.md#gate-1): links to the SRS
+and design drafts, the `DESIGN.md` diff (when `ba-ui` ran), the task plan, the team switches and the decision
+questions (the SRS's Open questions, then the plan's) renumbered as one list, each with its `Recommended:` answer.
+
+- `tester: off | happy | normal | carefully`: M/L default `normal`, or `.howls-tester.json` `level`; propose `off`
+  when nothing can be tested blackbox (a library, a script, a dev tool with no running app or API).
+- `devops: on | off`: on when `.howl/config.yaml` has `envs:`. `executor`: as chosen in step 0.
+
+`ExitPlanMode` = approval; a question left unanswered takes its recommendation, recorded as a `Ruling:`. Rejected →
+revise the drafts in place.
 
 After approval, before any code: SRS, design and plan → `status: approved`; ledger →
 `.howl/pm/runs/<slug>.md` ([../templates/run-ledger.template.md](../templates/run-ledger.template.md)) with
@@ -67,8 +76,8 @@ Three tracks start together; the PM routes between them and never blocks one tra
 - **Dev**, per task in wave order (disjoint tasks fan out, [delegation.md](delegation.md)):
   1. Ledger `doing (<owner>)` before the brief goes out.
   2. The dev writes the task plan (`dev-implement`); the PM approves it against the task plan and the design.
-  3. `dev-implement` (mode `deferred` by default: tests written first, run once at the task-end gate): unit
-     tests, C1 ≥ 90% on the source files the task touched (statement-only tools: `C1: statement-only`).
+  3. `dev-implement` (mode `deferred` by default), tests at the design's seams, closed by its C1 gate and the
+     task's `Verify` command.
   4. Another dev runs `dev-review`; findings route through the PM (classes below).
   5. The PM merges the task branch into `feat/<slug>` (task base = the commit of `feat/<slug>` when the PM handed
      out the task brief), then `devops-deploy` to test + `devops-monitor` (DevOps off: the PM writes the local run
@@ -101,19 +110,19 @@ Starts when every dev task is merged and the first bug batch exists:
 4. Repeat until no `block` row is open or the user accepts the remaining rows (a `Ruling:` per accepted row).
    A `wontdo` fix row (not a bug / will not fix, reason in `Root cause`) closes the row without a retest and never
    blocks the loop or Gate 2.
-   Same row reopened twice → a fresh dev on a stronger model, the batch history verbatim.
+   Same row reopened twice → a fresh dev one tier up, the batch history verbatim.
 
 Tester off: the loop runs on `dev-review` findings only.
 
 ## Step 5 · Gate 2 (acceptance)
 
-`tester-report` (Tester off: the final `dev-review check` — lint, typecheck, build, unit and C1) → one question to the
-user with the verdict, open bugs, `wontdo` rows with their reasons, and accepted risks. Rejected → back to step 3
+`dev-review check` green on the final commit of `feat/<slug>` (every run), then `tester-report` (Tester off: that
+check is the acceptance) → one question to the user with the verdict, open bugs, `wontdo` rows with their reasons, and accepted risks. Rejected → back to step 3
 or 4 with the reason as a `Ruling:`.
 
 ## Step 6 · Release and study
 
-1. `dev-docs`: CHANGELOG `[Unreleased]` bullets for user-visible changes (ledger `changelog:`).
+1. `dev-docs`: changelog bullets for user-visible changes (ledger `changelog:`; rule 10).
 2. DevOps on: `devops-release` (version, CHANGELOG, tag, notes); prod deploy only after the user confirms, then
    `devops-monitor`. DevOps off: owner steps listed in the done report.
 3. `pm-case-study retro <slug>` when its trigger fired (L always); candidates → suggest `pm-evolve scan`.
@@ -122,7 +131,8 @@ or 4 with the reason as a `Ruling:`.
 
 ## Short flow (S)
 
-- Step 1 is the ≤3-line plan; no BA unless needed; Gate 1 approves the plan.
+- Step 1: no BA unless a rule, field or state is open; the plan is ≤3 lines (intent · files · verify); Tester and
+  DevOps default to off; Gate 1 approves the plan.
 - Step 3 is one dev task: `dev-implement` → `dev-review` by a separate agent; Tester and DevOps only if switched on.
 - Step 4 uses `patch` / `defer` / `reject` only; anything else ratchets the run to M.
 - Steps 5–6 unchanged (Gate 2 may be the done report itself when the user said so at Gate 1).

@@ -5,7 +5,8 @@ behaviour; it is not a summary of the run. Case format, gates and dedupe: [case-
 
 ## Triggers
 
-Run when at least one trigger of SKILL.md rule 1 is true; otherwise print `study: nothing to record` and stop.
+Run when at least one trigger below is true, and always for an L run; otherwise print `study: nothing to record`
+and stop.
 
 | Trigger | Where to look |
 | --- | --- |
@@ -21,7 +22,7 @@ Run when at least one trigger of SKILL.md rule 1 is true; otherwise print `study
 Read in this order; a missing source narrows the retro, never blocks it:
 
 1. The ledger: step reached, task lines, rulings, evidence, the `recall:` ids (the follow-through set).
-2. Review findings: every `block` / `should` with its class.
+2. Review findings: every finding with its severity and class.
 3. Diff: `git diff <baseline_commit>..HEAD --stat`, then only the files the findings and rework point at.
 4. Tests: RED → GREEN lines, tests that went red again, `pending` lines and why.
 5. User corrections, quoted verbatim into working notes.
@@ -36,16 +37,12 @@ For each candidate lesson:
 - **Behaviour test** — does it change how Claude should behave next time here? No → drop it.
 - **Classify** — type / area / stack / scope / tags; `scope: stack` only when the trigger has nothing to do with this
   repo's own code.
+- **Check or case** — a violation a machine can detect (grep, lint rule, type check, test) becomes a check, not a
+  case: propose the command for `.howl/config.yaml` `commands:` or for CI through `devops-pipeline`, listed in the
+  done report as a next step for the PM. Only a judgement call becomes a case.
 - **Dedupe** — run the decision tree against the cases found in step 1.6.
 
-Follow-through on the recalled set:
-
-| Observation | Action |
-| --- | --- |
-| Applied, trigger did not appear | confidence one step up; add source `run <slug>` |
-| Applied, trigger still appeared | root cause incomplete: update the case; confidence unchanged |
-| Ignored, trigger bit again | `recurrence` +1, `last_seen`, Evidence `ignored in <slug>: <why>` |
-| Irrelevant | nothing |
+Follow-through: apply the recalled-case moves of [case-rules.md](case-rules.md#confidence) to every `recall:` id.
 
 Subagent findings are claims: re-open the file, commit or test before a case cites them.
 

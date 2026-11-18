@@ -1,14 +1,10 @@
 ---
 name: pm-init
-description: 'PM role: installs the managed project context into a repo so every agent session starts on the
-  howls-team workflow — creates the missing `.howl/` skeleton, splices a managed block between
-  `<!-- howl:context -->` markers into `AGENTS.md` (how to work here, repo constraints, running caveats, known
-  pitfalls) and an `@AGENTS.md` import block into `CLAUDE.md`, never touching text outside the markers, and installs
-  the Playwright MCP wrapper (`.howl/bin/playwright-mcp.sh`, a persistent Chrome profile per project) into
-  `.mcp.json`; a re-run is a no-op. Use when a repo has no `howl:context` block yet, or to refresh it after a plugin upgrade; triggers
-  include "init project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án". Commands: `context [<dir>]`.
-  Not for: mapping the codebase (dev-codemap), writing DESIGN.md (ba-ui), recording lessons (pm-case-study),
-  project skills (pm-evolve), running a feature (pm-orchestrate).'
+description: 'PM role: installs the managed project context into a repo — the `.howl/` skeleton, a
+  `<!-- howl:context -->` block in `AGENTS.md`, an `@AGENTS.md` import in `CLAUDE.md` and the Playwright MCP
+  wrapper; a re-run is a no-op. Use when a repo has no `howl:context` block, or after an upgrade: "init
+  project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án". Not for: mapping the codebase (dev-codemap),
+  recording lessons (pm-case-study).'
 argument-hint: "context [<dir>]"
 ---
 # pm-init
@@ -16,14 +12,7 @@ argument-hint: "context [<dir>]"
 Project overrides: when `.claude/skills/pm-init-x-*/SKILL.md` exists in the project, read it first; its rules win
 over this file.
 
-Lays down the files that route any agent (Claude Code through `CLAUDE.md`, other tools through `AGENTS.md`) into
-the howls-team workflow. Everything it writes lives between the `howl:context` markers or in a `.howl/` file that
-did not exist; the user's own text is never rewritten.
-
-## When to use
-- A repo has no `<!-- howl:context -->` block in `AGENTS.md` (`pm-orchestrate` suggests this at step 0).
-- After a howls-pm upgrade, to refresh the block from the new template.
-- Not for: scaffolding a new codebase, the project map (`dev-codemap`), `DESIGN.md` (`ba-ui`).
+Routes any agent (Claude Code through `CLAUDE.md`, other tools through `AGENTS.md`) into the howls-team workflow.
 
 ## Input / Output
 | Command | Input | Output |
@@ -80,14 +69,11 @@ Count lines equal to `<!-- howl:context -->` (open) and `<!-- /howl:context -->`
 - A `CLAUDE.md` with unbalanced markers never blocks `AGENTS.md`, which was spliced first.
 
 ## Playwright wrapper
-The fallback browser channel, used when Orca is not running (Orca's embedded browser comes first). Every Playwright
-use in the project (`tester-run`, `tester-evidence`, `pm-bug-sync` browser channel) goes through one MCP server that
-runs on a persistent Chrome profile per project: `~/.howl/playwright-profiles/<project>` (`$HOWL_PW_PROFILES`
-overrides the base; `$HOWL_PW_PROFILE` pins the name), or `<project>-2`, `-3` … while another session holds it.
-`<project>` is the main repo's name, the same from a worktree. Logins survive between runs; profiles are never
-deleted. Claude gets the server through the project `.mcp.json` written here; codex and agy get the same server at
-user scope from the marketplace repo's `install.sh --playwright`, which installs the wrapper at
-`~/.howl/bin/playwright-mcp.sh`.
+The fallback browser channel when Orca is not running. Every Playwright use in the project (`tester-run`,
+`tester-evidence`, `pm-bug-sync`) goes through one MCP server on a persistent Chrome profile per project; profile
+naming and locking: the header of [templates/playwright-mcp.sh](templates/playwright-mcp.sh). Claude gets it from the
+project `.mcp.json` written here; codex and agy from the marketplace repo's `install.sh --playwright` (user scope, wrapper at
+`~/.howl/bin/playwright-mcp.sh`).
 
 1. `.howl/bin/playwright-mcp.sh` absent → copy [templates/playwright-mcp.sh](templates/playwright-mcp.sh) there and
    `chmod +x`; present and identical → `wrapper up to date`; present and different → show the diff, replace after
@@ -105,8 +91,7 @@ user scope from the marketplace repo's `install.sh --playwright`, which installs
 2. Show the diff (new file content, or the old block vs the new block) for each file before writing it; write after
    the user confirms. `block up to date` shows nothing and asks nothing.
 3. A re-run on an unchanged repo is a no-op: every file reports `block up to date` (wrapper and `.mcp.json`
-   `up to date`) and no byte changes. The
-   provenance line alone never triggers a refresh.
+   `up to date`) and no byte changes. The provenance line alone never triggers a refresh.
 4. Legacy pitfalls: a `## Pitfalls` section in `CLAUDE.md` outside the markers (written by older `pm-case-study
    promote`) → propose moving its `- …` lines into `## Known pitfalls` of the `AGENTS.md` block and deleting the
    section. Ask first; on no, leave it untouched and say so in the report. This is the only edit outside the

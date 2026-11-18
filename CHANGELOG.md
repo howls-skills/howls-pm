@@ -2,6 +2,36 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [6.0.0] - 2026-11-18
+
+Đợt hấp thu điểm mạnh từ bộ skill của Matt Pocock (sau benchmark N4 + N6 trên ecommune) và cô đọng: mỗi luật một chủ.
+
+### Changed
+
+- **BREAKING:** `dev-review check` phải xanh trên commit cuối của `feat/<slug>` trước Gate 2 ở mọi run, kể cả khi bật Tester (trước đây chỉ khi tắt Tester).
+- **BREAKING:** mức `should` của review bị bỏ; ledger, Done report và ledger template ghi `review: block N · nit N`. `pm-herdr` (đóng băng) vẫn báo `should`, PM đếm là `block`.
+- Task plan cắt theo lát dọc: mỗi task là một đường hẹp trọn qua mọi tầng, một hành vi quan sát được, một lệnh `Verify` (cột mới trong `plan.template.md`); brief dài hơn 30 dòng thì tách hai task. Task chỉ một tầng chỉ dành cho refactor cơ học rộng (mở rộng → chuyển → thu hẹp).
+- Câu hỏi cho người dùng: sự kiện tra được thì agent tự tra; chỉ quyết định mới hỏi, đánh số, mỗi câu kèm `Recommended: <trả lời> — <lý do>`, viết sao cho "yes" là nhận đề xuất. Quyết định không đổi cỡ run hay cách chia task dồn về Gate 1; bỏ trống thì đề xuất thành `Ruling:`.
+- `delegation.md` là chủ duy nhất của brief worker (khoá `Work`, `Sources`, `May edit`, `Verify`…), tier `easy | medium | hard` và bốn lý do dừng, cho mọi executor; hai mục Herdr và Orca gộp thành `## Pane executors`.
+- Câu hỏi executor chỉ còn ở `flow.md` bước 0.7; `SKILL.md` bỏ mục "When to use" và phần tóm tắt luồng (đọc `flow.md`).
+- `pm-case-study retro`: vi phạm máy kiểm được thì đề xuất một check (lệnh trong `.howl/config.yaml` hoặc bước CI qua `devops-pipeline`), không ghi thành case; case chỉ dành cho việc cần phán đoán.
+- Luật viết skill (`constitution.md`): mô tả ≤ 450 ký tự, lệnh nằm ở `argument-hint`, thân bài không lặp mô tả, không ghi lịch sử trong skill. Skill dự án do `pm-evolve` sinh cũng theo trần 450 ký tự; `doctor` đọc lệnh từ cả `## Input / Output`.
+- Mô tả của 5 skill rút từ ~800–1.020 xuống ≤ 450 ký tự.
+- Một chủ cho từng luật: điều kiện retro (`retro.md`), cách đổi confidence và luật recall (`case-rules.md`), điều kiện ứng viên (`evolve.md`), đường dẫn cài skill dự án (`constitution.md` §C), kênh và luồng Jira (`jira.md`), mẫu `Ruling:` (`format.md`), thứ tự tìm lệnh (`dev-review` `check.md`).
+
+### Removed
+
+- Mục SOLID trong `principles.md` (kiểm tra mức code chuyển sang `dev-review` `review.md` mục D).
+- Ghi chú lịch sử trong `handoff.md`.
+
+### Fixed
+
+- Bảng cỡ run tính cả lệnh / cờ CLI mới (S: không có; M: một lệnh hoặc cờ mới).
+- Bản nháp trước Gate 1 nằm trên đĩa (`status: draft`), không còn mâu thuẫn với skill BA; run dừng trước Gate 1 được tiếp tục từ các bản nháp dù chưa có ledger.
+- `format.md` có hình dạng khối `Gate 1` (Run · Documents · Team · Questions).
+- Gate 1 đề xuất `tester: off` khi không có gì để test blackbox (thư viện, script, công cụ dev).
+- Cổng changelog chấp nhận repo đánh version cho từng thay đổi: `dev-docs` trả bullet cho PM thay vì ghi `[Unreleased]`.
+
 ## [5.1.0] - 2026-11-13
 
 ### Added

@@ -10,6 +10,7 @@ created: <yyyy-mm-dd>
 **Constraints**: role boundaries (pm-orchestrate `## Roles`) · repo constraints · principles
 
 > Written by the PM. No placeholders after Gate 1: every task names real files from the design and real SRS rows.
+> A task is a vertical slice (flow.md step 1): one observable behaviour, one `Verify` command that can fail.
 > How a task is coded and tested is the dev's task plan (`dev-implement`), not this file.
 
 ## Team
@@ -18,11 +19,12 @@ tester: off | happy | normal | carefully · devops: on | off · executor: subage
 
 ## Tasks
 
-| Task | Behaviour (imperative) | SRS rows | Design § | Files | Tier | Wave | Depends on |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | <one behaviour> | <FR-n, AC-n> | §<n> | `<path>` | easy \| medium \| hard | 1 | — |
-| T-02 | … | … | … | … | … | 2 | T-01 |
+| Task | Behaviour (imperative) | SRS rows | Design § | Files | Verify | Tier | Wave | Depends on |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T-01 | <one behaviour> | <FR-n, AC-n> | §<n> | `<path>` | `<command>` | easy \| medium \| hard | 1 | — |
+| T-02 | … | … | … | … | … | … | 2 | T-01 |
 
+- Tier: the table of `references/delegation.md`.
 - Tasks in one wave share no file; a later wave starts when the contract it consumes is merged.
 - Features (for the tester's `ready` marks): `<feature>` = T-01, T-02 · `<feature>` = T-03.
 
@@ -47,4 +49,6 @@ explored_at: <sha>
 
 ## Open questions
 
-- <question> → default if unanswered: <default> (becomes a `Ruling:` after Gate 1)
+> Decisions only; facts are looked up, never asked. Unanswered at Gate 1 → the recommendation becomes a `Ruling:`.
+
+1. <question worded so "yes" accepts the recommendation>? Recommended: <answer> — <reason>
