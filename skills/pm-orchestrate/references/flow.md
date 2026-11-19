@@ -13,11 +13,16 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning.
    No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
-5. Clarify. Facts are yours to find (repo, docs, codebase map, an Explore agent); only decisions go to the user.
-   A decision that changes the size or the split → ask now, as one numbered list; every other decision waits for
-   Gate 1. Each question carries `Recommended: <answer> — <reason>` and is worded so "yes" accepts it. Unanswered
-   after one re-ask → apply the recommendation and record a `Ruling:`. Several independent goals → offer to split;
-   extras go to `deferred.md`.
+5. Clarify, before anything is written. Facts are yours to find (repo, docs, codebase map, an Explore agent); only
+   decisions go to the user. Take a first size from the SKILL.md table (step 6 fixes it once the answers are in).
+   It looks M / L: read the code the request touches, then list every decision you can already see (roles and
+   permissions, delete behaviour, states, limits, what a screen shows and filters, edge cases the request leaves
+   open). It looks S: only a decision that changes the size or the split. Ask them as one numbered list in the
+   same message as the executor question (0.7): one stop for the user. Each question carries
+   `Recommended: <answer> — <reason>` and is worded so "yes" accepts it. Unanswered after one re-ask → apply the
+   recommendation and record a `Ruling:`. The answers are decided input for the SRS and the design; Gate 1 carries
+   only the questions that writing the documents raised. Several independent goals → offer to split; extras go to
+   `deferred.md`.
 6. Size per the SKILL.md table; confirm the feature slug (kebab-case).
 7. Executor question (every run, every size; no default, no silent fallback; a resumed run keeps the ledger's
    `executor`). Ask ONE question, `executor: subagents | pm-orca | pm-herdr (deprecated)`, marking an unavailable
@@ -28,21 +33,29 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
    - `pm-herdr`: `printenv HERDR_ENV` is `1` and a listed skill name ends in `pm-herdr`. Chosen → rename the pane
      before step 1: `herdr pane rename "$HERDR_PANE_ID" "pm - <provider> <your model> - <account>"`.
 
-   The request already names the executor → that is the answer; still check availability. A pane executor applies
-   from step 1 ([delegation.md](delegation.md#pane-executors)).
+   The request already names the executor → that is the answer; still check availability. What a pane executor
+   takes over: [delegation.md](delegation.md#pane-executors).
 
 ## Step 1 · Analyse (BA) and split (PM)
 
 - **BA**: `ba-srs` (read an existing SRS or write one) then `ba-design` (modules, API conventions, test seams, ADRs), both
-  `status: draft`. A feature with new or changed screens → `ba-ui` adds to `.howl/ba/DESIGN.md` only the tokens, components
+  `status: draft`, from the step 0.5 answers. Who writes them:
+  - `subagents` (`pm-herdr`: its BA pane): a BA subagent, M in one brief, L in two (the SRS is checked before the design starts). The PM
+    checks a draft against the request and the answers once and sends everything back as one list, at most once;
+    what is still open after that round becomes a Gate 1 question, never a third round.
+  - `pm-orca`: the root pane itself, holding the BA role with the BA skills loaded (no pane, no brief, no
+    send-back round); a point it cannot settle from the request, the answers or the code becomes a Gate 1 question.
+
+  A feature with new or changed screens → `ba-ui` adds to `.howl/ba/DESIGN.md` only the tokens, components
   and screen patterns this feature uses (`ba-ui` missing → skip, SKILL.md fallback); the diff is approved at
   Gate 1. A request carrying an error or a regression gets the reproduction and the suspected area in the SRS
   input; the root cause belongs to `dev-bugfix`.
 - **PM**: the task plan from [../templates/plan.template.md](../templates/plan.template.md), cut into vertical
   slices. A task is one narrow, complete path through every layer its behaviour crosses (schema → logic →
   interface → test); it ends in one observable behaviour and one `Verify` command that can fail, and fits one fresh
-  worker context ([delegation.md](delegation.md): a brief over 30 lines is two tasks). A layer-only task is allowed
-  only for a wide mechanical refactor, as expand → migrate → contract tasks. Each task carries owner role, tier,
+  worker context ([delegation.md](delegation.md): a brief over 30 lines is two tasks). A layer-only task needs a reason
+  (`layer-only:`, step 2): a wide mechanical refactor cut as expand → migrate → contract tasks, or a behaviour that
+  lives in one layer. Each task carries owner role, tier,
   wave, dependencies, the files the design names and the SRS rows it satisfies; the dependency graph decides waves
   (tasks in one wave share no file).
   - More than ~8 tasks → `## Parts`; part 1 is the most important self-contained slice.
@@ -52,12 +65,18 @@ and study. Roles and their boundaries: SKILL.md `## Roles`. A missing role skill
 ## Step 2 · Gate 1
 
 The drafts are on disk before Plan mode starts: SRS and design with `status: draft`, the `DESIGN.md` additions
-as an uncommitted diff. `EnterPlanMode` with the `Gate 1` block of [format.md](format.md#gate-1): links to the SRS
+as an uncommitted diff. Slice check, row by row, before Plan mode: a task's `Files` reach every layer its behaviour
+crosses. A row that stays in one layer is cut again, or carries `layer-only: <reason>` in its Behaviour cell (the
+step 1 refactor exception, or a behaviour that really lives in one layer) and is listed in the Gate 1 block.
+`EnterPlanMode` with the `Gate 1` block of [format.md](format.md#gate-1): links to the SRS
 and design drafts, the `DESIGN.md` diff (when `ba-ui` ran), the task plan, the team switches and the decision
 questions (the SRS's Open questions, then the plan's) renumbered as one list, each with its `Recommended:` answer.
 
-- `tester: off | happy | normal | carefully`: M/L default `normal`, or `.howls-tester.json` `level`; propose `off`
-  when nothing can be tested blackbox (a library, a script, a dev tool with no running app or API).
+- `tester: off | happy | normal | carefully`: `.howls-tester.json` `level` when set; otherwise by risk. `happy`
+  is the default; `normal` when the SRS has a state machine or an approval flow, a role × action matrix, money or
+  data that cannot be restored, or input from outside the system; `carefully` only when the user asks. Name the
+  SRS section behind a level above `happy` in the Gate 1 block. Propose `off` when nothing can be tested blackbox
+  (a library, a script, a dev tool with no running app or API).
 - `devops: on | off`: on when `.howl/config.yaml` has `envs:`. `executor`: as chosen in step 0.
 
 `ExitPlanMode` = approval; a question left unanswered takes its recommendation, recorded as a `Ruling:`. Rejected →

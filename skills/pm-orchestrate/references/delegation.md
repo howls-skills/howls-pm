@@ -52,6 +52,8 @@ Stop only for: destructive op · security-sensitive change · side effect outsid
 
 Everything else is a `Ruling:` in the ledger ([format.md](format.md#rulings)), then continue.
 
+Not a stop: the out-of-tree coverage measurement of `dev-implement` (`references/coverage.md` §1b).
+
 ## Fix-loop breaker
 
 The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
@@ -71,8 +73,10 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 ## Pane executors
 
 `pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md)
-step 0.7. Every step handed to a role runs in a pane instead of a subagent: BA from step 1, Dev / Tester / DevOps in
-steps 3–4, docs and report. Gate 1 confirms the choice in the plan's `## Team` block and the ledger `team:` line
+step 0.7. Every step handed to Dev, Tester or DevOps runs in a pane instead of a subagent (steps 3–4, docs and
+report). BA: under `pm-orca` the root pane holds the BA role too and writes the SRS, the design and the `DESIGN.md`
+additions itself with the BA skills loaded (no pane, no brief); `pm-herdr` keeps its BA pane. Gate 1 confirms the
+choice in the plan's `## Team` block and the ledger `team:` line
 records it. Load the executor skill and follow its "pm-orchestrate contract" section — the only definition of its
 inputs, ledger writes and the `### Return — <orca | herdr> <slug>` block — then continue at step 5 (Gate 2). A ledger
 `next:` starting with `orca:` / `herdr:` resumes through that skill. Its direct-dev entry may hand a task back here

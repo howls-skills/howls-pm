@@ -2,6 +2,20 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [7.0.0] - 2026-11-19
+
+Sửa theo benchmark "Quản lý thành tích" ngày 18/11 (howls mất 97 phút mới tới Gate 1, plan vẫn chia theo tầng, 131 case blackbox không tìm ra lỗi nào).
+
+### Changed
+
+- **BREAKING:** run cỡ M / L hỏi mọi câu quyết định đã thấy ngay ở bước 0, cùng lượt với câu hỏi executor; trước đây chỉ hỏi quyết định làm đổi cỡ hoặc cách chia, phần còn lại chờ Gate 1. PM đọc code trước khi hỏi. Gate 1 chỉ còn câu hỏi phát sinh khi viết tài liệu.
+- **BREAKING:** mức Tester mặc định theo rủi ro thay cho `normal`: `happy` là mặc định; `normal` khi SRS có máy trạng thái hoặc luồng duyệt, ma trận quyền, tiền hoặc dữ liệu không khôi phục được, đầu vào từ ngoài hệ thống; `carefully` chỉ khi người dùng yêu cầu. `level` trong `.howls-tester.json` vẫn thắng.
+- **BREAKING:** với executor `pm-orca`, pane gốc giữ cả vai BA: tự viết SRS, design và phần thêm vào `DESIGN.md` bằng skill BA, không mở pane BA và không có vòng trả bản nháp. Bảng `## Roles` ghi ngoại lệ này; `pm-herdr` giữ pane BA.
+- Với executor `subagents`, BA viết SRS và design từ câu trả lời ở bước 0: cỡ M một brief, cỡ L hai brief. PM trả bản nháp lại tối đa một lần, gộp một danh sách; phần còn mở thành câu hỏi Gate 1.
+- Việc đo coverage ngoài cây của `dev-implement` không phải lý do dừng của worker (`delegation.md`).
+- Trước Gate 1 PM kiểm từng dòng task: cột Files phải chạm đủ các tầng hành vi đi qua. Task một tầng phải ghi `layer-only: <lý do>` và được nêu ở khối Gate 1 (bullet **Tasks** mới); không có lý do thì cắt lại.
+- Khối Gate 1 ghi mục SRS dẫn tới mức Tester cao hơn `happy`.
+
 ## [6.0.0] - 2026-11-18
 
 Đợt hấp thu điểm mạnh từ bộ skill của Matt Pocock (sau benchmark N4 + N6 trên ecommune) và cô đọng: mỗi luật một chủ.

@@ -17,8 +17,9 @@ Blocks in use: `Recall`, `Resume`, `Gate 1`, `Handoff`, `Return`, `Done`.
 
 ### Gate 1
 `### Gate 1 — <slug>`, bullets in this order: **Run** (size · flow · executor) · **Documents** (each draft path with
-its counts: acceptance rows, test seams, ADRs, tasks and waves) · **Team** (tester · devops · executor) ·
-**Questions** (one numbered list, each with `Recommended:`).
+its counts: acceptance rows, test seams, ADRs, tasks and waves) · **Tasks** (only `layer-only` rows, each with its
+reason; none → omit) · **Team** (tester with the SRS section behind a level above `happy` · devops · executor) ·
+**Questions** (one numbered list, each with `Recommended:`; decisions answered at step 0.5 are not asked again).
 
 ## Lines that stay one line (grep targets)
 - Ledger header keys: `step:`, `task:`, `next:`, `updated:`, `started:`, `finished:`, `changelog:`.

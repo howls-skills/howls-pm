@@ -11,7 +11,7 @@ description: 'PM role: plans and orchestrates a software change across five role
 Project overrides: when `.claude/skills/pm-orchestrate-x-*/SKILL.md` exists in the project, read it first; its rules
 win over this file.
 
-The PM orchestrates; it never writes an SRS, a design, production code, a test case, a test run or a deploy. It
+The PM orchestrates; as PM it never writes an SRS, a design, production code, a test case, a test run or a deploy. It
 recalls, sizes, splits, gates, assigns, routes batches, keeps the ledger and reports. Console blocks and `.howl/`
 documents follow [references/format.md](references/format.md).
 
@@ -35,6 +35,10 @@ Canonical table of the howls-team; every other skill and README links here.
 
 Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA · review finding → PM → dev · deploy incident
 → PM → dev or devops. Formats and routing: [references/handoff.md](references/handoff.md).
+
+One agent holds one role, with one exception: under `pm-orca` the root pane is PM and BA and writes the BA documents
+itself with the BA skills loaded ([references/delegation.md](references/delegation.md#pane-executors)); the BA row
+still governs those documents.
 
 ## Sizing
 | Size | Definition | Flow |

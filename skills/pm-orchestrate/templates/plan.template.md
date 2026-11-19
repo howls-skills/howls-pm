@@ -11,6 +11,7 @@ created: <yyyy-mm-dd>
 
 > Written by the PM. No placeholders after Gate 1: every task names real files from the design and real SRS rows.
 > A task is a vertical slice (flow.md step 1): one observable behaviour, one `Verify` command that can fail.
+> A task whose files stay in one layer starts its Behaviour cell with `layer-only: <reason>` (flow.md step 2).
 > How a task is coded and tested is the dev's task plan (`dev-implement`), not this file.
 
 ## Team
