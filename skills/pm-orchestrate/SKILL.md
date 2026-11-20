@@ -116,6 +116,14 @@ Load only the file you need.
 11. Prod deploy, rollback, push, tag and publish happen only after the user confirms, even when DevOps is on.
 12. Executor: ask the question of [references/flow.md](references/flow.md) step 0.7 on every run; never pick one
     for the user, never fall back silently, never re-implement an executor.
+13. Browser: while Orca runs (`$ORCA_TERMINAL_HANDLE` is set, or `orca status --json` reports
+    `runtime.reachable: true`), every web page a role opens (the app, a tracker, a shared sheet) goes to Orca's
+    embedded browser, in a new tab of your own; never a tab you did not open, never an external browser
+    (chrome-devtools MCP, a Chrome extension, `open <url>`; Playwright only where a brief or `.howls-tester.json`
+    names it). A page behind the user's own sign-in: the user logs in by hand in that tab, once. Orca cannot do
+    the action → say why, then ask. Commands and profiles: `tester-run` `references/conventions.md` § 3a.
+14. Shared spreadsheet (Google Sheets): other people work in the same file. Never change its shared filter or
+    sort; filter only inside a filter view of your own (a temporary one is enough) and close it when done.
 
 ## Repo constraints
 - Never commit, push, deploy, publish, migrate a real database or touch a running environment unless the user asks.

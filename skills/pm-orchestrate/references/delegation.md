@@ -18,9 +18,14 @@ context; a reused pane may still hold its own, and the brief never relies on it.
 | --- | --- | --- |
 | `easy` | Small and mechanical: locate, rename, typo, grep report, Explore scopes | `sonnet` |
 | `medium` | One plan task with its tests, a bug fix, a multi-file refactor: new logic inside one module or with an existing pattern | `opus` |
-| `hard` | Cross-module, data model, public API, security, concurrency, an algorithm with no pattern in the repo, an architecture trade-off, a bug that is intermittent or not reproduced after two tries | `fable` |
+| `hard` | Cross-module, data model, public API, security, concurrency, an algorithm with no pattern in the repo, an architecture trade-off, a bug that is intermittent or not reproduced after two tries | `opus` |
 
-A pane executor maps the tier to a model in its own `providers.md`.
+Every `Agent` call names `model`: an omitted `model` inherits the main session's model. `fable` never does Dev, Tester
+or DevOps work (code, review, test, deploy): those briefs run on `sonnet` or `opus` only. Tester briefs: `sonnet`;
+DevOps briefs: the `medium` row. BA brief: `opus`; only the BA brief of a size L run may use `fable`. The PM plans in
+the main session, on the model the user runs.
+
+A pane executor maps the tier to a model in its own `providers.md` (`pm-orca`, claude: this table).
 
 ## Brief (≤30 lines)
 
@@ -72,13 +77,15 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 
 ## Pane executors
 
-`pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md)
-step 0.7. Every step handed to Dev, Tester or DevOps runs in a pane instead of a subagent (steps 3–4, docs and
-report). BA: under `pm-orca` the root pane holds the BA role too and writes the SRS, the design and the `DESIGN.md`
-additions itself with the BA skills loaded (no pane, no brief); `pm-herdr` keeps its BA pane. Gate 1 confirms the
-choice in the plan's `## Team` block and the ledger `team:` line
-records it. Load the executor skill and follow its "pm-orchestrate contract" section — the only definition of its
-inputs, ledger writes and the `### Return — <orca | herdr> <slug>` block — then continue at step 5 (Gate 2). A ledger
-`next:` starting with `orca:` / `herdr:` resumes through that skill. Its direct-dev entry may hand a task back here
-(no SRS and a `hard` task) to run the full flow. `pm-herdr` is frozen: it keeps its own brief keys, and a
-`should` it reports counts as `block`.
+`pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md) step 0.7.
+Every step handed to Dev, Tester or DevOps runs in a pane instead of a subagent (steps 3–4, docs and report). `pm-orca`
+opens panes on agy and codex only; when both are out of quota it hands the same brief to a claude subagent on this
+file's tier model, records the switch under its `## Decisions` and tells the user in one line (its defined channel, not
+the silent fallback rule 12 forbids). BA: under `pm-orca` the root pane holds the BA role too and writes the SRS, the
+design and the `DESIGN.md` additions itself with the BA skills loaded (no pane, no brief); `pm-herdr` keeps its BA
+pane. Gate 1 confirms the choice in the plan's `## Team` block and the ledger `team:` line records it. Load the
+executor skill and follow its "pm-orchestrate contract" section — the only definition of its inputs, ledger writes and
+the `### Return — <orca | herdr> <slug>` block — then continue at step 5 (Gate 2). A ledger `next:` starting with
+`orca:` / `herdr:` resumes through that skill. Its direct-dev entry may hand a task back here (no SRS and a `hard`
+task) to run the full flow. `pm-herdr` is frozen: it keeps its own brief keys, and a `should` it reports counts as
+`block`.

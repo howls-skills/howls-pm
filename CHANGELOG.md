@@ -2,6 +2,20 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [7.1.0] - 2026-11-20
+
+Sửa theo các lỗi gặp ở run ngày 19–20/11: Fable chạy việc thực thi, PM mở Chrome ngoài khi đang ở trong Orca, lọc thẳng trên bộ lọc chung của Google Sheet.
+
+### Added
+
+- Rule 13 của `pm-orchestrate`: khi Orca đang chạy, mọi trang web (app, tracker, sheet) mở bằng trình duyệt nhúng của Orca ở tab mới của riêng agent; không dùng trình duyệt ngoài (chrome-devtools MCP, extension Chrome, `open <url>`; Playwright chỉ khi brief hoặc `.howls-tester.json` ghi rõ).
+- Rule 14 của `pm-orchestrate`: với sheet dùng chung (Google Sheets) không đổi bộ lọc hay sắp xếp chung; chỉ lọc trong chế độ xem bộ lọc của riêng mình (loại tạm thời là đủ) và đóng khi xong.
+
+### Changed
+
+- Bảng tier của `pm-orchestrate` (`references/delegation.md`): task `hard` giao cho subagent `opus` thay cho `fable`. Mọi lệnh `Agent` phải truyền `model` (bỏ trống là thừa kế model của phiên chính). `fable` không làm việc của Dev, Tester, DevOps (code, review, test, deploy); brief Tester dùng `sonnet`, DevOps theo dòng `medium`, BA dùng `opus` và chỉ run cỡ L mới dùng `fable`.
+- Với executor `pm-orca`: pane chỉ chạy agy và codex; cả hai hết quota thì cùng brief đó chuyển cho subagent claude theo bảng tier, không mở pane claude.
+
 ## [7.0.0] - 2026-11-19
 
 Sửa theo benchmark "Quản lý thành tích" ngày 18/11 (howls mất 97 phút mới tới Gate 1, plan vẫn chia theo tầng, 131 case blackbox không tìm ra lỗi nào).
