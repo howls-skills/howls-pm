@@ -79,7 +79,7 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
 
 `pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md) step 0.7.
 Every step handed to Dev, Tester or DevOps runs in a pane instead of a subagent (steps 3–4, docs and report). `pm-orca`
-opens panes on agy and codex only; when both are out of quota it hands the same brief to a claude subagent on this
+runs workers on agy / codex panes or headless muse; when all three are out of quota it hands the same brief to a claude subagent on this
 file's tier model, records the switch under its `## Decisions` and tells the user in one line (its defined channel, not
 the silent fallback rule 12 forbids). BA: under `pm-orca` the root pane holds the BA role too and writes the SRS, the
 design and the `DESIGN.md` additions itself with the BA skills loaded (no pane, no brief); `pm-herdr` keeps its BA

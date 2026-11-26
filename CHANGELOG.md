@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [7.1.1] - 2026-11-26
+
+### Changed
+
+- Executor `pm-orca` (howls-orca 1.0.0): worker chạy agy > codex bằng pane, rồi muse headless, cả ba hết quota mới chuyển subagent claude; pm-orca không còn vòng plan-only của worker.
+
 ## [7.1.0] - 2026-11-20
 
 Sửa theo các lỗi gặp ở run ngày 19–20/11: Fable chạy việc thực thi, PM mở Chrome ngoài khi đang ở trong Orca, lọc thẳng trên bộ lọc chung của Google Sheet.
