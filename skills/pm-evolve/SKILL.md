@@ -1,9 +1,7 @@
 ---
 name: pm-evolve
-description: 'PM role: project skills that adapt the core skills to one project without editing them — routes
-  proven cases to the owning role to draft an override (`<core>-x-<slug>`) or a custom skill (`<role>-x-<slug>`),
-  installs it after approval, checks project skills after a core upgrade, exports and imports them; owns the skill
-  constitution. Use for "evolve", "tiến hoá", "nâng cấp skill dự án". Not for: recording cases (pm-case-study).'
+description: 'Manage project skills (override/custom) from proven cases, run doctor checks, and export/import bundles.'
+disable-model-invocation: true
 argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
 ---
 # pm-evolve

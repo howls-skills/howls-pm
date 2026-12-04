@@ -2,6 +2,25 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [8.0.0] - 2026-12-04
+
+Tối ưu mạnh token và tốc độ theo hướng Matt Pocock, đồng thời trả vai BA về pane `ba` riêng trên `agy` (model `auto-neon`) dưới `pm-orca`.
+
+### Added
+
+- Ghi chú khám phá dùng chung (`context.md`, ≤ 120 dòng do 1 subagent `sonnet` Explore viết ở Bước 0.5) cho PM, BA và mọi worker dùng chung thay vì tự khám phá lại.
+- Vai `merger` (`sonnet`) trong `delegation.md` và `flow.md`: tự kiểm diff, chạy lại targeted `Verify` và `merge --no-ff` ngoài context của PM.
+- Hai chế độ invocation chuẩn hoá trong `pm-evolve/references/constitution.md`: model-invoked (≤ 260 ký tự) và user-invoked (`disable-model-invocation: true` + `agents/openai.yaml`).
+- Gợi ý context hygiene (`/compact` tại ranh giới pha Gate 1 → Build) trên các run lớn.
+
+### Changed
+
+- **BREAKING:** bỏ ngoại lệ pane gốc kiêm BA dưới `pm-orca`; khôi phục ranh giới vai thuần túy (1 agent = 1 vai), `ba` chạy trên pane riêng (`agy` `auto-neon`) trước Gate 1 và đóng ngay sau Gate 1.
+- **BREAKING:** chuyển thực thi từ Wave barrier sang **Frontier DAG** (`Depends on` làm chuẩn, `Wave` chỉ nhóm hiển thị); bỏ bước bắt worker viết file `.howl/dev/plans/<task>.md` khi brief đã chốt đủ thông tin.
+- **BREAKING:** thay cross-review bắt buộc sau mỗi task bằng **1 lượt review 2 trục song song trên nhánh tích hợp** (`Spec` ∥ `Standards` + Fowler smells, ≤ 400 từ/trục) + 1 brief sửa gộp `REVIEW-FIX-01`, và chạy full test suite + C1 một lần ở Step 5 (`dev-review check`).
+- **BREAKING:** đặt `disable-model-invocation: true` (+ `agents/openai.yaml`) cho `pm-init`, `pm-evolve`, `pm-bug-sync` để giảm always-loaded context load; `pm-orchestrate` kiểm tra skill cài đặt bằng đường dẫn file `SKILL.md` trên đĩa và truyền `file:` trong brief.
+- Thống nhất tier `medium` = `sonnet` giữa `delegation.md` và `howls-orca/references/providers.md`; rút gọn `description` của `pm-orchestrate` và `pm-case-study` ≤ 240 ký tự.
+
 ## [7.1.1] - 2026-11-26
 
 ### Changed

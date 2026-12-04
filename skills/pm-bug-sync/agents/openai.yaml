@@ -1,0 +1,5 @@
+interface:
+  display_name: "PM Bug Sync"
+  short_description: "Export bug/fix batches to xlsx, pull Jira bugs, sync Jira statuses."
+policy:
+  allow_implicit_invocation: false

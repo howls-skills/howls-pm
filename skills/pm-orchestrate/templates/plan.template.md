@@ -1,18 +1,18 @@
 ---
 srs: .howl/ba/srs/<slug>.md
-design: .howl/ba/design/<slug>.md
+design: .howl/ba/design/<slug>.md   # omit or write `none` for M / single-module CRUD with inline seams in SRS
 status: draft | approved | in-progress | done
 created: <yyyy-mm-dd>
 ---
 # Task plan: <slug>
 
 **Goal**: <one sentence copied from the SRS intent>
+**Context**: <path to shared context.md>
 **Constraints**: role boundaries (pm-orchestrate `## Roles`) · repo constraints · principles
 
-> Written by the PM. No placeholders after Gate 1: every task names real files from the design and real SRS rows.
-> A task is a vertical slice (flow.md step 1): one observable behaviour, one `Verify` command that can fail.
-> A task whose files stay in one layer starts its Behaviour cell with `layer-only: <reason>` (flow.md step 2).
-> How a task is coded and tested is the dev's task plan (`dev-implement`), not this file.
+> Written by the PM. No placeholders after Gate 1: every task names real files and real SRS rows.
+> Tasks form a **Frontier DAG** cut into vertical slices (flow.md step 1): one observable behaviour, one fast targeted `Verify` command that can fail.
+> A single-layer task starts its Behaviour cell with `layer-only: <reason>` (flow.md step 2).
 
 ## Team
 
@@ -20,19 +20,18 @@ tester: off | happy | normal | carefully · devops: on | off · executor: subage
 
 ## Tasks
 
-| Task | Behaviour (imperative) | SRS rows | Design § | Files | Verify | Tier | Wave | Depends on |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | <one behaviour> | <FR-n, AC-n> | §<n> | `<path>` | `<command>` | easy \| medium \| hard | 1 | — |
-| T-02 | … | … | … | … | … | … | 2 | T-01 |
+| Task | Behaviour (imperative) | SRS rows | Design § | Files | Verify (targeted) | Tier | Depends on |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T-01 | <one vertical slice> | <FR-n, AC-n> | §<n> | `<path>` | `<targeted test cmd>` | easy \| medium \| hard | — |
+| T-02 | … | … | … | … | … | … | T-01 |
 
 - Tier: the table of `references/delegation.md`.
-- Tasks in one wave share no file; a later wave starts when the contract it consumes is merged.
+- Frontier DAG dispatch: any task whose `Depends on` are all `done` and whose `Files` do not overlap a `doing` task dispatches immediately (up to concurrency limit); no wave barrier.
 - Features (for the tester's `ready` marks): `<feature>` = T-01, T-02 · `<feature>` = T-03.
 
 ## Parts
 
-> Only when the run is split (more than ~8 tasks). Part 1 is the most important self-contained slice; later parts
-> follow dependency order. One run per part; this table is the single owner of part status.
+> Only when the run is split (more than ~8 tasks). Part 1 is the most important self-contained slice; later parts follow dependency order.
 
 | Part | Tasks | Status | Ledger |
 | --- | --- | --- | --- |
@@ -41,8 +40,7 @@ tester: off | happy | normal | carefully · devops: on | off · executor: subage
 
 ## Code map
 
-> `file:line` lines from the Explore agents, reused by later parts while fresh: `git log --oneline
-> <explored_at>..HEAD` ≤30 commits and every file below still exists.
+> Summary pointers from `context.md`, reused by later parts while fresh: `git log --oneline <explored_at>..HEAD` ≤30 commits and cited files still exist.
 
 explored_at: <sha>
 

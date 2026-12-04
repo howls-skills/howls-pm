@@ -1,10 +1,7 @@
 ---
 name: pm-bug-sync
-description: 'PM role, on user request only: exports bug and fix batches to xlsx, pulls Jira bugs by JQL into a
-  new bug batch, moves Jira-sourced bugs to the mapped status with a comment after one confirmation. Use for
-  "export bug", "xuất danh sách bug", "xuất bug ra excel", "pull bug jira", "kéo bug từ jira", "sync jira", "cập nhật
-  trạng thái bug lên Jira", "đã deploy, đóng bug Jira". Not for: finding or retesting bugs (tester-run), fixing them
-  (dev-bugfix).'
+description: 'Export bug/fix batches to xlsx, pull Jira bugs by JQL, and sync bug statuses/comments back to Jira.'
+disable-model-invocation: true
 argument-hint: "export [<slug>|all] | pull [<JQL>] | jira [--dry-run] | jira deployed [<KEY>...|all] [--dry-run]"
 ---
 # pm-bug-sync

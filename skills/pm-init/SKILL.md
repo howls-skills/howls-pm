@@ -1,10 +1,7 @@
 ---
 name: pm-init
-description: 'PM role: installs the managed project context into a repo — the `.howl/` skeleton, a
-  `<!-- howl:context -->` block in `AGENTS.md`, an `@AGENTS.md` import in `CLAUDE.md` and the Playwright MCP
-  wrapper; a re-run is a no-op. Use when a repo has no `howl:context` block, or after an upgrade: "init
-  project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án". Not for: mapping the codebase (dev-codemap),
-  recording lessons (pm-case-study).'
+description: 'Install managed howl:context block in AGENTS.md, @AGENTS.md import in CLAUDE.md, .howl/ skeleton and Playwright wrapper.'
+disable-model-invocation: true
 argument-hint: "context [<dir>]"
 ---
 # pm-init

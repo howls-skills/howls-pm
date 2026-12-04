@@ -1,10 +1,6 @@
 ---
 name: pm-case-study
-description: 'PM role, experience base for a project: recalls past lessons before a run, records one observed mistake
-  ("record this lesson", "ghi lại bài học"), runs the end-of-run retro ("what did we learn", "retro", "rút kinh
-  nghiệm") and promotes a proven case to the project known pitfalls. Cases are short classified rules under
-  `.howl/pm/study/`, never narratives. Not for: turning cases into project skills (pm-evolve), review findings
-  (dev-review).'
+description: 'PM role: recalls past lessons before a run, records observed mistakes ("ghi lại bài học"), runs end-of-run retro ("rút kinh nghiệm"), and promotes proven cases to AGENTS.md. Not for: project skills (pm-evolve).'
 argument-hint: "recall | search | record | retro <slug> | promote <id>"
 ---
 # pm-case-study

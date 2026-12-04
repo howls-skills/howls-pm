@@ -1,10 +1,6 @@
 ---
 name: pm-orchestrate
-description: 'PM role: plans and orchestrates a software change across five roles (PM, BA, Dev, Tester,
-  DevOps) — sizes it, splits it into tasks, runs Gate 1 and Gate 2, dispatches the roles, keeps the run ledger. Use
-  for a feature, bug fix, refactor or multi-step change before anything is written: "pm", "plan and build", "làm
-  tính năng", "sửa bug này", "resume the run", "tiếp tục run". Not for: one role step routed to its own skill
-  (ba-srs, dev-implement).'
+description: 'PM role: sizes, plans, gates and orchestrates a software change across BA, Dev, Tester and DevOps. Use for "pm", "plan and build", "làm tính năng", "sửa bug này", "resume the run", "tiếp tục run". Not for: single-role skills.'
 ---
 # pm-orchestrate
 
@@ -36,9 +32,7 @@ Canonical table of the howls-team; every other skill and README links here.
 Handoffs always pass through the PM: bug → PM → dev · SRS gap → PM → BA · review finding → PM → dev · deploy incident
 → PM → dev or devops. Formats and routing: [references/handoff.md](references/handoff.md).
 
-One agent holds one role, with one exception: under `pm-orca` the root pane is PM and BA and writes the BA documents
-itself with the BA skills loaded ([references/delegation.md](references/delegation.md#pane-executors)); the BA row
-still governs those documents.
+One agent holds one role; the PM never writes an SRS, a design, `DESIGN.md`, code, tests or deploys. Under `pm-orca`, BA runs in its own `ba` pane (`agy` `auto-neon`) before Gate 1 ([references/delegation.md](references/delegation.md#pane-executors)).
 
 ## Sizing
 | Size | Definition | Flow |
@@ -65,8 +59,7 @@ still governs those documents.
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
 | team execution (every role step) | `subagents`, `pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated), as answered at flow step 0.7 ([references/delegation.md](references/delegation.md#pane-executors)) |
 
-Each skill owns its own rules; this skill links, never restates. Before dispatching, check the skill is listed in
-the session's available skills.
+Each skill owns its own rules; this skill links, never restates. Before dispatching, resolve the role skill's `SKILL.md` path on disk (from `<TEAM>/skills.tsv` under `pm-orca`, else `.agents/skills`, `.claude/skills`, `~/.agents/skills`, `~/.claude/skills` or the Claude plugin cache) and pass `file: <path>` in the brief — user-invoked skills (`disable-model-invocation: true`) are loaded via `Read`, never missing just because they are absent from the model-invoked list.
 
 ## Fallback (a role's skill is not installed)
 Never fail because a role skill is missing, and never do the role's work as the PM. Either ask the user to provide

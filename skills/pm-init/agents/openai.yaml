@@ -1,0 +1,5 @@
+interface:
+  display_name: "PM Init"
+  short_description: "Install managed howl:context block, .howl/ skeleton and Playwright wrapper."
+policy:
+  allow_implicit_invocation: false

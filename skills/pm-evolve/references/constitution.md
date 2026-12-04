@@ -21,10 +21,11 @@ or checking any skill.
   core; anything else → malformed.
 - Frontmatter `name` equals the directory name.
 
-### Description and commands
+### Description, invocation and commands
 
-- `description` ≤450 characters: the role and the job in one sentence, then the trigger phrases, then at most one
-  `Not for:` naming the ≤2 nearest skills. No step list, no output inventory, no command list.
+- Two invocation modes:
+  - **Model-invoked** (primary entry points the model triggers autonomously or invokes via `Skill`): omit `disable-model-invocation`; `description` ≤260 characters (hard cap 450) naming role, job, distinct trigger branches and at most one `Not for:`.
+  - **User-invoked** (utility or pipeline skills invoked explicitly by the user via `/<name>` or by another skill through a `file: <path/to/SKILL.md>` pointer): set `disable-model-invocation: true` in frontmatter (plus optional `agents/openai.yaml` with `policy.allow_implicit_invocation: false` for Codex); `description` is a concise one-line human summary with trigger lists stripped (zero model context load).
 - Commands live in `argument-hint` (`|`-separated) whenever the skill has two or more.
 
 ### Body

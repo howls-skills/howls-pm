@@ -1,91 +1,75 @@
 # Delegation
 
-Load when a run has ≥2 disjoint tasks, needs a reviewer, fans out Explore agents or uses a pane executor. Single
-owner of the tiers, the worker brief and the stop reasons, for every executor. The main session owns Plan mode,
-the ledger and every ruling; workers never call `EnterPlanMode`. Every worker is briefed as exactly one role
-(SKILL.md `## Roles`), loads that role's skill and works from the brief alone: a subagent starts with a fresh
-context; a reused pane may still hold its own, and the brief never relies on it. A delegated task is marked
-`doing (agent-<n> (<model>))` before the brief goes out and `done` only after its return is verified (rule 4).
+Load when a run has ≥2 disjoint tasks, needs reviewers, fans out Explore agents or uses a pane executor. Single owner of tiers, worker briefs and stop reasons across every executor. The main session owns Plan mode, the ledger and every ruling; workers never enter Plan mode. Every worker holds one role (SKILL.md `## Roles`), reads that role's skill from its `file:` path, and works from the brief alone. Mark a delegated task `doing (<owner>)` before sending the brief and `done` only after independent verification (rule 4).
 
 ## When and to whom
 
-- Fan out only independent work: read-only exploration, disjoint-file tasks, parallel reviewers. ≤5 agents at once.
-- Never two writers on one file; never fan out coupled tasks (shared contract, shared file, ordered migrations).
-- Don't delegate what one tool call answers. A task that needs more than a 30-line brief is two tasks.
-- Reviewer ≠ implementer, at ≥ the implementer's tier.
+- Fan out independent work along the Frontier DAG: read-only exploration, disjoint-file tasks, parallel 2-axis reviewers. ≤5 subagents at once (`pm-orca` caps active workers at `MAX_PARALLEL` 3).
+- Never assign two writers to the same file or coupled migrations in parallel.
+- Don't delegate what one tool call answers. A brief exceeding 30 lines signals two tasks.
+- Reviewers ≠ implementer, at ≥ the implementer's tier (`opus` for integration 2-axis review).
 
-| Tier | Work | Subagent model |
+| Tier / Role | Work | Subagent model (Claude) |
 | --- | --- | --- |
-| `easy` | Small and mechanical: locate, rename, typo, grep report, Explore scopes | `sonnet` |
-| `medium` | One plan task with its tests, a bug fix, a multi-file refactor: new logic inside one module or with an existing pattern | `opus` |
-| `hard` | Cross-module, data model, public API, security, concurrency, an algorithm with no pattern in the repo, an architecture trade-off, a bug that is intermittent or not reproduced after two tries | `opus` |
+| `easy` | Small and mechanical: locate, rename, typo, grep report | `sonnet` |
+| `medium` | Standard vertical-slice task with tests, routine bug fix, refactor inside existing repo patterns | `sonnet` |
+| `hard` | Cross-module, data model, public API, security, concurrency, novel algorithm, architecture trade-off, intermittent bug | `opus` |
+| `ba` | SRS, design, ADRs, `DESIGN.md` (`pm-orca` runs `ba` on `agy` `auto-neon` pane; Claude fallback uses this row) | `opus` |
+| `tester` | Blackbox test cases, test runs, bug batches, report | `sonnet` |
+| `merger` / `explore` | Shared exploration notes (`context.md`), targeted post-task verify + `--no-ff` merge | `sonnet` |
 
-Every `Agent` call names `model`: an omitted `model` inherits the main session's model. `fable` never does Dev, Tester
-or DevOps work (code, review, test, deploy): those briefs run on `sonnet` or `opus` only. Tester briefs: `sonnet`;
-DevOps briefs: the `medium` row. BA brief: `opus`; only the BA brief of a size L run may use `fable`. The PM plans in
-the main session, on the model the user runs.
+Always pass `model` explicitly on every `Agent` call (an omitted `model` inherits the main session's model). `fable` never executes Dev, Tester, DevOps, Explorer or Merger briefs.
 
-A pane executor maps the tier to a model in its own `providers.md` (`pm-orca`, claude: this table).
+A pane executor maps each tier/role to its own provider models (`pm-orca` → `references/providers.md`, where `ba` defaults to `[auto-neon, auto-carbon]` on `agy`; Claude fallback uses this table).
 
 ## Brief (≤30 lines)
 
-Pointers, not copies: name the SRS rows and design sections, paste only the plan task row. Every brief is fresh and
-self-contained; never "as discussed above". `pm-orca` adds its pane fields to these keys, never renames them.
+Pointers, not copies: reference `context.md`, SRS rows and design sections; paste only the plan task row. Always include `file:` with the resolved `SKILL.md` path(s) on disk so user-invoked skills (`disable-model-invocation: true`) load cleanly via `Read`.
 
 ```text
-Role: <ba | dev | tester | devops> · Skill: <role skill to load, e.g. dev-implement>
+Role: <ba | dev | tester | devops> · Skill: <skill(s)> · file: <absolute SKILL.md path(s)>
 Role boundary: <the role's "Does not" cell>
 Goal: <one sentence, the user's intent>
-Work: <the plan task row verbatim | the bug batch rows | the feature to test>
-Sources: SRS .howl/ba/srs/<slug>.md §<n> · design .howl/ba/design/<slug>.md §<n> + its Test seams
+Context: <path to shared context.md> (omit for tester)
+Work: <the plan task row verbatim | BA scope + Step 0.5 answers | review range + axis | bug batch rows | feature to test>
+Sources: SRS .howl/ba/srs/<slug>.md §<n> · design .howl/ba/design/<slug>.md §<n> (when present) + Test seams
 May edit: <files, directories> · Must not edit: <...>
-Repo constraints: <copy the SKILL.md Repo constraints bullets>
-Principles: follow the YAGNI ladder, KISS, DRY; no new dependency for one call site
-Verify: <the task's Verify command, then the exact lint / typecheck / test / coverage commands>
+Repo constraints: <copy SKILL.md Repo constraints bullets>
+Principles: YAGNI ladder, KISS, DRY; no new dependency for one call site
+Verify: <fast targeted Verify command for this slice>
 Batch: <bug-NN / fix-NN paths, when any>
-Return ≤30 lines: `### Return — <task n | batch NN>` with bullets files · commands + exit codes · output paths ·
-open questions (each with a recommended answer)
+Return ≤30 lines: `### Return — <task n | batch NN>` with bullets skills · files · commands + exit codes · output paths · unasked decisions · open questions (each with Recommended:)
 Stop only for: destructive op · security-sensitive change · side effect outside repo · every path is a guess
 ```
 
 ## Stop reasons (the only four)
 
 1. Destructive or irreversible operation (delete data, rewrite history, drop a column).
-2. Security-sensitive change (authorization, CORS/CSP, secrets, auth filters).
-3. Side effect outside the repo: package, migrate, deploy, commit, push, an external API call with side effects.
-4. Every path is a guess: no evidence in the repo, the SRS, the design or the codebase map to pick one.
+2. Security-sensitive change (authorization, CORS/CSP, secrets, auth filters outside approved spec).
+3. Side effect outside the repo: package, migrate, deploy, commit (except worktree commits explicitly authorised by `pm-orca`), push, external API calls with side effects.
+4. Every path is a guess: no evidence in the repo, SRS, design or codebase map to pick one.
 
-Everything else is a `Ruling:` in the ledger ([format.md](format.md#rulings)), then continue.
-
-Not a stop: the out-of-tree coverage measurement of `dev-implement` (`references/coverage.md` §1b).
+Everything else is a `Ruling:` in the ledger ([format.md](format.md#rulings)), then continue. Out-of-tree coverage measurement (`dev-implement` `references/coverage.md` §1b) is not a stop reason.
 
 ## Fix-loop breaker
 
-The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per task.
+The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per run (≤3 rounds under `pm-orca`).
 
 - Implementer → reviewer → implementer is one round.
-- Round ≥4: discard the implementer's context; brief a fresh implementer one tier up (already `hard`: same tier)
-  with the reviewer's findings verbatim.
-- Round 5 still red → stop, present the diff, findings and rulings, ask.
+- Round ≥4 (round 3 under `pm-orca`): discard implementer context; brief a fresh implementer one tier up (already `hard`: same tier) with findings verbatim.
+- Final round still red → stop, present diff, findings and rulings, ask.
 - The spec loopback cap (≤2, [flow.md](flow.md) step 3) is counted separately and resets this counter.
 
 ## Invariants
 
-- A reviewer never edits; it returns findings in `dev-review` format.
-- Explore agents return distilled `file:line` lines with one line of meaning each; the main session reads the cited
-  lines, not whole files.
+- Reviewers never edit; they return findings in `dev-review` format (≤400 words per axis).
+- Explore agents save shared notes to `context.md` (≤120 lines of verified `file:line` pointers and conventions) so PM, BA and all implementers reuse one survey.
+- Mergers run one at a time against `<ROOT>`, verify targeted tests and scope, merge `--no-ff`, and return ≤12 lines so verbose build/test logs stay out of the PM's context.
 
 ## Pane executors
 
-`pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md) step 0.7.
-Every step handed to Dev, Tester or DevOps runs in a pane instead of a subagent (steps 3–4, docs and report). `pm-orca`
-runs workers on agy / codex panes or headless muse; when all three are out of quota it hands the same brief to a claude subagent on this
-file's tier model, records the switch under its `## Decisions` and tells the user in one line (its defined channel, not
-the silent fallback rule 12 forbids). BA: under `pm-orca` the root pane holds the BA role too and writes the SRS, the
-design and the `DESIGN.md` additions itself with the BA skills loaded (no pane, no brief); `pm-herdr` keeps its BA
-pane. Gate 1 confirms the choice in the plan's `## Team` block and the ledger `team:` line records it. Load the
-executor skill and follow its "pm-orchestrate contract" section — the only definition of its inputs, ledger writes and
-the `### Return — <orca | herdr> <slug>` block — then continue at step 5 (Gate 2). A ledger `next:` starting with
-`orca:` / `herdr:` resumes through that skill. Its direct-dev entry may hand a task back here (no SRS and a `hard`
-task) to run the full flow. `pm-herdr` is frozen: it keeps its own brief keys, and a `should` it reports counts as
-`block`.
+`pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md) step 0.7. Every role step (BA, Dev, Tester, DevOps, docs, report) runs through the executor:
+- **`pm-orca`**: runs `ba` on an `agy` Neon pane (`models.agy.ba = [auto-neon, auto-carbon]`) before Gate 1 (via `init.sh --slug <slug>`, no branch switch) and closes it right after Gate 1; runs Dev, Tester and DevOps on agy / codex panes or headless muse (Claude subagents per this table when all three are out of quota); delegates verify+merge to a `sonnet` `merger` subagent; keeps only `## Panes` and `## Background` in `board.md` (single state source in the ledger).
+- **`pm-herdr`** (frozen): keeps its own BA/Dev/Tester/DevOps panes and brief keys; a `should` it reports counts as `block`.
+
+Gate 1 confirms the executor in `## Team` and the ledger `team:` line records it. Load the executor skill and follow its "Called by pm-orchestrate" section, then continue at step 5 (Gate 2). A ledger `next:` starting with `orca:` / `herdr:` resumes through that skill.
