@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [8.0.1] - 2026-12-05
+
+### Fixed
+
+- `pm-orchestrate` (`references/flow.md` bước 1): nhấn mạnh bắt buộc nạp `pm-orca`, chạy `init.sh --slug` và chờ pane `ba` (`agy` `auto-neon`) viết xong bản nháp `.howl/ba/*` **trước** khi vào `EnterPlanMode` (Gate 1), tránh tình huống vào Gate 1 trước rồi mới mở pane BA.
+
 ## [8.0.0] - 2026-12-04
 
 Tối ưu mạnh token và tốc độ theo hướng Matt Pocock, đồng thời trả vai BA về pane `ba` riêng trên `agy` (model `auto-neon`) dưới `pm-orca`.
