@@ -69,7 +69,7 @@ The implementer ↔ reviewer loop for `patch` findings: ≤5 rounds per run (≤
 ## Pane executors
 
 `pm-orca` (howls-orca) or `pm-herdr` (howls-herdr, deprecated: bug fixes only), chosen at [flow.md](flow.md) step 0.7. Every role step (BA, Dev, Tester, DevOps, docs, report) runs through the executor:
-- **`pm-orca`**: runs `ba` on an `agy` Neon pane (`models.agy.ba = [auto-neon, auto-carbon]`) before Gate 1 (via `init.sh --slug <slug>`, no branch switch) and closes it right after Gate 1; runs Dev, Tester and DevOps on agy / codex panes or headless muse (Claude subagents per this table when all three are out of quota); delegates verify+merge to a `sonnet` `merger` subagent; keeps only `## Panes` and `## Background` in `board.md` (single state source in the ledger).
+- **`pm-orca`**: runs `ba` on an `agy` Neon pane (`models.agy.ba = [auto-neon, auto-carbon]`) before Gate 1 (via `init.sh --slug <slug>`, no branch switch) and closes it right after Gate 1; runs Dev, Tester and DevOps on agy / codex panes or headless muse (Claude subagents per this table when all three are out of quota); verifies and merges with its own `scripts/merge.sh` instead of a `merger` subagent; keeps only `## Panes` and `## Background` in `board.md` (single state source in the ledger).
 - **`pm-herdr`** (frozen): keeps its own BA/Dev/Tester/DevOps panes and brief keys; a `should` it reports counts as `block`.
 
 Gate 1 confirms the executor in `## Team` and the ledger `team:` line records it. Load the executor skill and follow its "Called by pm-orchestrate" section, then continue at step 5 (Gate 2). A ledger `next:` starting with `orca:` / `herdr:` resumes through that skill.

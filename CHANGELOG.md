@@ -2,6 +2,12 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [8.0.2] - 2026-12-09
+
+### Changed
+
+- `pm-orchestrate` (`references/flow.md` bước 3, `references/delegation.md`, README): với executor `pm-orca`, bước kiểm + merge do `scripts/merge.sh` của howls-orca 4.0.0 làm (cùng các phép kiểm, thêm kết quả `BLOCKED` khi `<ROOT>` chưa nhận được merge); executor `subagents` vẫn dùng subagent `merger` (`sonnet`).
+
 ## [8.0.1] - 2026-12-05
 
 ### Fixed
