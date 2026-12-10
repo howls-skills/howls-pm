@@ -2,6 +2,21 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [9.0.0] - 2026-12-11
+
+### Changed
+
+- **BREAKING:** `pm-orchestrate` (`references/flow.md`, `references/run-state.md`): chuyển ghi chú khám phá của subagent từ `.howl/pm/runs/<slug>-context.md` vào `.howl/pm/runs/<slug>/context.md`; thư mục `.howl/pm/runs/` chỉ chứa file ledger `.md` (cùng `done/`), mọi file phụ của run nằm trong `.howl/pm/runs/<slug>/` và được dời cùng ledger khi lưu trữ.
+- `pm-orchestrate` (`SKILL.md`, `references/flow.md` bước 5, `templates/run-ledger.template.md`): **Gate 2** kèm thêm toàn bộ quyết định ngoài yêu cầu (`unasked decisions`) ghi nhận từ worker trong `## Rulings` của ledger để bạn duyệt trước khi nghiệm thu.
+- `pm-orchestrate` (`SKILL.md`, `references/flow.md` bước 6.4, `references/run-state.md`): bắt buộc in khối `### Done — <slug>` ở cuối mọi run (mọi cỡ, sau khi lưu trữ ledger); bước lưu trữ thực hiện trọn 3 bước cùng lúc và chèn 1 dòng vào **đầu** `.howl/pm/runs/done/INDEX.md`.
+- `pm-orchestrate` (`SKILL.md` mục `## Repo constraints`): bổ sung quy tắc không ghi ngược secret, token hoặc mật khẩu do người dùng dán vào file hay brief mà chỉ trỏ tới file env hoặc tên biến.
+- `pm-orchestrate` (`SKILL.md`, `references/flow.md`, `references/delegation.md`): thay thuật ngữ `merger` bằng `verify & merge (step 3.3)`; dưới executor `pm-orca`, giới hạn tổng worker hoạt động (pane và subagent) theo `MAX_PARALLEL` của `pm-orca` và chỉ giữ mục `## Panes` trong `board.md`.
+
+### Fixed
+
+- `pm-orchestrate` (`SKILL.md` Rule 2, `references/flow.md` bước 1 và 6.4): chép file plan ngoài repo do Plan mode tạo vào `.howl/pm/plans/<slug>.md` sau khi duyệt Gate 1 (trường `plan:` trong ledger luôn trỏ trong repo), và cho phép PM sửa riêng dòng `status:` ở frontmatter của SRS, design, plan sang `approved` / `done` mà không viết lại toàn bộ file.
+- `pm-orchestrate` (`references/flow.md` bước 0.2 và 0.7): loại trừ `done/` và thư mục con của từng run khi quét ledger mở `.howl/pm/runs/*.md`, đồng thời kiểm tra `cwd` phải nằm trong repo git khi xét điều kiện sẵn sàng của `pm-orca`.
+
 ## [8.0.2] - 2026-12-09
 
 ### Changed
