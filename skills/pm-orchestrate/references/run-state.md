@@ -29,7 +29,7 @@ up only `ready` features. Batch lines in `## Batches` follow [format.md](format.
 Fixed order, before any new work:
 
 1. `git status`, then `git log --oneline <baseline_commit>..HEAD` — what the previous session landed.
-2. Read only the ledger header (including `next:`), the first task not `done`, `## Handoff` and `## Rulings` (targeted reads; never load completed history or dump whole files).
+2. Read only the ledger header (including `next:`), the first task not `done`, `## Handoff` and `## Rulings` ([../SKILL.md#references-to-load](../SKILL.md#references-to-load); skip completed history).
    - `step: done` means a closed run that was never archived: archive it, add `closed: <slug>` to the Resume block,
      then handle the actual request.
 3. Artifact cross-check: artifacts win over the header.
@@ -45,7 +45,7 @@ Fixed order, before any new work:
 
    Mismatch → correct `step:`, `task:`, `next:` and add `resume: ledger corrected from <old> to <new>` to Evidence.
 4. Print `### Resume — <slug>` with `step`, `task n/m`, `next`, and any deferred parts.
-5. Load only the reference `##` section needed for `next:` — never `cat` whole reference files, templates or executor scripts into context — and continue at `next:`. Never re-plan an approved run unless the one-way ratchet fires.
+5. Continue at `next:` (section loading: [../SKILL.md#references-to-load](../SKILL.md#references-to-load)). Never re-plan an approved run unless the one-way ratchet fires.
 
 ## Pause and handoff
 

@@ -5,7 +5,7 @@ Load for every run. One run = recall → explore & clarify → BA (`ba` pane / s
 ## Step 0 · Recall and size
 
 1. Dirty tree → one warning line, continue.
-2. Open ledgers in `.howl/pm/runs/*.md` (never `runs/done/` or run subfolders) → resume ritual of [run-state.md](run-state.md); do not re-plan. No ledger but `status: draft` documents for this slug under `.howl/ba/` or `.howl/pm/plans/` → reuse them, write only what is missing in step 1, go to Gate 1. `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
+2. Open ledgers in `.howl/pm/runs/*.md` (never `runs/done/` or run subfolders) → resume ritual of [run-state.md](run-state.md); do not re-plan. A `.md` in `.howl/pm/runs/` without a `# Run:` header is a legacy side file, never a ledger → move it into `.howl/pm/runs/<slug>/` (or ask when no slug fits). No ledger but `status: draft` documents for this slug under `.howl/ba/` or `.howl/pm/plans/` → reuse them, write only what is missing in step 1, go to Gate 1. `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning. No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
 5. **Explore & clarify, before anything is written.** Facts are yours to find; only decisions go to the user. Take a first size from the SKILL.md table (step 6 fixes it once the answers are in).

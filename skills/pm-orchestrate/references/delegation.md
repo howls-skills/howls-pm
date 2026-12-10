@@ -16,7 +16,7 @@ Load when a run has ≥2 disjoint tasks, needs reviewers, fans out Explore agent
 | `hard` | Cross-module, data model, public API, security, concurrency, novel algorithm, architecture trade-off, intermittent bug | `opus` |
 | `ba` | SRS, design, ADRs, `DESIGN.md` (`pm-orca` runs `ba` on `agy` `auto-neon` pane; Claude fallback uses this row) | `opus` |
 | `tester` | Blackbox test cases, test runs, bug batches, report | `sonnet` |
-| `verify & merge (step 3.3)` / `explore` | Shared exploration notes (`context.md`), targeted post-task verify + `--no-ff` merge | `sonnet` |
+| verify & merge (step 3.3) / `explore` | Shared exploration notes (`context.md`), targeted post-task verify + `--no-ff` merge | `sonnet` |
 
 Always pass `model` explicitly on every `Agent` call (an omitted `model` inherits the main session's model). `fable` never executes Dev, Tester, DevOps, Explore or verify & merge (step 3.3) briefs.
 

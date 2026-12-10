@@ -16,6 +16,7 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 - `pm-orchestrate` (`SKILL.md` Rule 2, `references/flow.md` bước 1 và 6.4): chép file plan ngoài repo do Plan mode tạo vào `.howl/pm/plans/<slug>.md` sau khi duyệt Gate 1 (trường `plan:` trong ledger luôn trỏ trong repo), và cho phép PM sửa riêng dòng `status:` ở frontmatter của SRS, design, plan sang `approved` / `done` mà không viết lại toàn bộ file.
 - `pm-orchestrate` (`references/flow.md` bước 0.2 và 0.7): loại trừ `done/` và thư mục con của từng run khi quét ledger mở `.howl/pm/runs/*.md`, đồng thời kiểm tra `cwd` phải nằm trong repo git khi xét điều kiện sẵn sàng của `pm-orca`.
+- `pm-orchestrate` (`references/flow.md` bước 0.2): các file `.md` trong `.howl/pm/runs/` không có tiêu đề `# Run:` được xem là file phụ cũ (không coi là ledger) và dời vào `.howl/pm/runs/<slug>/` (hoặc hỏi người dùng nếu không khớp slug nào).
 
 ## [8.0.2] - 2026-12-09
 
