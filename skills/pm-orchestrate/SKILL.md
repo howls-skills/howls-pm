@@ -84,14 +84,16 @@ ledger and the done report.
 | Any console block or `.howl/` document | [references/format.md](references/format.md) |
 | Blank task plan / ledger | [templates/](templates/) |
 
-Load only the file you need.
+Load only the file and `##` section you need (never dump whole reference files or executor scripts into context).
 
 ## Rules
 1. Apply [references/principles.md](references/principles.md) to every decision; name the ladder rung when in doubt.
-2. Role boundary: the PM writes only the task plan, the ledger, `.howl/pm/deferred.md` and routing notes. Any other
-   output comes from its role skill or the fallback above.
+2. Role boundary: the PM writes only the task plan, the ledger, `.howl/pm/deferred.md` and routing notes (exception:
+   flipping only the `status:` frontmatter of SRS/design at Gate 1 and release via a targeted edit, never a rewrite).
+   Any other output comes from its role skill or the fallback above.
 3. Gate 1 uses Plan mode: before `ExitPlanMode` only `status: draft` documents exist under `.howl/` (written by BA
-   and the PM in step 1, before Plan mode) and no code is written. Gate 2 is one question with the acceptance summary. Rejected → revise, never "just the safe part".
+   and the PM in step 1, before Plan mode) and no code is written. Gate 2 is one question with the acceptance summary
+   and the ledger's unasked decisions. Rejected → revise, never "just the safe part".
 4. Evidence: no completion claim without fresh evidence from this run (command, exit code, test names, report path).
    - A role's "done" is a claim; verify it with `git diff`, command output or the batch file before the ledger line.
      Single owner of this rule for every executor.
@@ -122,9 +124,10 @@ Load only the file you need.
 - Never commit, push, deploy, publish, migrate a real database or touch a running environment unless the user asks.
 - Dirty tree at run start → one warning line, continue; never stash, reset or touch unrelated changes.
 - Several open ledgers → ask which one to resume; never merge two runs into one ledger.
+- Secrets: never write back a secret, token or password the user pasted into any file or brief; point at an env file or variable name instead.
 
 ## Done report (< 30 lines)
-`### Done — <slug>`, every size, bullets in this order:
+Mandatory at the end of every run (every size, after archiving the ledger); a run is not complete without `### Done — <slug>`, bullets in this order:
 
 1. **Run**: size · flow · roles on; sub-bullets `part: n of m` (when split), `fallback: <roles> | none`.
 2. **Files**: one sub-bullet per created or modified path.
