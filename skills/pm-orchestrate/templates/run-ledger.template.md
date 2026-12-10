@@ -11,7 +11,7 @@ srs: .howl/ba/srs/<slug>.md · design: .howl/ba/design/<slug>.md · plan: .howl/
 team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr | pm-orca>
 recall: <case ids | none> · fallback: <roles | none>
 
-> `finished` is written by the archive step only, then the file moves to `.howl/pm/runs/done/`.
+> `finished` is written by the archive step only, then the file moves to `.howl/pm/runs/done/` and `.howl/pm/runs/done/INDEX.md` gets one line at the top.
 > States, resume, handoff and archive: pm-orchestrate `references/run-state.md`.
 
 ## Tasks
@@ -37,7 +37,7 @@ recall: <case ids | none> · fallback: <roles | none>
 - watch out: <the trap the next session would fall into, one complete sentence>
 
 ## Rulings
-> One entry per ruling, shape: pm-orchestrate `references/format.md` § Rulings.
+> One entry per ruling or worker unasked decision (listed at Gate 2), shape: pm-orchestrate `references/format.md` § Rulings.
 
 ## Evidence
 - <cmd> exit <code> · <n passed / n failed> · <yyyy-mm-dd hh:mm>
