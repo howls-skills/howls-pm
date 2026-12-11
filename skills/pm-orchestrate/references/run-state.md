@@ -1,8 +1,10 @@
 # Run state
 
 Load when a ledger is written, when a session starts with `.howl/pm/runs/*.md` present, when a run ends or when the
-user pauses. Single owner of task states, the resume ritual, the handoff, the archive and `deferred.md`. The file
-itself: [../templates/run-ledger.template.md](../templates/run-ledger.template.md).
+user pauses. Single owner of task states, the resume ritual, the handoff, the archive and `deferred.md`. `.howl/pm/runs/`
+holds only ledger `.md` files (plus `done/`); any side files for a run (such as `context.md`, pasted tickets, `.status`)
+go inside `.howl/pm/runs/<slug>/`. The ledger template:
+[../templates/run-ledger.template.md](../templates/run-ledger.template.md).
 
 ## Task states
 
@@ -27,7 +29,7 @@ up only `ready` features. Batch lines in `## Batches` follow [format.md](format.
 Fixed order, before any new work:
 
 1. `git status`, then `git log --oneline <baseline_commit>..HEAD` — what the previous session landed.
-2. Read the ledger: header keys, the first task not `done`, `## Handoff`, `## Rulings`.
+2. Read only the ledger header (including `next:`), the first task not `done`, `## Handoff` and `## Rulings` ([../SKILL.md#references-to-load](../SKILL.md#references-to-load); skip completed history).
    - `step: done` means a closed run that was never archived: archive it, add `closed: <slug>` to the Resume block,
      then handle the actual request.
 3. Artifact cross-check: artifacts win over the header.
@@ -43,7 +45,7 @@ Fixed order, before any new work:
 
    Mismatch → correct `step:`, `task:`, `next:` and add `resume: ledger corrected from <old> to <new>` to Evidence.
 4. Print `### Resume — <slug>` with `step`, `task n/m`, `next`, and any deferred parts.
-5. Continue at `next:`. Never re-plan an approved run unless the one-way ratchet fires.
+5. Continue at `next:` (section loading: [../SKILL.md#references-to-load](../SKILL.md#references-to-load)). Never re-plan an approved run unless the one-way ratchet fires.
 
 ## Pause and handoff
 
@@ -56,10 +58,11 @@ The user says pause / stop / handoff / dừng:
 
 ## Archive
 
-At the end of every run, and for a closed ledger found on resume. Never delete a ledger.
+Mandatory at the end of every run (before printing `### Done`), and for any closed ledger found on resume. Never delete a
+ledger; all three steps execute together:
 
-1. Header: `step: done`, `finished:`, `next: none`, `updated:`.
-2. Move `.howl/pm/runs/<slug>.md` → `.howl/pm/runs/done/<slug>.md` (`git mv` when tracked).
+1. Header: `step: done`, `finished: <yyyy-mm-dd hh:mm>`, `next: none`, `updated:`.
+2. Move `.howl/pm/runs/<slug>.md` → `.howl/pm/runs/done/<slug>.md` (and `.howl/pm/runs/<slug>/` when present; `git mv` when tracked).
 3. Insert one line at the **top** of `.howl/pm/runs/done/INDEX.md` (create it when missing):
    `- <yyyy-mm-dd> · <slug> · <size> · <n> tasks · <intent, one line>`.
 
