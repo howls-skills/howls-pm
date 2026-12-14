@@ -62,7 +62,8 @@ Moves for a recalled case (the retro follow-through):
 
 ## Gates
 
-**Significance** and **quality** are listed in the SKILL.md rules 2–3. Additionally for quality:
+**Significance** and **quality** are listed in the SKILL.md rules 2–3. Additionally for quality (`study.py lint` checks
+every line below except the narrative, which it only warns on, plus index parity and secret/hostname patterns):
 
 - The Trigger holds at least one greppable token.
 - A `bug` or `gotcha` case has a Sweep command or `none`.
@@ -93,7 +94,8 @@ A case without an index row is invisible to `recall`.
 
 ## How `recall` matches
 
-`recall` returns at most 5 cases; stop when 5 hits are collected:
+`recall` returns at most 5 cases; stop when 5 hits are collected. `study.py recall` does steps 1–3 and the ranking
+(`--diff` adds `git diff --name-only HEAD`); step 4 is the agent's:
 
 1. `tags` — exact token match against the intent text and the given paths.
 2. Trigger text — grep case bodies for identifiers, file names and error fragments in the intent or in

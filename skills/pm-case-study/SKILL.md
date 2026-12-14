@@ -1,7 +1,7 @@
 ---
 name: pm-case-study
 description: 'PM role: recalls past lessons before a run, records observed mistakes ("ghi lại bài học"), runs end-of-run retro ("rút kinh nghiệm"), and promotes proven cases to AGENTS.md. Not for: project skills (pm-evolve).'
-argument-hint: "recall | search | record | retro <slug> | promote <id>"
+argument-hint: "recall | search | record | retro <slug> | promote <id> | lint"
 ---
 # pm-case-study
 
@@ -22,21 +22,22 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
 | `record` | One mistake observed now: what broke, real cause, fix, source ref | One case file (new or updated) + index row |
 | `retro <slug>` | Run ledger, review findings, diff, test log, user corrections | ≤5 cases + index rows |
 | `promote <id>` | A case with `confidence: 0.7` | One pitfall line in the project `AGENTS.md` block; `status: promoted` |
+| `lint` | `.howl/pm/study/` | Format, quality-gate and index-parity errors per case, or 0 errors |
 
+Script: `python3 <SKILL_DIR>/scripts/study.py recall|search|lint|promote` ([scripts/study.py](scripts/study.py);
+`promote` needs `node` and the `howls-lib` skill). It owns the deterministic part — matching, ranking, format and
+parity checks, the pitfall splice; `record` and `retro` stay judgement and use `search` + `lint` around each write.
+
+- **`recall`**: `study.py recall "<intent>" [--paths <p>...] [--diff]` prints the `### Recall — <intent>` block
+  (`- <id> · <confidence>` + rule) or `recall: none`; then add claude-mem hits per
+  [references/case-rules.md](references/case-rules.md#how-recall-matches) step 4.
 - **`retro`**: the ledger is `.howl/pm/runs/<slug>.md` or `.howl/pm/runs/done/<slug>.md`; the diff is
   `git diff <baseline_commit>..HEAD`. Without a ledger (standalone use), the sources are the conversation and the
   diff. The last line is `study: <ids | nothing to record>`, copied by `pm-orchestrate`.
-- **`promote`**: adds `- <Rule line> (case <id>)` under `## Known pitfalls` inside the `<!-- howl:context -->` block
-  of the project `AGENTS.md` (replacing the `- none yet` line); shows the diff before writing; never rewrites other
-  lines. No block → fallback: the same line under a `## Pitfalls` heading of the project `CLAUDE.md` (create the
-  heading when missing), and suggest `pm-init context`.
-
-```md
-### Recall — <intent>
-
-- <id> · <confidence>
-  - <rule, one imperative line>
-```
+- **`promote`**: `study.py promote <id>` prints the diff (`- <Rule line> (case <id>)` under `## Known pitfalls` of
+  the `AGENTS.md` `howl:context` block, replacing `- none yet`; no block → `## Pitfalls` of `CLAUDE.md` + suggest
+  `pm-init context`) and the case's `status: promoted`; show it, then rerun with `--apply` after the user confirms.
+  Refused (exit 1) below `confidence: 0.7`, for a deprecated case, or on unbalanced markers.
 
 ## References to load
 | Situation | File |
@@ -54,13 +55,15 @@ Layout: `.howl/pm/study/index.md` (catalog) · `.howl/pm/study/cases/<id>.md`. C
    - Ignore: typos, one-off outages, anything derivable from the repo, unverified guesses.
 3. Quality gate before any write: a source ref that exists; the Rule is one imperative line naming the alternative.
    - ≤25 lines; no secrets, credentials, hostnames, internal URLs or personal data.
+   - After writing cases or index rows, `study.py lint` must report 0 errors for them.
 4. One case per root cause: same trigger and same fix already on file → update that case, never a new file.
    - Full decision tree in [references/case-rules.md](references/case-rules.md).
 5. Confidence is earned, never set by hand: [references/case-rules.md](references/case-rules.md#confidence).
 6. No time estimates, praise, blame or story; the Trigger is written for matching, the Rule says what to do instead.
 7. `retro` writes ≤5 cases; nothing passes the gates → print `study: nothing to record` and write nothing.
 8. Never delete a case: wrong or stale → `status: deprecated`; the replacing case names it in `supersedes`.
-9. `recall` matches, ranks and caps per [references/case-rules.md](references/case-rules.md#how-recall-matches).
+9. `recall` matches, ranks and caps per [references/case-rules.md](references/case-rules.md#how-recall-matches), through
+   `study.py recall`; never pad its result with area-only guesses.
 10. `promote` requires `confidence: 0.7`; it edits only the target named under Input / Output, nothing else.
 11. Case bodies and the index are written in the language of the conversation; frontmatter keys and values English.
 

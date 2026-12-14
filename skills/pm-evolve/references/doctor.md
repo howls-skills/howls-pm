@@ -3,56 +3,41 @@
 Load for `doctor [<dir>]`. `<root>` = the project dir (default cwd). Checks every project skill against the core
 skills installed now. Reads and reports first; nothing is written until the user picks a decision per row.
 
-## 1. Locate a core skill and its version
+## Run
 
-Find the core's SKILL.md by its frontmatter name, first hit in this order:
+`python3 <SKILL_DIR>/scripts/doctor.py [--dir <root>]` (needs the `howls-lib` skill: `find-skill.sh`) prints the
+table `skill · kind · core · verdict · evidence · decision`, a `drafted, not installed (n)` line for drafts under
+`.howl/*/evolve/`, and `doctor: ok | n items need you` last (exit 0 | 1). Then add your judgement:
 
-```sh
-for d in "<root>/.agents/skills" "<root>/.claude/skills" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/cache" "$HOME/.claude/skills" "$HOME/.agents/skills"; do
-  grep -rlx --include=SKILL.md "name: <core>" "$d" 2>/dev/null
-done | sort -V | tail -1
-```
+- **duplicate** is a token heuristic: open the core lines holding the evidence tokens; when the core does not really
+  cover the skill's rule, change the row to `applies` and say why.
+- **role breach** is not scripted: read each body against constitution §A role boundary; a hit replaces the verdict.
+- `core_version a ≠ installed b` is evidence, never a verdict.
 
-Installed core version: the `"version"` of the nearest `.claude-plugin/plugin.json` above that file (walk up at most
-three directories), else the SKILL.md frontmatter `metadata.version`, else `unknown`.
+## 1. Core location and version
+
+Core: first hit of `../howls-lib/scripts/find-skill.sh <core> --root <root>` (project `.agents/skills`,
+`.claude/skills`, then the user and plugin roots; highest version inside a plugin cache). Version: the `"version"` of
+the nearest `.claude-plugin/plugin.json` at most three directories above that SKILL.md, else frontmatter
+`metadata.version`, else `unknown`.
 
 ## 2. Project skills
 
-Glob `<root>/.agents/skills/*-x-*/SKILL.md` and `<root>/.claude/skills/*-x-*` (layout: constitution §C). Parse each directory name per constitution §A:
+`<root>/.agents/skills/*-x-*/` and `<root>/.claude/skills/*-x-*` (layout: constitution §C). Left of the first `-x-`:
+a role → **custom**; a core name → **override**; anything else, or frontmatter `name` ≠ directory → `malformed name`.
 
-- left of the first `-x-` is a role (`pm | ba | dev | tester | devops`) → **custom** of that role;
-- left of the first `-x-` is a core name → **override** of that core;
-- anything else, or frontmatter `name` ≠ directory → verdict `malformed name`.
+## 3. Checks (what the script decides; `import` applies the same to a bundle)
 
-Drafts under `.howl/*/evolve/` not yet installed → report `drafted, not installed (n)`; not a verdict.
+**Override**, first failing verdict wins: **orphan** (no core of that name) → **conflict** (a `supersedes` fragment
+`- rule <n>: "<fragment>"` no longer found verbatim in the core SKILL.md) → **duplicate** (≥2 distinct match tokens of
+the member cases under `## Cases` — their `tags` and the backticked terms of their `Rule`, plain single words and
+skill names excluded — found in the core SKILL.md or its `references/*.md`) → **applies**.
 
-## 3. Checks
+**Custom**: **stale citation** — cites `<core> rule <n>` with `<n>` above the count of top-level `## Rules` items.
 
-**Override** (first failing verdict wins):
-
-1. **orphan** — §1 finds no core of that name.
-2. **conflict** — a `supersedes` fragment no longer matches: for each `- rule <n>: "<fragment>"`,
-   `grep -F -- "<fragment>"` the core SKILL.md; any fragment absent → `conflict`. Empty `supersedes` skips this.
-3. **duplicate** — the core absorbed the behaviour: collect the match tokens of every member case under `## Cases`
-   (its `tags` and the nouns of its `Rule`, from `.howl/pm/study/cases/<id>.md`); `grep -F` each against the core
-   SKILL.md and its `references/*.md`; ≥2 distinct tokens found → `duplicate`.
-4. Otherwise → **applies**. `core_version` ≠ installed version is evidence, not a verdict.
-
-**Custom**:
-
-- **stale citation** — cites `<core> rule <n>` with `<n>` greater than the count of top-level `## Rules` items in
-  that core; otherwise **applies**.
-
-**Every project skill**:
-
-- **old layout** — `.claude/skills/<name>` is a real directory, not a symlink.
-- **broken link** — `.claude/skills/<name>` is a symlink whose target is missing.
-- **missing link** — `.agents/skills/<name>/` has no `.claude/skills/<name>` symlink.
-
-- **missing hint** — the skill documents ≥2 commands (description or `## Input / Output`) and has no `argument-hint`,
-  or the two lists differ.
-- **role breach** — an override whose core belongs to another role than its name's role, or a body that does
-  another role's work (constitution §A role boundary).
+**Every project skill**: **old layout** (`.claude/skills/<name>` is a real directory) · **broken link** (symlink to
+nothing) · **missing link** (`.agents/skills/<name>/` without the symlink) · **missing hint** (≥2 commands in
+`## Input / Output` and no matching `argument-hint`) · **role breach** (judged, see Run).
 
 ## 4. Verdict → decision
 
@@ -70,8 +55,7 @@ Drafts under `.howl/*/evolve/` not yet installed → report `drafted, not instal
 | `broken link` | `.claude/skills/<name>` points nowhere | fix |
 | `missing link` | canonical dir without the Claude symlink | fix |
 
-Print one row per skill: `skill · kind · core · verdict · evidence · decision`. Every non-`applies` row goes into
-one question with keep / edit / delete (or move / fix) per row.
+Every non-`applies` row goes into one question with keep / edit / delete (or move / fix) per row.
 
 - `edit` → `pm-evolve edit <name>`.
 - `move` → `mkdir -p .agents/skills && git mv .claude/skills/<name> .agents/skills/<name>`, then the symlink per

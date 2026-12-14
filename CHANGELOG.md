@@ -2,6 +2,18 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `pm-init` (`scripts/init_context.py --plan|--apply`): script dựng khung `.howl/`, block `howl:context` của `AGENTS.md` (giữ `## Known pitfalls`, bỏ qua dòng provenance khi so), block import `CLAUDE.md`, wrapper Playwright và mục `mcpServers.playwright` của `.mcp.json`; `--plan` chỉ in diff + trạng thái, `--apply` mới ghi; thay thế/di chuyển chỉ khi có cờ `--replace-wrapper`, `--replace-mcp`, `--move-legacy` sau khi bạn đồng ý.
+- `pm-case-study` (`scripts/study.py recall|search|lint|promote`): `recall` khớp tag/Trigger, xếp hạng, tối đa 5 (không lấy ca chỉ trùng `area`); `search` tối đa 10; lệnh mới `lint` kiểm frontmatter, thân case, cổng chất lượng, secret/hostname và khớp `index.md`; `promote` in diff rồi ghi bằng `--apply`.
+- `pm-evolve` (`scripts/doctor.py`, `scripts/install_skill.sh`): `doctor` in bảng phán quyết chỉ đọc (orphan, conflict, duplicate, stale citation, malformed, layout, missing hint) kèm bằng chứng version; `install_skill.sh` cài bản nháp đã duyệt + symlink và chuyển case thành viên sang `evolved`.
+
+### Changed
+
+- `pm-init`, `pm-case-study promote`, `pm-evolve doctor` nay phụ thuộc skill thư viện `howls-lib` (`splice-marker.mjs`, `find-skill.sh`); thiếu thư viện thì script báo rõ và thoát mã 2. SKILL.md chỉ còn phần phán đoán và xác nhận, bước tất định chuyển vào script.
+
 ## [9.0.0] - 2026-12-11
 
 ### Changed

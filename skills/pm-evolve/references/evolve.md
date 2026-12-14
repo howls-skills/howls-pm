@@ -73,13 +73,11 @@ One question: install into `<project>/.agents/skills/` (+ `.claude/skills/` syml
 
 ## 5. Install
 
-After `Yes`:
-
-1. Copy `.howl/<role>/evolve/<name>/` to the installed path with its symlink (constitution §C); refuse to overwrite
-   unless the user says so.
-2. Member cases: `status: evolved`, `source` += `skill <name>`, index rows rewritten. A `--from brief` skill skips
-   this.
-3. Reply line: `evolve: installed <name> (n cases | brief)`; suggest `doctor` after the next core upgrade.
+After `Yes`: `bash <SKILL_DIR>/scripts/install_skill.sh <name> --root <project>` prints the plan (copy, symlink per
+constitution §C, member cases from the draft's `## Cases` → `status: evolved`, `source` += `skill <name>`; a
+`--from brief` skill touches no case); rerun with `--apply`. It refuses an installed name (exit 1) — add `--force`
+only when the user says so. Its last line is the reply line `evolve: installed <name> (n cases | brief)`; suggest
+`doctor` after the next core upgrade.
 
 Core skills load the override automatically through their override-loading line.
 
