@@ -1,7 +1,7 @@
 # Handoff
 
 Load whenever work crosses roles. Single owner of the bug batch and fix batch formats; `tester-run`, `dev-bugfix`,
-`pm-orca` and `pm-herdr` link here. Every handoff goes through the PM; no role writes to another role's directory.
+`pm-orca` and `pm-herdr` link here. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. Every handoff goes through the PM; no role writes to another role's directory.
 
 ## Routes
 
@@ -70,7 +70,12 @@ answers: bug-NN
 
 ## PM checks before forwarding
 
-- Bug batch: every row has a `Testcase_ID` from the tester's test cases (the Jira key in a `pm-bug-sync pull` batch), a severity and an evidence path that exists.
-- Fix batch: every `fixed` row names an existing test, every `wontdo` row a reason, and appears in the bug batch;
-  the unit suite is green.
+`python3 <SKILL_DIR>/scripts/check_batch.py bug-NN [fix-NN]` (needs howls-lib) checks the mechanical part: bug rows
+with a unique `Testcase_ID`, a severity, a known status and evidence that exists (http links pass); fix batch
+`answers:` matches, every row is in the bug batch, `fixed` names a regression test found in the repo, `wontdo`
+states a reason. One line per problem, then `check_batch: … · problems n`; exit 1 → send the batch back to its
+author with those lines. Still yours:
+
+- `Testcase_ID`s come from the tester's test cases (the Jira key in a `pm-bug-sync pull` batch).
+- Fix batch: the unit suite is green (same-run evidence).
 - A row that is really an SRS question → BA route, removed from the dev's assignment.

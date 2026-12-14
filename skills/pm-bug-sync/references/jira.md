@@ -1,7 +1,8 @@
 # Jira
 
 Load for `pm-bug-sync pull`, `jira` and `jira deployed`. Owns the config, both flows, the channels, the REST v2
-calls, the transition with resolution, the comment body and the sync log. `<script>` = `scripts/export_bugs.py`.
+calls and the transition with resolution; the plan, the comment body and the sync log are computed by
+`<script>` = `scripts/export_bugs.py` (`--jira-plan`, `--sync-log`).
 
 ## Config — `.howl/config.yaml`
 
@@ -17,23 +18,29 @@ jira:
 ```
 
 - Missing keys fall back to these defaults; `base_url` has no default (missing → ask the user, then suggest adding it).
-- A row's state: `wontdo` when its bug `Status` or `Fix status` is `wontdo`; `fixed` when the bug `Status` is
-  `fixed` or `verified`, or the `Fix status` is `fixed`; anything else (`open`, `reopened`) never changes Jira,
-  unless the user added a `status_map` key equal to that bug `Status`.
-- `jira deployed` uses `deployed` for every selected row in state `fixed`.
+- A row's state (`wontdo` · `fixed` · a `status_map` key equal to the bug `Status` · else no change) and the
+  `deployed` state of `jira deployed` are computed by `--jira-plan`; pass a non-default `status_map` in the
+  states file.
 
 ## Jira flow (`jira`, `jira deployed`)
 
-1. Rows: `python3 <script> --root . --json`, keep `Source` = `jira:<KEY>`; none → print
+1. Keys: `python3 <script> --root . --json`, keep `Source` = `jira:<KEY>`; none → print
    `jira: no Jira-sourced bugs` and stop.
-2. State and target per row (Config above); other rows → `skip`.
-3. Log in (Channels), read each key: status, resolution, transitions, latest comment. No transition to the target →
-   `skip` with the reason; already at target with the marker comment present → `skip`.
-4. Print `### Jira plan — <command> · <slug|all|keys>`: one sub-bullet per key
-   `KEY · current → target (resolution) · <comment, ≤60 chars>`.
-5. `--dry-run` → stop here. Otherwise ask the user once to confirm the whole plan; no → write nothing.
-6. Apply: transition (with resolution, below), then the comment; record each key `ok | skip | fail` with a reason in
-   the sync log.
+2. Log in (Channels), read each key (status + resolution, transitions, latest comment; REST calls below) and write
+   `.howl/pm/exports/jira-states-<yyyy-mm-dd>.json`:
+   `{"status_map": {…only when config overrides…}, "issues": {"KEY": {"status": "…", "resolution": "…" | null,
+   "transitions": [{"id": "…", "to": "<to.name>"}], "latest_comment": "<body>"}}}` (Jira's `{name}` objects and ADF
+   bodies are accepted as they come).
+3. `python3 <script> --root . --jira-plan <states.json> [--deployed] [--keys K1,K2] [--slug <slug>]` prints the
+   `### Jira plan — <command> · <scope>` block (`KEY · current → target (resolution) · <comment>` or
+   `KEY · skip · <reason>`) and `plan: n transition · n resolution · n comment · n skip`. It owns the state mapping,
+   the transition pick, idempotence (target + marker → skip) and the comment text. Show the block as is.
+4. `--dry-run` → stop here. Otherwise ask the user once to confirm the whole plan; no → write nothing.
+5. Re-run step 3 with `--json > .howl/pm/exports/jira-plan-<yyyy-mm-dd>.json`. Apply each action whose `result` is
+   `null`: `transition` → POST `transition_id` (with `resolution`, below); `resolution` → PUT it; then POST
+   `comment` when not `null`. Set `result` (`ok | fail`) and `reason` (`<current> → <target>, commented`, or the
+   error) on that action in the file.
+6. `python3 <script> --root . --sync-log <that file>` appends the run to the sync log; exit 1 = some `fail`.
 
 ## Channels
 
@@ -109,8 +116,7 @@ BODY=$(jq -n --arg t "$TEXT" '{body:{type:"doc",version:1,content:($t|split("\n"
 | Latest comment | `GET /issue/KEY/comment?orderBy=-created&maxResults=1` | 200 |
 | Add comment | `POST /issue/KEY/comment` `{"body":"<plain text>"}` | 201 |
 
-- Pick the transition whose `to.name` equals the target status, case-insensitive. None → `skip` with
-  `no transition to <target> from <current>`.
+- The transition (`to.name` = target, case-insensitive) is picked by `--jira-plan`.
 - Any other code than the OK column → `fail` with the code and the response `errorMessages` / `errors`.
 - 403 on the first call → stop: the user lacks permission.
 
@@ -124,8 +130,8 @@ Target has `resolution: R`:
 3. Still rejected → `fail` with `resolution <R> not settable: <errorMessages>`; the status change from step 2 stays,
    say so in the reason.
 
-Idempotent: current status equals the target and (no resolution in the target, or `resolution.name` equals it) →
-no transition.
+Idempotence (status and resolution already at target → no transition; right status, wrong resolution → action
+`resolution`) is decided by `--jira-plan`.
 
 ## Pull
 
@@ -145,32 +151,14 @@ no transition.
 
 ## Comment
 
-Plain lines, first line is the marker; no secrets, tokens, internal hostnames or personal data.
-
-```text
-[pm-bug-sync batch bug-NN] <Testcase_ID>: <state>
-Root cause: <Root cause | n/a>
-Fix files: <Fix files | n/a>
-Regression test: <Regression test | n/a>
-Evidence: <Evidence path>
-```
-
-`deployed` uses the same lines with state `deployed`. Idempotence: when the latest comment contains
-`[pm-bug-sync batch bug-NN] <Testcase_ID>: <state>`, do not comment again. Status at target and marker present →
-`skip` with `already <target>`.
+Built by `--jira-plan` (`comment` of each action): the marker line `[pm-bug-sync batch bug-NN] <Testcase_ID>: <state>`
+(`deployed` for `jira deployed`), then `Root cause`, `Fix files`, `Regression test`, `Evidence` (`n/a` when empty).
+Post it as is; never add secrets, tokens, internal hostnames or personal data. `null` = the marker is already the
+latest comment.
 
 ## Sync log — `.howl/pm/exports/jira-sync-<yyyy-mm-dd>.md`
 
-Append one section per run (several runs a day share the file):
-
-```markdown
-## <hh:mm> — <jira | jira deployed | pull> · <slug | all | keys>
-| Key | Batch · Testcase_ID | Result | Reason |
-| --- | --- | --- | --- |
-| ABC-12 | bug-03 · TC-001 | ok | In Progress → Fixed, commented |
-| ABC-15 | bug-03 · TC-004 | ok | Fixed → Resolved (Won't Do), commented |
-| ABC-17 | bug-04 · ABC-17 | skip | already Resolved (Done) |
-```
-
-`Result` ∈ `ok | skip | fail`. `--dry-run` writes no log; `pull` logs one line per new batch row with Result `ok`
-and Reason `added to bug-NN`.
+Written by `--sync-log`: one `## <hh:mm> — <command> · <scope>` section per run with a `| Key | Batch · Testcase_ID |
+Result | Reason |` table, appended (several runs a day share the file; the previous file is kept as `.bak`). `Result`
+∈ `ok | skip | fail`; any other value → exit 2, nothing written. `--dry-run` writes no log. `pull` logs one action per
+new batch row (`{"key", "batch", "testcase_id", "result": "ok", "reason": "added to bug-NN"}`, `"command": "pull"`).

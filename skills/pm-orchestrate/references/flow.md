@@ -1,11 +1,15 @@
 # Flow
 
-Load for every run. One run = recall → explore & clarify → BA (`ba` pane / subagent) → Gate 1 → parallel Frontier DAG build & test → integration review & fix loop → Gate 2 → release and study. Roles and boundaries: SKILL.md `## Roles`. A missing role skill uses the SKILL.md fallback.
+Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One run = recall → explore & clarify → BA (`ba` pane / subagent) → Gate 1 → parallel Frontier DAG build & test → integration review & fix loop → Gate 2 → release and study. Roles and boundaries: SKILL.md `## Roles`. A missing role skill uses the SKILL.md fallback.
 
 ## Step 0 · Recall and size
 
 1. Dirty tree → one warning line, continue.
-2. Open ledgers in `.howl/pm/runs/*.md` (never `runs/done/` or run subfolders) → resume ritual of [run-state.md](run-state.md); do not re-plan. A `.md` in `.howl/pm/runs/` without a `# Run:` header is a legacy side file, never a ledger → move it into `.howl/pm/runs/<slug>/` (or ask when no slug fits). No ledger but `status: draft` documents for this slug under `.howl/ba/` or `.howl/pm/plans/` → reuse them, write only what is missing in step 1, go to Gate 1. `.howl/pm/deferred.md` entries with a `part:` whose plan row is still `todo` → list them as next parts.
+2. `bash <SKILL_DIR>/scripts/run_scan.sh` (read-only) prints one line per finding, then a count line:
+   - `ledger: <slug> …` → resume ritual of [run-state.md](run-state.md); do not re-plan. Several → ask which one.
+   - `side-file: <path>` (a `.md` in `.howl/pm/runs/` that is no ledger) → move it into `.howl/pm/runs/<slug>/` (or ask when no slug fits).
+   - `draft: <slug> · <path>` (no ledger) → for this slug, reuse them, write only what is missing in step 1, go to Gate 1.
+   - `deferred: <title> · part <n of m> · <plan>` (plan `## Parts` row still `todo`) → list them as next parts.
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning. No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
 5. **Explore & clarify, before anything is written.** Facts are yours to find; only decisions go to the user. Take a first size from the SKILL.md table (step 6 fixes it once the answers are in).
@@ -43,7 +47,7 @@ Drafts sit on disk before Plan mode starts (`status: draft`; `DESIGN.md` additio
 `ExitPlanMode` = approval; unanswered questions adopt their recommendation as a `Ruling:`. Rejected → revise drafts in place.
 
 After approval, before any code:
-- Copy the approved plan (when Plan mode wrote an external plan file) into `.howl/pm/plans/<slug>.md`; edit only the `status:` frontmatter of SRS, design (when present) and plan to `approved` (never rewrite the whole file); write ledger `.howl/pm/runs/<slug>.md` with `baseline_commit` and `plan: .howl/pm/plans/<slug>.md` (never an out-of-repo path); later parts → `deferred.md`.
+- Copy the approved plan (when Plan mode wrote an external plan file) into `.howl/pm/plans/<slug>.md`; set the `status:` frontmatter of SRS, design (when present) and plan with `bash <SKILL_DIR>/scripts/set_status.sh <file> approved` (only that line; never rewrite the whole file); write ledger `.howl/pm/runs/<slug>.md` with `baseline_commit` and `plan: .howl/pm/plans/<slug>.md` (never an out-of-repo path); later parts → `deferred.md`.
 - Under `pm-orca`: close the `ba` pane immediately and run `init.sh --slug <slug> --branch` (or `--keep-branch`).
 - **Context hygiene**: all approved state now lives on disk; on large runs where PM context is already heavy after exploration/drafting, run `/compact` at this phase boundary before dispatching workers.
 - SRS entity, field, state, role and rule sections are human-owned from here; changing one requires a new Gate 1 for that section.
@@ -81,7 +85,7 @@ Spec loopback cap: ≤2 `intent_gap` / `bad_spec` per run; over → stop, show t
 
 Starts when every dev task is merged and the first bug batch exists:
 
-1. PM checks the bug batch, assigns each row to the owning dev, and sends the batch path.
+1. PM checks the bug batch (`check_batch.py bug-NN`, [handoff.md](handoff.md#pm-checks-before-forwarding)), assigns each row to the owning dev, and sends the batch path.
 2. `dev-bugfix batch <bug-NN>` fixes each row with a regression unit test (`strict` TDD) and writes the fix batch.
 3. PM runs verify & merge (step 3.3) on the fix (and redeploys test when DevOps is on), then forwards the fix batch to the tester: `tester-run retest <fix-NN>`; rows go `verified` or `reopened`.
 4. Repeat until no `block` row is open or the user accepts remaining rows (a `Ruling:` per accepted row). `wontdo` rows close without retest and never block Gate 2. Same row reopened twice → fresh dev one tier up with batch history verbatim.
@@ -97,7 +101,7 @@ Run **`dev-review check` ONCE on the final commit** of the integration branch (f
 1. `dev-docs`: changelog bullets for user-visible changes (ledger `changelog:`; rule 10).
 2. DevOps on: `devops-release` (version, CHANGELOG, tag, notes); prod deploy only after user confirmation, then `devops-monitor`. DevOps off: owner steps listed in the done report.
 3. `pm-case-study retro <slug>` when its trigger fired (L always); candidates → suggest `pm-evolve scan`.
-4. Edit only the `status:` frontmatter of SRS, design (when present) and plan to `done`; archive the ledger per [run-state.md](run-state.md#archive) (`finished:` + move to `done/` + top line in `INDEX.md`); print the mandatory `### Done` block.
+4. `set_status.sh <file> done` on SRS, design (when present) and plan; `archive_run.sh <slug> --apply` ([run-state.md](run-state.md#archive)); print the mandatory `### Done` block.
 
 ## Short flow (S)
 

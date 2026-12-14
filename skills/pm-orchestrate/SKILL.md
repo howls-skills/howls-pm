@@ -86,10 +86,22 @@ ledger and the done report.
 
 Load only the file and `##` section you need (never dump whole reference files or executor scripts into context).
 
+## Scripts
+Deterministic steps run from `<SKILL_DIR>/scripts/` (`<SKILL_DIR>` = this file's directory); each has `--self-check`,
+exits 0 ok · 1 finding · 2 bad call, and ends on one summary line. Reading the result stays with you.
+
+| Step | Command | Owner of the reading |
+| --- | --- | --- |
+| Step 0.2 scan | `bash run_scan.sh` | flow.md step 0 |
+| Resume | `bash resume_check.sh <slug>` | run-state.md § Resume ritual |
+| `status:` flip | `bash set_status.sh <file> approved\|done` (only that line, keeps `.bak`) | rule 2 |
+| Batch check | `python3 check_batch.py bug-NN [fix-NN]` (needs howls-lib) | handoff.md § PM checks |
+| Archive | `bash archive_run.sh <slug> --apply` | run-state.md § Archive |
+
 ## Rules
 1. Apply [references/principles.md](references/principles.md) to every decision; name the ladder rung when in doubt.
 2. Role boundary: the PM writes only the task plan, the ledger, `.howl/pm/deferred.md` and routing notes (exception:
-   flipping only the `status:` frontmatter of SRS/design at Gate 1 and release via a targeted edit, never a rewrite).
+   flipping only the `status:` frontmatter of SRS/design at Gate 1 and release with `set_status.sh`, never a rewrite).
    Any other output comes from its role skill or the fallback above.
 3. Gate 1 uses Plan mode: before `ExitPlanMode` only `status: draft` documents exist under `.howl/` (written by BA
    and the PM in step 1, before Plan mode) and no code is written. Gate 2 is one question with the acceptance summary

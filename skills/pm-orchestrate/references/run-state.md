@@ -1,7 +1,7 @@
 # Run state
 
 Load when a ledger is written, when a session starts with `.howl/pm/runs/*.md` present, when a run ends or when the
-user pauses. Single owner of task states, the resume ritual, the handoff, the archive and `deferred.md`. `.howl/pm/runs/`
+user pauses. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. Single owner of task states, the resume ritual, the handoff, the archive and `deferred.md`. `.howl/pm/runs/`
 holds only ledger `.md` files (plus `done/`); any side files for a run (such as `context.md`, pasted tickets, `.status`)
 go inside `.howl/pm/runs/<slug>/`. The ledger template:
 [../templates/run-ledger.template.md](../templates/run-ledger.template.md).
@@ -28,24 +28,19 @@ up only `ready` features. Batch lines in `## Batches` follow [format.md](format.
 
 Fixed order, before any new work:
 
-1. `git status`, then `git log --oneline <baseline_commit>..HEAD` — what the previous session landed.
-2. Read only the ledger header (including `next:`), the first task not `done`, `## Handoff` and `## Rulings` ([../SKILL.md#references-to-load](../SKILL.md#references-to-load); skip completed history).
-   - `step: done` means a closed run that was never archived: archive it, add `closed: <slug>` to the Resume block,
-     then handle the actual request.
-3. Artifact cross-check: artifacts win over the header.
-
-   | Artifact on disk | Step is at least |
-   | --- | --- |
-   | `.howl/ba/srs/<slug>.md` or `.howl/ba/design/<slug>.md` (`draft`; no ledger yet: flow.md step 0.2) | 1 |
-   | `.howl/pm/plans/<slug>.md` `status: approved` | 3 |
-   | any task line `done` | 3 |
-   | any `.howl/tester/batches/bug-*.md` for this run | 4 |
-   | a `tester-report` acceptance file, or the user's Gate 2 answer in `## Rulings` | 6 |
-   | `changelog:` not `pending` | 6 |
-
-   Mismatch → correct `step:`, `task:`, `next:` and add `resume: ledger corrected from <old> to <new>` to Evidence.
-4. Print `### Resume — <slug>` with `step`, `task n/m`, `next`, and any deferred parts.
-5. Continue at `next:` (section loading: [../SKILL.md#references-to-load](../SKILL.md#references-to-load)). Never re-plan an approved run unless the one-way ratchet fires.
+1. `bash <SKILL_DIR>/scripts/resume_check.sh <slug>` — tree state, commits landed since `baseline_commit`, the first
+   task not `done`, and the artifact cross-check (artifacts win over the header: SRS/design → 1, plan `approved` or a
+   `done` task → 3, this run's bug batch → 4, Gate 2 answer in `## Rulings`, a tester report named in the ledger or
+   `changelog:` not `pending` → 6). Its last line decides:
+   - `resume: ok` → go on.
+   - `resume: ledger corrected from <old> to <new>` (exit 1) → set `step:`, then `task:` and `next:` from the
+     artifacts, and copy that line to `## Evidence`.
+   - `resume: closed` (exit 1) → a closed run never archived: archive it (below), add `closed: <slug>` to the Resume
+     block, then handle the actual request.
+   - exit 2 (an older ledger without a numeric `step:`) → read its header by hand.
+2. Read only the ledger header, `## Handoff` and `## Rulings` ([../SKILL.md#references-to-load](../SKILL.md#references-to-load); skip completed history).
+3. Print `### Resume — <slug>` with `step`, `task n/m`, `next`, and any deferred parts.
+4. Continue at `next:` (section loading: [../SKILL.md#references-to-load](../SKILL.md#references-to-load)). Never re-plan an approved run unless the one-way ratchet fires.
 
 ## Pause and handoff
 
@@ -59,12 +54,12 @@ The user says pause / stop / handoff / dừng:
 ## Archive
 
 Mandatory at the end of every run (before printing `### Done`), and for any closed ledger found on resume. Never delete a
-ledger; all three steps execute together:
+ledger. One command does all three steps (header `step: done` · `finished:` · `next: none` · `updated:`; move to
+`.howl/pm/runs/done/` with its `<slug>/` folder, `git mv` when tracked; one line at the top of `done/INDEX.md`
+`- <yyyy-mm-dd> · <slug> · <size> · <n> tasks · <intent>`):
 
-1. Header: `step: done`, `finished: <yyyy-mm-dd hh:mm>`, `next: none`, `updated:`.
-2. Move `.howl/pm/runs/<slug>.md` → `.howl/pm/runs/done/<slug>.md` (and `.howl/pm/runs/<slug>/` when present; `git mv` when tracked).
-3. Insert one line at the **top** of `.howl/pm/runs/done/INDEX.md` (create it when missing):
-   `- <yyyy-mm-dd> · <slug> · <size> · <n> tasks · <intent, one line>`.
+`bash <SKILL_DIR>/scripts/archive_run.sh <slug> --apply` (intent from the plan's `**Goal**`; none → `--intent "<one line>"`).
+Without `--apply` it only prints the three changes. Exit 1 = `done/<slug>` already exists → ask the user.
 
 ## deferred.md
 

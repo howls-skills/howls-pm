@@ -6,8 +6,10 @@ argument-hint: "export [<slug>|all] | pull [<JQL>] | jira [--dry-run] | jira dep
 ---
 # pm-bug-sync
 
-`<SKILL_DIR>` = the directory containing this SKILL.md; `references/` and `scripts/` resolve from it, so the skill
-works without a plugin directory.
+`<SKILL_DIR>` = the directory containing this SKILL.md; `references/` and `scripts/` resolve from it. The script
+needs the `howls-lib` skill (`batch_table.py`, the shared bug/fix table parser): found as `$HOWLS_LIB`, then
+`<skills dir>/howls-lib/scripts`, `~/.agents/skills/howls-lib/scripts`, `~/.claude/skills/howls-lib/scripts`;
+missing → exit 2 with that message (ask the user to install howls-lib).
 
 Project overrides: when `.claude/skills/pm-bug-sync-x-*/SKILL.md` exists in the project, read it first; its rules
 win over this file.
@@ -31,8 +33,10 @@ lacks openpyxl, use another interpreter that has it, or ask the user to install 
   the cell; a batch without a `Source` column exports `-`.
 - **`pull`**, **`jira`**, **`jira deployed`**: flows in [references/jira.md](references/jira.md); `--from-jira` takes
   `--batch-out <path>` to override the new batch file.
+- `jira` / `jira deployed`: `--jira-plan <issue-states.json>` computes each row's state, target, transition and
+  comment; `--sync-log <results.json>` appends the sync log (flows in [references/jira.md](references/jira.md)).
 - `python3 <script> --self-check` builds sample batches and a sample Jira search in a temp directory and asserts
-  rows, columns, the join and the pull.
+  rows, columns, the join, the pull, the Jira plan and the sync log.
 
 ## References to load
 | Situation | File |

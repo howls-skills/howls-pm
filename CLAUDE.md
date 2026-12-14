@@ -13,7 +13,7 @@ Standalone Claude Code plugin (5 skills in `skills/`: `pm-orchestrate`, `pm-case
 - Semver: patch = fix, docs, refactor without behaviour change; minor = new skill/reference/template/feature, backward-compatible behaviour change; major = renamed skill, `.howl/` path, ledger/case/index format, default behaviour.
 - Several changes in one commit ⇒ take the highest level, bump once.
 - Changelog entry: `## [x.y.z] - YYYY-MM-DD` (today, ISO), groups `### Added / Changed / Fixed / Removed`, each line says what changes for the user.
-- Before committing, check that relative links between files still resolve; after editing `pm-bug-sync/scripts/export_bugs.py` run `--self-check` (needs openpyxl).
+- Before committing, check that relative links between files still resolve; after editing a script under `skills/*/scripts/` run its `--self-check` (`export_bugs.py` needs openpyxl; the Python scripts need `HOWLS_LIB` pointing at `howls-lib/scripts` when howls-lib is not installed beside the skills).
 - After committing: `git tag v<version>`.
 
 ## Conventions

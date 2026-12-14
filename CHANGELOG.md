@@ -9,10 +9,15 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 - `pm-init` (`scripts/init_context.py --plan|--apply`): script dựng khung `.howl/`, block `howl:context` của `AGENTS.md` (giữ `## Known pitfalls`, bỏ qua dòng provenance khi so), block import `CLAUDE.md`, wrapper Playwright và mục `mcpServers.playwright` của `.mcp.json`; `--plan` chỉ in diff + trạng thái, `--apply` mới ghi; thay thế/di chuyển chỉ khi có cờ `--replace-wrapper`, `--replace-mcp`, `--move-legacy` sau khi bạn đồng ý.
 - `pm-case-study` (`scripts/study.py recall|search|lint|promote`): `recall` khớp tag/Trigger, xếp hạng, tối đa 5 (không lấy ca chỉ trùng `area`); `search` tối đa 10; lệnh mới `lint` kiểm frontmatter, thân case, cổng chất lượng, secret/hostname và khớp `index.md`; `promote` in diff rồi ghi bằng `--apply`.
 - `pm-evolve` (`scripts/doctor.py`, `scripts/install_skill.sh`): `doctor` in bảng phán quyết chỉ đọc (orphan, conflict, duplicate, stale citation, malformed, layout, missing hint) kèm bằng chứng version; `install_skill.sh` cài bản nháp đã duyệt + symlink và chuyển case thành viên sang `evolved`.
+- `pm-orchestrate` thêm `scripts/` cho các bước tất định, mỗi script có `--self-check`, mã thoát 0 / 1 / 2 và dòng tóm tắt cuối: `run_scan.sh` (bước 0.2: ledger đang mở, file phụ, bản nháp chưa có ledger, phần hoãn còn `todo`), `resume_check.sh <slug>` (bước 1–3 của nghi thức resume, đối chiếu artifact và in dòng `resume: ledger corrected from … to …`), `set_status.sh <file> approved|done` (chỉ đổi dòng `status:` của front matter, giữ `.bak`), `check_batch.py bug-NN [fix-NN]` (kiểm cơ học của PM trước khi chuyển batch), `archive_run.sh <slug> [--apply]` (ba bước lưu trữ ledger; mặc định chỉ in thay đổi).
+- `pm-bug-sync`: `export_bugs.py --jira-plan <issue-states.json>` tính trạng thái, transition, comment và tính lũy đẳng cho từng key rồi in khối `### Jira plan`; `--sync-log <results.json>` ghi nối nhật ký `jira-sync-<ngày>.md` (giữ `.bak`).
 
 ### Changed
 
 - `pm-init`, `pm-case-study promote`, `pm-evolve doctor` nay phụ thuộc skill thư viện `howls-lib` (`splice-marker.mjs`, `find-skill.sh`); thiếu thư viện thì script báo rõ và thoát mã 2. SKILL.md chỉ còn phần phán đoán và xác nhận, bước tất định chuyển vào script.
+- `pm-bug-sync/scripts/export_bugs.py` dùng `parse_table` / `collect` từ `howls-lib` (`batch_table.py`); script `check_batch.py` cũng vậy. Hai script này nay cần cài `howls-lib` (hoặc đặt `HOWLS_LIB`).
+- `pm-orchestrate` (`SKILL.md`, `references/flow.md`, `references/run-state.md`, `references/handoff.md`) và `pm-bug-sync` (`references/jira.md`): thay quy tắc tất định bằng lệnh gọi script và cách đọc kết quả; phần phán đoán giữ nguyên.
+- Ledger định dạng cũ (front matter có `slug:`, tiêu đề `# Run …` / `# Ledger …`) được `run_scan.sh` và `archive_run.sh` nhận là ledger, không còn bị coi là file phụ.
 
 ## [9.0.0] - 2026-12-11
 
