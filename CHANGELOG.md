@@ -4,6 +4,8 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 ## [Unreleased]
 
+## [9.1.0] - 2026-12-14
+
 ### Added
 
 - `pm-init` (`scripts/init_context.py --plan|--apply`): script dựng khung `.howl/`, block `howl:context` của `AGENTS.md` (giữ `## Known pitfalls`, bỏ qua dòng provenance khi so), block import `CLAUDE.md`, wrapper Playwright và mục `mcpServers.playwright` của `.mcp.json`; `--plan` chỉ in diff + trạng thái, `--apply` mới ghi; thay thế/di chuyển chỉ khi có cờ `--replace-wrapper`, `--replace-mcp`, `--move-legacy` sau khi bạn đồng ý.
