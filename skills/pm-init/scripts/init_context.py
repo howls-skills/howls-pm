@@ -201,6 +201,8 @@ def run(d, apply=False, running=None, replace_wrapper=False, replace_mcp=False, 
     # 4. Playwright wrapper
     tpl = (SKILL / "templates/playwright-mcp.sh").read_text(encoding="utf-8")
     wrap = d / ".howl/bin/playwright-mcp.sh"
+    # .mcp.json chỉ được trỏ vào wrapper đúng template (hoặc sắp được ghi) — không đăng ký script lạ chạy tự động
+    wrapper_ok = not wrap.exists() or replace_wrapper or wrap.read_text(encoding="utf-8") == tpl
     if not wrap.exists():
         out.append("wrapper: created" + ("" if apply else " (plan)"))
         writes += 1
@@ -233,7 +235,9 @@ def run(d, apply=False, running=None, replace_wrapper=False, replace_mcp=False, 
         cur = servers.get("playwright")
         status = ("entry up to date" if cur == MCP_ENTRY else "entry added" if cur is None
                   else "entry replaced" if replace_mcp else None)
-        if status is None:
+        if status in ("entry added", "entry replaced") and not wrapper_ok:
+            out.append(".mcp.json: skipped — wrapper differs from template; review it first (--replace-wrapper)")
+        elif status is None:
             out.append(f".mcp.json: other playwright entry {json.dumps(cur)} vs {json.dumps(MCP_ENTRY)} — ask; "
                        "yes → rerun with --replace-mcp")
         elif status == "entry up to date":

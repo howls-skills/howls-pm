@@ -18,7 +18,9 @@ members() {
   local draft=$1 cases=$2 id
   awk '/^## /{on=($0=="## Cases")} on && /^\|/' "$draft" | sed 's/^|[[:space:]]*//; s/[[:space:]]*|.*//' |
     while IFS= read -r id; do
-      [ -f "$cases/$id.md" ] && echo "$id"
+      # chỉ id dạng slug; không theo symlink — chặn đường dẫn thoát khỏi $cases
+      [[ "$id" =~ ^[a-z0-9]+(-[a-z0-9]+)+$ ]] || continue
+      [ -f "$cases/$id.md" ] && [ ! -L "$cases/$id.md" ] && echo "$id"
     done
   return 0
 }
@@ -54,12 +56,12 @@ install() {
   n=$(printf '%s' "$ids" | grep -c . || true)
   echo "copy    .howl/$role/evolve/$name/ -> .agents/skills/$name/"
   echo "link    .claude/skills/$name -> ../../.agents/skills/$name"
-  for id in $ids; do echo "case    $id: status evolved, source += skill $name"; done
+  while IFS= read -r id; do [ -n "$id" ] && echo "case    $id: status evolved, source += skill $name"; done <<<"$ids"
   if [ "$apply" = 1 ]; then
     rm -rf "$dst"; mkdir -p "$root/.agents/skills" "$root/.claude/skills"
     cp -R "$draft" "$dst"
     rm -f "$link"; ln -s "../../.agents/skills/$name" "$link"
-    for id in $ids; do evolve_case "$cases/$id.md" "$name"; done
+    while IFS= read -r id; do [ -n "$id" ] && evolve_case "$cases/$id.md" "$name"; done <<<"$ids"
     [ "$n" = 0 ] && echo "evolve: installed $name (brief)" || echo "evolve: installed $name ($n cases)"
   else
     echo "evolve: plan for $name ($n cases) — rerun with --apply after [Y]es"
