@@ -10,99 +10,61 @@ Project overrides: when `.claude/skills/pm-init-x-*/SKILL.md` exists in the proj
 over this file.
 
 Routes any agent (Claude Code through `CLAUDE.md`, other tools through `AGENTS.md`) into the howls-team workflow.
+The deterministic work is [scripts/init_context.py](scripts/init_context.py) (needs `node` and the `howls-lib`
+skill: `splice-marker.mjs`); this file keeps the judgement and the confirmations.
 
 ## Input / Output
 | Command | Input | Output |
 | --- | --- | --- |
 | `context [<dir>]` | A repo directory (default: the repo root of the cwd) | `.howl/` skeleton, `AGENTS.md` block, `CLAUDE.md` import block, Playwright wrapper + `.mcp.json` entry, done report |
 
-- `.howl/` skeleton, each file created only when absent:
-  - `.howl/pm/runs/done/INDEX.md` (empty; keeps the archive directory tracked).
-  - `.howl/pm/study/index.md` from `pm-case-study`'s `templates/index.template.md`.
-- `AGENTS.md` block: [templates/AGENTS.template.md](templates/AGENTS.template.md), the part from
-  `<!-- howl:context -->` to `<!-- /howl:context -->` inclusive.
-- `CLAUDE.md` import block, exactly four lines:
-
-```md
-<!-- howl:context -->
-<!-- Managed by pm-init · working rules live in AGENTS.md; edit outside the markers only. -->
-@AGENTS.md
-<!-- /howl:context -->
-```
+What the script writes: `.howl/pm/runs/done/INDEX.md` (empty) and `.howl/pm/study/index.md` (from `pm-case-study`
+templates) when absent; the `AGENTS.md` block from [templates/AGENTS.template.md](templates/AGENTS.template.md)
+(provenance date + short sha, `## Known pitfalls` copied from the current block); the four-line `CLAUDE.md` import
+block; [templates/playwright-mcp.sh](templates/playwright-mcp.sh) as `.howl/bin/playwright-mcp.sh`;
+`mcpServers.playwright` in `.mcp.json`.
 
 ## References to load
 | Situation | File |
 | --- | --- |
-| Building the `AGENTS.md` block or a new `AGENTS.md` | [templates/AGENTS.template.md](templates/AGENTS.template.md) |
-| Creating `.howl/pm/study/index.md` | `pm-case-study` templates/index.template.md |
-| Installing the Playwright wrapper | [templates/playwright-mcp.sh](templates/playwright-mcp.sh) |
+| Reading or changing the `AGENTS.md` block text | [templates/AGENTS.template.md](templates/AGENTS.template.md) |
+| Profile naming and locking of the Playwright wrapper | header of [templates/playwright-mcp.sh](templates/playwright-mcp.sh) |
 
-## Splice
+## Run
+1. **Running and verifying** (judgement): read `README.md` and `.howl/dev/project.md` when present; write caveats
+   only — non-obvious prerequisites, env vars, ports, services that must run, commands that differ from the
+   manifest — as `- ` lines into a scratch file. Admission test: derivable by reading the repo → leave it out.
+   Nothing left → skip the file (the script keeps the current section, else `- none yet`).
+2. `python3 <SKILL_DIR>/scripts/init_context.py --dir <dir> --plan [--running <file>]` — prints every diff and one status per
+   item, writes nothing. Show it to the user.
+3. Ask once, covering every item the plan flags:
+   - `wrapper: differs` → replace? yes adds `--replace-wrapper`;
+   - `.mcp.json: other playwright entry` → replace? yes adds `--replace-mcp`;
+   - `legacy pitfalls: n lines` (a `## Pitfalls` section in `CLAUDE.md`, written by older `pm-case-study promote`)
+     → move into `## Known pitfalls` of the `AGENTS.md` block? yes adds `--move-legacy`; no → report `kept`.
+4. On yes: same command with `--apply` and the chosen flags. Nothing to write (`init: plan — 0 change(s)`) → skip.
 
-### Build the block
-1. Take the template text from the open marker to the close marker, both included.
-2. Provenance line: `<YYYY-MM-DD>` → today (ISO); `<sha>` → `git -C <dir> rev-parse --short HEAD`, or `none` when the
-   repo has no commit.
-3. `## Running and verifying`: replace the placeholder with caveats only — non-obvious prerequisites, env vars,
-   ports, services that must run, commands that differ from the manifest — read from `README.md` and
-   `.howl/dev/project.md` when present. Admission test: derivable by reading the repo → leave it out. Nothing left
-   → `- none yet`.
-4. `## Known pitfalls`: when the target already has a block, copy its `## Known pitfalls` lines verbatim (every
-   line from the heading to the close marker, heading excluded); otherwise `- none yet`.
-5. New `AGENTS.md` only: title line = the template title with `<project>` → the basename of `<dir>`.
-
-### Write it (per file, `AGENTS.md` first, then `CLAUDE.md`)
-Count lines equal to `<!-- howl:context -->` (open) and `<!-- /howl:context -->` (close):
-
-| State | Action | Status |
-| --- | --- | --- |
-| File absent | Write title line, one blank line, the block, trailing newline | `created` |
-| open = 0 and close = 0 | Ensure the file ends with a newline, append one blank line + the block + newline | `block appended` |
-| open = 1, close = 1, open before close | Current block equals the new one, ignoring the provenance line → write nothing | `block up to date` |
-| same, but they differ | Replace from open marker to close marker inclusive with the new block | `block refreshed` |
-| anything else | Write nothing to this file; tell the user to fix the markers by hand | `unbalanced markers — fix by hand` |
-
-- The `CLAUDE.md` title for a new file is the same title line as `AGENTS.md`.
-- A `CLAUDE.md` with unbalanced markers never blocks `AGENTS.md`, which was spliced first.
-
-## Playwright wrapper
-The fallback browser channel when Orca is not running. Every Playwright use in the project (`tester-run`,
-`tester-evidence`, `pm-bug-sync`) goes through one MCP server on a persistent Chrome profile per project; profile
-naming and locking: the header of [templates/playwright-mcp.sh](templates/playwright-mcp.sh). Claude gets it from the
-project `.mcp.json` written here; codex and agy from the marketplace repo's `install.sh --playwright` (user scope, wrapper at
-`~/.howl/bin/playwright-mcp.sh`).
-
-1. `.howl/bin/playwright-mcp.sh` absent → copy [templates/playwright-mcp.sh](templates/playwright-mcp.sh) there and
-   `chmod +x`; present and identical → `wrapper up to date`; present and different → show the diff, replace after
-   the user confirms (`wrapper refreshed`).
-2. `.mcp.json`: parse it (absent → `{}`; invalid JSON → write nothing, `invalid .mcp.json — fix by hand`). Set only
-   `mcpServers.playwright` = `{"command":"bash","args":[".howl/bin/playwright-mcp.sh"]}`; every other key and server
-   stays as is, 2-space indent. Already equal → `entry up to date`; another `playwright` entry → show both, replace
-   after the user confirms.
-3. Anything written here → tell the user to restart Claude so it loads `.mcp.json`; `bash .howl/bin/playwright-mcp.sh
-   --self-check` tests the locking without starting a browser.
+Statuses per file: `created` · `block appended` · `block refreshed` · `block up to date` (provenance line ignored)
+· `unbalanced markers — fix by hand` (exit 1; tell the user, a bad `CLAUDE.md` never blocks `AGENTS.md`).
+`.mcp.json: invalid .mcp.json — fix by hand` also exits 1. Anything written → tell the user to restart Claude;
+`bash .howl/bin/playwright-mcp.sh --self-check` tests the profile locking without a browser.
 
 ## Rules
-1. Never overwrite: `.howl/` files are created only when absent (the wrapper is refreshed only after a diff and a
-   yes); text outside the markers stays byte-identical; `.mcp.json` changes only `mcpServers.playwright`.
-2. Show the diff (new file content, or the old block vs the new block) for each file before writing it; write after
-   the user confirms. `block up to date` shows nothing and asks nothing.
-3. A re-run on an unchanged repo is a no-op: every file reports `block up to date` (wrapper and `.mcp.json`
-   `up to date`) and no byte changes. The provenance line alone never triggers a refresh.
-4. Legacy pitfalls: a `## Pitfalls` section in `CLAUDE.md` outside the markers (written by older `pm-case-study
-   promote`) → propose moving its `- …` lines into `## Known pitfalls` of the `AGENTS.md` block and deleting the
-   section. Ask first; on no, leave it untouched and say so in the report. This is the only edit outside the
-   markers, and only with consent.
+1. Never overwrite: the script creates `.howl/` files only when absent, keeps every byte outside the markers and
+   every `.mcp.json` key except `mcpServers.playwright`; the wrapper and a foreign `playwright` entry are replaced
+   only with the user's yes.
+2. `--apply` only after the user saw the `--plan` output and confirmed. All `up to date` → ask nothing.
+3. A re-run on an unchanged repo is a no-op; the script proves it (`--self-check`).
+4. The legacy `## Pitfalls` move is the only edit outside the markers, and only with consent.
 5. Never fill a section from guesses: no stack, command or caveat that is not read from the repo.
 6. Never run builds, tests or dev servers; never commit, stage, push or tag.
 7. Stack-agnostic: the template names skills and `.howl/` paths only, never a language, framework or project name.
 
 ## Done report (< 30 lines)
-`### Done — init`
+`### Done — init` — copy the script's status lines:
 
 - `.howl/`: n files created, m already present (paths).
-- `AGENTS.md: created | block appended | block refreshed | block up to date | unbalanced markers — fix by hand`.
-- `CLAUDE.md:` same statuses.
+- `AGENTS.md:` and `CLAUDE.md:` statuses.
 - Playwright: `wrapper created | refreshed | up to date` · `.mcp.json: entry added | replaced | up to date | invalid`;
   restart Claude when anything was written.
 - Legacy pitfalls: moved n lines | kept (user said no) | none.

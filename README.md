@@ -82,11 +82,13 @@ Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug
 
 ## Cấu trúc
 
+Script của `pm-init`, `pm-case-study promote` và `pm-evolve doctor` cần skill thư viện `howls-lib` (`splice-marker.mjs`, `find-skill.sh`) cài cạnh các skill (hoặc đặt `HOWLS_LIB`); mọi script có `--self-check`.
+
 ```
 .claude-plugin/plugin.json           version nguồn
 skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger)
-skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index)
-skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill)
-skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS, playwright-mcp.sh)
+skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index), scripts/ (study.py)
+skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill), scripts/ (doctor.py, install_skill.sh)
+skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS, playwright-mcp.sh), scripts/ (init_context.py)
 skills/pm-bug-sync/SKILL.md          xuất bug, kéo bug Jira, đồng bộ trạng thái Jira + references/ (jira), scripts/ (export_bugs.py)
 ```

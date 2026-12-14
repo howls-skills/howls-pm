@@ -31,7 +31,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | --- | --- |
 | Naming, shape, role boundary of core, override and custom skills | [references/constitution.md](references/constitution.md) |
 | `scan` routing, `override`, `custom`, `edit` | [references/evolve.md](references/evolve.md) |
-| `doctor` | [references/doctor.md](references/doctor.md) |
+| `doctor` (runs [scripts/doctor.py](scripts/doctor.py); needs the `howls-lib` skill) | [references/doctor.md](references/doctor.md) |
 | `export`, `import` | [references/share.md](references/share.md) |
 | Blank project skill | [templates/project-skill.template.md](templates/project-skill.template.md) |
 | Any console block or `.howl/` document | `pm-orchestrate` references/format.md |
@@ -50,7 +50,7 @@ Load only the file you need.
    slice of the core rule.
 6. After install: member cases get `status: evolved` and `source` += `skill <name>`; their index rows are rewritten.
 7. Refuse to overwrite an installed skill of the same name unless the user says so.
-8. `doctor` reads and reports first; it deletes or edits a project skill only after the user picks it per row, and
+8. `doctor` (`scripts/doctor.py`, read-only) reports first; it deletes or edits a project skill only after the user picks it per row, and
    never edits a core skill or commits.
 9. A cluster whose members are all `scope: stack` → add `upstream candidate: <name>` to the report; a human may fold
    it into the core plugin. Nothing is sent.
