@@ -2,6 +2,19 @@
 
 Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- `pm-orchestrate` thêm `scripts/` cho các bước tất định, mỗi script có `--self-check`, mã thoát 0 / 1 / 2 và dòng tóm tắt cuối: `run_scan.sh` (bước 0.2: ledger đang mở, file phụ, bản nháp chưa có ledger, phần hoãn còn `todo`), `resume_check.sh <slug>` (bước 1–3 của nghi thức resume, đối chiếu artifact và in dòng `resume: ledger corrected from … to …`), `set_status.sh <file> approved|done` (chỉ đổi dòng `status:` của front matter, giữ `.bak`), `check_batch.py bug-NN [fix-NN]` (kiểm cơ học của PM trước khi chuyển batch), `archive_run.sh <slug> [--apply]` (ba bước lưu trữ ledger; mặc định chỉ in thay đổi).
+- `pm-bug-sync`: `export_bugs.py --jira-plan <issue-states.json>` tính trạng thái, transition, comment và tính lũy đẳng cho từng key rồi in khối `### Jira plan`; `--sync-log <results.json>` ghi nối nhật ký `jira-sync-<ngày>.md` (giữ `.bak`).
+
+### Changed
+
+- `pm-bug-sync/scripts/export_bugs.py` dùng `parse_table` / `collect` từ `howls-lib` (`batch_table.py`); script `check_batch.py` cũng vậy. Hai script này nay cần cài `howls-lib` (hoặc đặt `HOWLS_LIB`).
+- `pm-orchestrate` (`SKILL.md`, `references/flow.md`, `references/run-state.md`, `references/handoff.md`) và `pm-bug-sync` (`references/jira.md`): thay quy tắc tất định bằng lệnh gọi script và cách đọc kết quả; phần phán đoán giữ nguyên.
+- Ledger định dạng cũ (front matter có `slug:`, tiêu đề `# Run …` / `# Ledger …`) được `run_scan.sh` và `archive_run.sh` nhận là ledger, không còn bị coi là file phụ.
+
 ## [9.0.0] - 2026-12-11
 
 ### Changed

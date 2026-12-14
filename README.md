@@ -54,6 +54,8 @@ claude plugin install howls-pm@howls-skills
 
 Marketplace: https://github.com/howls-skills/howls-skills-marketplace (bản dự phòng ở scm.howlpendragon.io.vn).
 
+Script `pm-orchestrate/scripts/check_batch.py` và `pm-bug-sync/scripts/export_bugs.py` cần skill thư viện **howls-lib** (`batch_table.py`): cài cùng thư mục skill (`~/.agents/skills/howls-lib`) hoặc đặt `HOWLS_LIB=<thư mục scripts của howls-lib>`; thiếu thì script báo lỗi rõ và thoát mã 2.
+
 agy (Antigravity CLI) không đọc skill toàn máy ở `~/.gemini/antigravity-cli/skills`; trỏ nó tới `~/.agents/skills` một lần:
 
 ```bash
@@ -84,7 +86,7 @@ Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug
 
 ```
 .claude-plugin/plugin.json           version nguồn
-skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger)
+skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger), scripts/ (run_scan, resume_check, set_status, check_batch, archive_run)
 skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index)
 skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill)
 skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS, playwright-mcp.sh)
