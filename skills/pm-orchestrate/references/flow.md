@@ -8,7 +8,7 @@ Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One ru
 2. `bash <SKILL_DIR>/scripts/run_scan.sh` (read-only) prints one line per finding, then a count line:
    - `ledger: <slug> …` → resume ritual of [run-state.md](run-state.md); do not re-plan. Several → ask which one.
    - `side-file: <path>` (a `.md` in `.howl/pm/runs/` that is no ledger) → move it into `.howl/pm/runs/<slug>/` (or ask when no slug fits).
-   - `draft: <slug> · <path>` (no ledger) → for this slug, reuse them, write only what is missing in step 1, go to Gate 1.
+   - `draft: <slug> · <path>` (no ledger; `.html`, or `.md` of an older run) → for this slug, reuse them, write only what is missing in step 1, go to Gate 1.
    - `deferred: <title> · part <n of m> · <plan>` (plan `## Parts` row still `todo`) → list them as next parts.
 3. `pm-case-study recall <intent>` (≤5 cases) → keep the hits in view for the whole run.
 4. The codebase map is missing or stale → `dev-codemap` before planning. No `<!-- howl:context -->` block in `AGENTS.md` → suggest `pm-init context` once (one line); never auto-run it.
@@ -27,8 +27,8 @@ Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One ru
 ## Step 1 · Analyse (BA) and split (PM)
 
 - **BA**: writes `status: draft` artifacts under `.howl/ba/` from the step 0.5 answers and the shared exploration notes (`context.md`):
-  - **M / single-module CRUD** (stays inside existing repo layout, no ADR, no complex state machine): ONE compact `.howl/ba/srs/<slug>.md` with an inline `## Technical notes & Test seams` section (exact table/column names, API paths, error codes, test seams) — no separate `design/<slug>.md` needed — plus `.howl/ba/DESIGN.md` diff when screens change (`ba-ui`).
-  - **L** (new module/service, complex schema/state machine, cross-module or ADR): `.howl/ba/srs/<slug>.md` (`ba-srs`) + `.howl/ba/design/<slug>.md` (`ba-design`, deltas & seams only, never duplicating SRS field/endpoint tables) + `.howl/ba/DESIGN.md` diff when screens change (`ba-ui`).
+  - **M / single-module CRUD** (stays inside existing repo layout, no ADR, no complex state machine): ONE compact `.howl/ba/srs/<slug>.html` with an inline `## Technical notes & Test seams` section (exact table/column names, API paths, error codes, test seams) — no separate `design/<slug>.html` needed — plus `.howl/ba/DESIGN.md` diff when screens change (`ba-ui`).
+  - **L** (new module/service, complex schema/state machine, cross-module or ADR): `.howl/ba/srs/<slug>.html` (`ba-srs`) + `.howl/ba/design/<slug>.html` (`ba-design`, deltas & seams only, never duplicating SRS field/endpoint tables) + `.howl/ba/DESIGN.md` diff when screens change (`ba-ui`).
   - **Who writes them**:
     - `pm-orca`: **load `pm-orca` here in Step 1 (BEFORE `EnterPlanMode`)**, run `init.sh --slug <slug>` (pre-gate, no branch switch), open the `ba` pane (`agy` `auto-neon`, `models.<provider>.ba`) and send ONE consolidated brief `BA-<slug>` (with `file:` paths for `ba-srs`, optional `ba-design`, `ba-ui`, the Step 0.5 answers and `<TEAM>/context.md`). Wait for `BA-<slug>` to finish and check the drafts once; anything still open becomes a Gate 1 question (never enter Gate 1 before BA drafts exist on disk, and never do more than one correction round).
     - `subagents` (`pm-herdr`: its BA pane): a BA subagent (`opus`), M in one brief, L in one or two; same one-check cap.
@@ -38,8 +38,8 @@ Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One ru
 
 ## Step 2 · Gate 1
 
-Drafts sit on disk before Plan mode starts (`status: draft`; `DESIGN.md` additions as an uncommitted diff). Slice check row by row before Plan mode: every task's `Files` reach every layer its behaviour crosses; a single-layer row is re-cut or marked `layer-only: <reason>` and listed in the Gate 1 block.
-`EnterPlanMode` with the `Gate 1` block of [format.md](format.md#gate-1): links to the BA drafts, task plan, team switches and decision questions (BA's Open questions, then the plan's) renumbered as one list, each with `Recommended:`.
+Drafts sit on disk before Plan mode starts (`status: draft`; `DESIGN.md` additions as an uncommitted diff), and so does the run report: the PM creates `.howl/pm/reports/<slug>.html` ([format.md](format.md#run-report)) and fills goal and scope in plain language, the task DAG flowchart, the task table, links to the SRS/design and the open risks. Slice check row by row before Plan mode: every task's `Files` reach every layer its behaviour crosses; a single-layer row is re-cut or marked `layer-only: <reason>` and listed in the Gate 1 block.
+`EnterPlanMode` with the `Gate 1` block of [format.md](format.md#gate-1): links to the BA drafts, run report, task plan, team switches and decision questions (BA's Open questions, then the plan's) renumbered as one list, each with `Recommended:`.
 
 - `tester: off | happy | normal | carefully`: `.howls-tester.json` `level` when set; otherwise by risk. `happy` is default (`tester-testcase` fast-path); `normal` when the SRS has a state machine or approval flow, a role × action matrix, money or non-recoverable data, or external input; `carefully` only when requested. Name the SRS section behind any level above `happy` in the Gate 1 block. Propose `off` when nothing can be tested blackbox.
 - `devops: on | off`: on when `.howl/config.yaml` has `envs:`. `executor`: as chosen in step 0.
@@ -47,7 +47,7 @@ Drafts sit on disk before Plan mode starts (`status: draft`; `DESIGN.md` additio
 `ExitPlanMode` = approval; unanswered questions adopt their recommendation as a `Ruling:`. Rejected → revise drafts in place.
 
 After approval, before any code:
-- Copy the approved plan (when Plan mode wrote an external plan file) into `.howl/pm/plans/<slug>.md`; set the `status:` frontmatter of SRS, design (when present) and plan with `bash <SKILL_DIR>/scripts/set_status.sh <file> approved` (only that line; never rewrite the whole file); write ledger `.howl/pm/runs/<slug>.md` with `baseline_commit` and `plan: .howl/pm/plans/<slug>.md` (never an out-of-repo path); later parts → `deferred.md`.
+- Copy the approved plan (when Plan mode wrote an external plan file) into `.howl/pm/plans/<slug>.md`; set the status of SRS, design (when present), plan and run report with `bash <SKILL_DIR>/scripts/set_status.sh <file> approved` (only that field; never rewrite the whole file); write ledger `.howl/pm/runs/<slug>.md` with `baseline_commit` and `plan: .howl/pm/plans/<slug>.md` (never an out-of-repo path); later parts → `deferred.md`.
 - Under `pm-orca`: close the `ba` pane immediately and run `init.sh --slug <slug> --branch` (or `--keep-branch`).
 - **Context hygiene**: all approved state now lives on disk; on large runs where PM context is already heavy after exploration/drafting, run `/compact` at this phase boundary before dispatching workers.
 - SRS entity, field, state, role and rule sections are human-owned from here; changing one requires a new Gate 1 for that section.
@@ -94,18 +94,18 @@ Tester off: the loop runs on integration `dev-review` findings only.
 
 ## Step 5 · Gate 2 (acceptance)
 
-Run **`dev-review check` ONCE on the final commit** of the integration branch (full unit test suite + C1 ≥ 90% on changed source files + lint + typecheck + build + production parity), then `tester-report` (Tester off: `dev-review` 2-axis review + `check` is the acceptance) → one question to the user with verdict, open bugs, `wontdo` rows with reasons, accepted risks and all unasked decisions from the ledger. Rejected → back to step 3 or 4 with the reason as a `Ruling:`.
+Run **`dev-review check` ONCE on the final commit** of the integration branch (full unit test suite + C1 ≥ 90% on changed source files + lint + typecheck + build + production parity), then `tester-report` (Tester off: `dev-review` 2-axis review + `check` is the acceptance) → complete the run report (tester verdict and a link to the tester report, review summary, screenshots of the finished feature in `.howl/pm/reports/<slug>.assets/` taken with the Orca browser (rule 13) or reused from the tester's evidence; no UI → no screenshots) → one question to the user naming the report, with verdict, open bugs, `wontdo` rows with reasons, accepted risks and all unasked decisions from the ledger. Rejected → back to step 3 or 4 with the reason as a `Ruling:`.
 
 ## Step 6 · Release and study
 
 1. `dev-docs`: changelog bullets for user-visible changes (ledger `changelog:`; rule 10).
 2. DevOps on: `devops-release` (version, CHANGELOG, tag, notes); prod deploy only after user confirmation, then `devops-monitor`. DevOps off: owner steps listed in the done report.
 3. `pm-case-study retro <slug>` when its trigger fired (L always); candidates → suggest `pm-evolve scan`.
-4. `set_status.sh <file> done` on SRS, design (when present) and plan; `archive_run.sh <slug> --apply` ([run-state.md](run-state.md#archive)); print the mandatory `### Done` block.
+4. `set_status.sh <file> done` on SRS, design (when present), plan and run report; `archive_run.sh <slug> --apply` ([run-state.md](run-state.md#archive)); print the mandatory `### Done` block.
 
 ## Short flow (S)
 
-- Step 1: no BA unless a rule, field or state is open; plan is ≤3 lines (intent · files · verify); Tester and DevOps default to off; Gate 1 approves the plan.
+- Step 1: no BA unless a rule, field or state is open; plan is ≤3 lines (intent · files · verify); Tester and DevOps default to off; Gate 1 approves the plan. The run report is short: no DAG figure for a single task.
 - Step 3: one dev task (`dev-implement`) → verify & merge (step 3.3) → parallel 2-axis `dev-review` (block lines only); Tester and DevOps only if switched on.
 - Step 4: `patch` / `defer` / `reject` only; anything else ratchets the run to M.
 - Steps 5–6 unchanged (Gate 2 may be the done report itself when agreed at Gate 1).

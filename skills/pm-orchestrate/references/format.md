@@ -17,9 +17,17 @@ Blocks in use: `Recall`, `Resume`, `Gate 1`, `Handoff`, `Return`, `Done`.
 
 ### Gate 1
 `### Gate 1 — <slug>`, bullets in this order: **Run** (size · flow · executor) · **Documents** (each draft path with
-its counts: acceptance rows, test seams, ADRs, tasks and waves) · **Tasks** (only `layer-only` rows, each with its
+its counts: acceptance rows, test seams, ADRs, tasks and waves; the run report path) · **Tasks** (only `layer-only` rows, each with its
 reason; none → omit) · **Team** (tester with the SRS section behind a level above `happy` · devops · executor) ·
 **Questions** (one numbered list, each with `Recommended:`; decisions answered at step 0.5 are not asked again).
+
+## Run report
+`.howl/pm/reports/<slug>.html`, one per run, for a reader who was not in the session (often not technical). Create it
+with `node <lib>/html-doc.mjs new <SKILL_DIR>/templates/report.template.html .howl/pm/reports/<slug>.html SLUG=<slug>
+--lang <DOC_LANG> --apply` (`<lib>` = `../howls-lib/scripts` from the skill directory), then edit it in place; page,
+figure and screenshot rules: `../howls-lib/references/html-doc.md`. Sections and who fills them: flow.md step 2
+(Gate 1) and step 5 (Gate 2). Screenshots go in `.howl/pm/reports/<slug>.assets/`. The Gate 1 block, the Gate 2
+question and the Done block name the file and never copy its content.
 
 ## Lines that stay one line (grep targets)
 - Ledger header keys: `step:`, `task:`, `next:`, `updated:`, `started:`, `finished:`, `changelog:`.

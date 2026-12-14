@@ -1,6 +1,6 @@
 ---
-srs: .howl/ba/srs/<slug>.md
-design: .howl/ba/design/<slug>.md   # omit or write `none` for M / single-module CRUD with inline seams in SRS
+srs: .howl/ba/srs/<slug>.html
+design: .howl/ba/design/<slug>.html   # omit or write `none` for M / single-module CRUD with inline seams in SRS
 status: draft | approved | in-progress | done
 created: <yyyy-mm-dd>
 ---

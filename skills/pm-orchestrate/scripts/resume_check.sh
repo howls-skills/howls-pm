@@ -55,7 +55,7 @@ run() {
   case "$step_n" in ''|*[!0-9]*) die "ledger step: '$step' is not a number or done" ;; esac
 
   hit() { echo "artifact: $2 → step ≥ $1"; [ "$1" -le "$art" ] || art=$1; }
-  for f in "$root/.howl/ba/srs/$slug.md" "$root/.howl/ba/design/$slug.md"; do
+  for f in "$root"/.howl/ba/srs/"$slug".{html,md} "$root"/.howl/ba/design/"$slug".{html,md}; do
     [ -f "$f" ] && hit 1 "${f#$root/}"
   done
   st=$(fm_status "$root/.howl/pm/plans/$slug.md")
@@ -66,7 +66,7 @@ run() {
     grep -qE "^# Bug batch bug-[0-9]+ *[—-]+ *$slug( |$)|feature: *$slug( |·|$)" "$f" && hit 4 "${f#$root/}"
   done
   section Rulings "$led" | grep -qi 'gate 2' && hit 6 "Gate 2 answer in ## Rulings"
-  for f in $(grep -oE '[^ `()]*Report_[^ `()]*\.md' "$led" || true); do
+  for f in $(grep -oE '[^ `()]*Report_[^ `()]*\.(html|md)' "$led" || true); do
     [ -f "$root/$f" ] || [ -f "$f" ] && hit 6 "tester report $f"
   done
   case "$(hdr changelog "$led")" in ''|pending*) ;; *) hit 6 "changelog: $(hdr changelog "$led")" ;; esac
@@ -85,16 +85,21 @@ self_check() {
   local base; base=$(git -C "$d" rev-parse --short HEAD)
   git -C "$d" -c user.email=t@t -c user.name=t commit -q --allow-empty -m "task 1"
   printf '# Run: inv · M · full\nbaseline_commit: %s\nstep: 2 gate1\ntask: 1 of 2\nnext: open Gate 1\nchangelog: pending\n\n## Tasks\n- task 1 · done · FR-1\n- task 2 · todo · FR-2\n\n## Rulings\n' "$base" > "$d/.howl/pm/runs/inv.md"
-  echo x > "$d/.howl/ba/srs/inv.md"
+  echo x > "$d/.howl/ba/srs/inv.html"
   printf -- '---\nstatus: approved\n---\n' > "$d/.howl/pm/plans/inv.md"
   printf '# Bug batch bug-01 — other\n' > "$d/.howl/tester/batches/bug-01.md"
   out=$(run inv --root "$d") && { echo "fail: mismatch not flagged: $out"; exit 1; }
   echo "$out" | grep -q '^resume: ledger corrected from 2 gate1 to 3' || { echo "fail mismatch: $out"; exit 1; }
+  echo "$out" | grep -q '^artifact: .howl/ba/srs/inv.html → step ≥ 1' || { echo "fail html srs: $out"; exit 1; }
   echo "$out" | grep -q '^landed since .*: 1 commits' && echo "$out" | grep -q '^first not done: - task 2 · todo' || { echo "fail git/task: $out"; exit 1; }
   printf '# Bug batch bug-02 — inv\n' > "$d/.howl/tester/batches/bug-02.md"
   sed -i.b 's/^step: .*/step: 4 fix/' "$d/.howl/pm/runs/inv.md"
   out=$(run inv --root "$d") || { echo "fail ok case: $out"; exit 1; }
   echo "$out" | grep -q '^resume: ok — ledger step 4 ≥ artifacts 4' || { echo "fail ok: $out"; exit 1; }
+  mkdir -p "$d/.howl/tester" && echo x > "$d/.howl/tester/Report_inv.html"
+  printf -- '- report: `.howl/tester/Report_inv.html`\n' >> "$d/.howl/pm/runs/inv.md"
+  out=$(run inv --root "$d") && { echo "fail: html tester report ignored"; exit 1; }
+  echo "$out" | grep -q '^artifact: tester report .howl/tester/Report_inv.html → step ≥ 6' || { echo "fail report: $out"; exit 1; }
   printf -- '- Ruling: Gate 2 accepted by the user\n' >> "$d/.howl/pm/runs/inv.md"
   out=$(run inv --root "$d") && { echo "fail: Gate 2 ruling ignored"; exit 1; }
   echo "$out" | grep -q 'corrected from 4 fix to 6' || { echo "fail gate2: $out"; exit 1; }
@@ -102,7 +107,7 @@ self_check() {
   out=$(run inv --root "$d") && { echo "fail: closed ledger ok"; exit 1; }
   echo "$out" | grep -q '^resume: closed' || { echo "fail closed: $out"; exit 1; }
   ( run nope --root "$d" ) 2>/dev/null && { echo "fail: missing ledger accepted"; exit 1; }
-  echo "self-check: ok (mismatch 2→3, ok at 4 with this run's bug batch only, Gate 2 ruling → 6, closed, missing)"
+  echo "self-check: ok (mismatch 2→3, .html SRS, ok at 4 with this run's bug batch only, .html tester report → 6, Gate 2 ruling → 6, closed, missing)"
 }
 
 case "${1:-}" in

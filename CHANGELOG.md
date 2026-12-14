@@ -4,6 +4,18 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 ## [Unreleased]
 
+## [10.0.0] - 2026-12-15
+
+### Added
+
+- `pm-orchestrate` ghi báo cáo run dạng HTML `.howl/pm/reports/<slug>.html` từ `templates/report.template.html` (tạo bằng `html-doc.mjs new` của `howls-lib`). Trước Gate 1, PM viết mục tiêu và phạm vi bằng lời dễ hiểu, sơ đồ thứ tự task, bảng task, liên kết tới SRS/design và các rủi ro còn mở. Ở Gate 2, PM bổ sung kết luận nghiệm thu của tester kèm liên kết báo cáo test, tóm tắt review và ảnh chụp tính năng đã chạy trong `.howl/pm/reports/<slug>.assets/` (bỏ qua khi không có giao diện). Khối Gate 1, câu hỏi Gate 2 và khối `### Done` chỉ nêu đường dẫn file. Khi lưu trữ run, báo cáo vẫn giữ nguyên chỗ cũ.
+
+### Changed
+
+- Đường dẫn SRS và design mà PM đọc, ghi vào plan, ledger và brief đổi sang `.howl/ba/srs/<slug>.html` và `.howl/ba/design/<slug>.html`; file `.md` của run cũ vẫn được đọc như trước. Plan, ledger và các file máy đọc khác vẫn là Markdown.
+- `set_status.sh` đổi trạng thái của tài liệu `.html` qua `<meta name="howl:status">` bằng `html-doc.mjs meta` của `howls-lib` (vẫn giữ `.bak`); file `.md` cũ vẫn đổi dòng `status:` của front matter như trước.
+- `run_scan.sh` tìm bản nháp trong cả `srs/*.html`, `design/*.html` lẫn `.md` cũ; `resume_check.sh` nhận SRS/design `.html` và báo cáo tester `Report_*.html` khi đối chiếu artifact. Khi gặp tài liệu `.html` mà không tìm thấy `howls-lib` (`HOWLS_LIB` hoặc cài cạnh các skill), hai script `set_status.sh` và `run_scan.sh` báo rõ và thoát mã 2.
+
 ## [9.1.0] - 2026-12-14
 
 ### Added

@@ -32,7 +32,7 @@ Role boundary: <the role's "Does not" cell>
 Goal: <one sentence, the user's intent>
 Context: <path to shared context.md> (omit for tester)
 Work: <the plan task row verbatim | BA scope + Step 0.5 answers | review range + axis | bug batch rows | feature to test>
-Sources: SRS .howl/ba/srs/<slug>.md §<n> · design .howl/ba/design/<slug>.md §<n> (when present) + Test seams
+Sources: SRS .howl/ba/srs/<slug>.html §<n> · design .howl/ba/design/<slug>.html §<n> (when present) + Test seams
 May edit: <files, directories> · Must not edit: <...>
 Repo constraints: <copy SKILL.md Repo constraints bullets>
 Principles: YAGNI ladder, KISS, DRY; no new dependency for one call site

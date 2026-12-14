@@ -29,7 +29,7 @@ up only `ready` features. Batch lines in `## Batches` follow [format.md](format.
 Fixed order, before any new work:
 
 1. `bash <SKILL_DIR>/scripts/resume_check.sh <slug>` — tree state, commits landed since `baseline_commit`, the first
-   task not `done`, and the artifact cross-check (artifacts win over the header: SRS/design → 1, plan `approved` or a
+   task not `done`, and the artifact cross-check (artifacts win over the header: SRS/design (`.html`, or `.md` of an older run) → 1, plan `approved` or a
    `done` task → 3, this run's bug batch → 4, Gate 2 answer in `## Rulings`, a tester report named in the ledger or
    `changelog:` not `pending` → 6). Its last line decides:
    - `resume: ok` → go on.
@@ -59,7 +59,7 @@ ledger. One command does all three steps (header `step: done` · `finished:` · 
 `- <yyyy-mm-dd> · <slug> · <size> · <n> tasks · <intent>`):
 
 `bash <SKILL_DIR>/scripts/archive_run.sh <slug> --apply` (intent from the plan's `**Goal**`; none → `--intent "<one line>"`).
-Without `--apply` it only prints the three changes. Exit 1 = `done/<slug>` already exists → ask the user.
+Without `--apply` it only prints the three changes. The run report `.howl/pm/reports/<slug>.html` and its `.assets/` stay where they are. Exit 1 = `done/<slug>` already exists → ask the user.
 
 ## deferred.md
 

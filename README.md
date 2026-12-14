@@ -8,7 +8,7 @@ PM không viết SRS, design, `DESIGN.md`, code, test hay deploy: việc của t
 
 | Skill | Gọi khi nói | Việc |
 |---|---|---|
-| `pm-orchestrate` | "làm tính năng …", "sửa bug này", "pm", "plan and build", "tiếp tục run" | Recall → cỡ S/M/L → hỏi các quyết định (kèm đề xuất) cùng câu hỏi executor → BA viết SRS + design → PM chia task lát dọc → **Gate 1** (SRS + design + task plan + mức Tester `happy/normal/carefully` theo rủi ro + bật DevOps) → Dev, Tester, DevOps song song → vòng batch bug/fix → **Gate 2** nghiệm thu (kèm quyết định ngoài yêu cầu) → docs, release, retro, báo cáo `### Done` (bắt buộc). |
+| `pm-orchestrate` | "làm tính năng …", "sửa bug này", "pm", "plan and build", "tiếp tục run" | Recall → cỡ S/M/L → hỏi các quyết định (kèm đề xuất) cùng câu hỏi executor → BA viết SRS + design → PM chia task lát dọc → **Gate 1** (SRS + design + task plan + mức Tester `happy/normal/carefully` theo rủi ro + bật DevOps) → Dev, Tester, DevOps song song → vòng batch bug/fix → **Gate 2** nghiệm thu (kèm quyết định ngoài yêu cầu) → báo cáo run HTML `.howl/pm/reports/<slug>.html` (viết trước Gate 1, bổ sung nghiệm thu và ảnh chụp ở Gate 2) → docs, release, retro, báo cáo `### Done` (bắt buộc). |
 | `pm-case-study` | "recall", "retro", "rút kinh nghiệm", "ghi lại bài học", "promote" | Nhắc lại tối đa 5 bài học trước run, ghi bài học sau lỗi, retro cuối run, đưa bài học đã kiểm chứng vào `## Known pitfalls` trong block `howl:context` của `AGENTS.md` dự án (chưa có block thì vào `## Pitfalls` của `CLAUDE.md`), gợi ý `pm-evolve scan`. |
 | `pm-evolve` | "evolve", "tiến hoá", "nâng cấp skill dự án", "doctor", "export skill", "import skill" | Quét bài học lặp lại, giao vai sở hữu soạn skill dự án (`<core>-x-<slug>` override, `<vai>-x-<slug>` custom) ở `.howl/<vai>/evolve/`, bạn duyệt `[Y/E/N]` rồi cài vào `.agents/skills/` (bản gốc, git-tracked) kèm symlink `.claude/skills/<tên>`; `doctor` phát hiện skill dự án kiểu cũ (thư mục thật trong `.claude/skills/`) và đề nghị chuyển; `doctor` kiểm skill dự án sau khi nâng cấp core; `export` đóng gói skill dự án kèm case thành thư mục, `import` cài gói đó vào dự án khác (hoặc khôi phục) sau khi kiểm như `doctor`. Giữ hiến pháp đặt tên. |
 | `pm-init` | "init project", "setup AGENTS.md", "pm-init context", "khởi tạo dự án" | `context [<dir>]`: tạo khung `.howl/` còn thiếu (không ghi đè), chèn block quản lý `<!-- howl:context -->` … `<!-- /howl:context -->` vào `AGENTS.md` (cách làm việc qua `pm-orchestrate`, ràng buộc repo, lưu ý chạy/kiểm tra, known pitfalls) và block `@AGENTS.md` vào `CLAUDE.md`; không đụng nội dung ngoài marker, hiện diff trước khi ghi, chạy lại không đổi gì; cài wrapper Playwright MCP `.howl/bin/playwright-mcp.sh` và thêm server `playwright` vào `.mcp.json` dự án (giữ nguyên server khác). `pm-orchestrate` gợi ý lệnh này khi repo chưa có block. |
@@ -72,6 +72,7 @@ ba/DESIGN.md                    design UI, chỉ ba-ui (howls-ba) ghi, lớn d�
 .howl/pm/plans/<slug>.md        task plan (task, tier, wave, phụ thuộc, Team: tester/devops/executor)
 .howl/pm/runs/<slug>.md         ledger run (task, feature ready, batch, ruling, bằng chứng)
 .howl/pm/runs/done/<slug>.md    ledger đã xong + INDEX.md
+.howl/pm/reports/<slug>.html    báo cáo run cho người đọc: mục tiêu, sơ đồ task, nghiệm thu; ảnh ở <slug>.assets/
 .howl/pm/deferred.md            việc hoãn: part sau, finding ngoài phạm vi
 .howl/pm/study/index.md         danh mục bài học
 .howl/pm/study/cases/<id>.md    từng bài học (Trigger, Root cause, Fix, Rule, Evidence)
@@ -84,11 +85,11 @@ Batch bàn giao (định dạng ở `pm-orchestrate/references/handoff.md`): bug
 
 ## Cấu trúc
 
-Script của `pm-init`, `pm-case-study promote` và `pm-evolve doctor` cần skill thư viện `howls-lib` (`splice-marker.mjs`, `find-skill.sh`) cài cạnh các skill (hoặc đặt `HOWLS_LIB`); mọi script có `--self-check`.
+Script của `pm-init`, `pm-case-study promote` và `pm-evolve doctor` cần skill thư viện `howls-lib` (`splice-marker.mjs`, `find-skill.sh`) cài cạnh các skill (hoặc đặt `HOWLS_LIB`); `set_status.sh` và `run_scan.sh` của `pm-orchestrate` cũng cần `html-doc.mjs` khi gặp tài liệu `.html`; mọi script có `--self-check`.
 
 ```
 .claude-plugin/plugin.json           version nguồn
-skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger), scripts/ (run_scan, resume_check, set_status, check_batch, archive_run)
+skills/pm-orchestrate/SKILL.md       vai, quy trình, gate + references/ (flow, handoff, delegation, run-state, format, principles), templates/ (plan, ledger, report), scripts/ (run_scan, resume_check, set_status, check_batch, archive_run)
 skills/pm-case-study/SKILL.md        kho bài học + references/ (case-rules, retro), templates/ (case, index), scripts/ (study.py)
 skills/pm-evolve/SKILL.md            skill dự án + references/ (constitution, evolve, doctor, share), templates/ (project-skill), scripts/ (doctor.py, install_skill.sh)
 skills/pm-init/SKILL.md              block AGENTS.md + import CLAUDE.md + templates/ (AGENTS, playwright-mcp.sh), scripts/ (init_context.py)

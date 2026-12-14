@@ -1,0 +1,75 @@
+<meta name="howl:slug" content="{{SLUG}}">
+<meta name="howl:status" content="draft">
+<!-- Written by the PM (pm-orchestrate references/flow.md): Gate 1 fills Goal to Risks, Gate 2 fills Acceptance and
+     Screenshots. Rules for pages and figures: howls-lib references/html-doc.md. Replace every &lt;…&gt; hint,
+     drop the HTML comments. Language: DOC_LANG. -->
+<h1>Run report — {{SLUG}}</h1>
+
+<p>&lt;Plain-language summary, ≤ 3 sentences a non-technical reader understands: what this change gives users, where
+the run stands (planned, accepted) and what the reader decides or does next.&gt;</p>
+
+<h2>Goal and scope</h2>
+
+<p>&lt;The user's goal in one or two sentences, from the SRS intent.&gt;</p>
+<ul>
+<li>In scope: &lt;what this run delivers&gt;</li>
+<li>Out of scope: &lt;what waits for later, with the deferred part when the run is split&gt;</li>
+</ul>
+
+<h2>Plan</h2>
+
+<figure>
+<pre class="mermaid">
+flowchart LR
+  T01["T-01 &lt;short behaviour&gt;"] --&gt; T02["T-02 &lt;short behaviour&gt;"]
+  T01 --&gt; T03["T-03 &lt;short behaviour&gt;"]
+</pre>
+<figcaption>&lt;1–2 sentences: the order tasks run in (an arrow = must finish first) and which ones run in parallel.&gt;</figcaption>
+</figure>
+
+<table>
+<thead><tr><th>Task</th><th>What it delivers</th><th>Owner</th><th>Depends on</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>T-01</td><td>&lt;plain-language behaviour&gt;</td><td>dev</td><td>—</td><td><span class="badge warn">todo</span></td></tr>
+</tbody>
+</table>
+
+<h2>Documents</h2>
+
+<!-- Links are relative to .howl/pm/reports/. Legacy .md documents of an older run are linked as they are. -->
+<ul>
+<li>SRS: <a href="../../ba/srs/{{SLUG}}.html"><code>.howl/ba/srs/{{SLUG}}.html</code></a></li>
+<li>Design: <a href="../../ba/design/{{SLUG}}.html"><code>.howl/ba/design/{{SLUG}}.html</code></a> &lt;or: none, technical notes in the SRS&gt;</li>
+<li>Task plan: <a href="../plans/{{SLUG}}.md"><code>.howl/pm/plans/{{SLUG}}.md</code></a></li>
+</ul>
+
+<h2>Risks and decisions</h2>
+
+<div class="warn">&lt;Each open risk in one sentence: what could go wrong and what limits it. None → "No open risks."&gt;</div>
+<ul>
+<li>&lt;Ruling or Gate 1 answer, one complete sentence&gt;</li>
+</ul>
+
+<h2>Acceptance</h2>
+
+<!-- Gate 2. Tester off: the dev-review two-axis review and check are the acceptance. -->
+<p>Verdict: <span class="badge ok">accepted</span> &lt;or badge fail "rejected" / warn "accepted with open rows"&gt; ·
+test report: <a href="&lt;relative path to the tester report&gt;"><code>&lt;tester report path&gt;</code></a></p>
+<table>
+<thead><tr><th>Check</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Test cases</td><td>&lt;n&gt; cases · &lt;n&gt; passed · &lt;n&gt; failed · &lt;n&gt; N/A</td></tr>
+<tr><td>Bugs</td><td>open &lt;n&gt; · fixed &lt;n&gt; · verified &lt;n&gt; · wontdo &lt;n&gt; (&lt;reason per wontdo row&gt;)</td></tr>
+<tr><td>Review</td><td>block &lt;n&gt; · nit &lt;n&gt; · <a href="../../dev/reviews/&lt;review&gt;.html">review report</a></td></tr>
+<tr><td>Check</td><td>unit, lint, typecheck, build, C1 &lt;n&gt;% on changed files</td></tr>
+</tbody>
+</table>
+
+<h2>Screenshots</h2>
+
+<!-- Gate 2, only when the change has a UI; no UI → drop this section. Real screens of the finished feature, taken
+     with the Orca browser or reused from the tester's evidence, stored in {{SLUG}}.assets/. -->
+<figure>
+<img src="{{SLUG}}.assets/&lt;screen&gt;.png" alt="&lt;what the screen shows&gt;">
+<figcaption>&lt;1–2 sentences: which screen this is and what to notice.&gt;</figcaption>
+</figure>

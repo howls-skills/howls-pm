@@ -7,7 +7,8 @@ task: <n of m | none>
 next: <one imperative line — the very next action, rewritten at every transition>
 updated: <yyyy-mm-dd hh:mm> · <tool or human>
 changelog: pending | <n bullets> | none (<why invisible>)
-srs: .howl/ba/srs/<slug>.md · design: .howl/ba/design/<slug>.md · plan: .howl/pm/plans/<slug>.md
+srs: .howl/ba/srs/<slug>.html · design: .howl/ba/design/<slug>.html · plan: .howl/pm/plans/<slug>.md
+report: .howl/pm/reports/<slug>.html
 team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr | pm-orca>
 recall: <case ids | none> · fallback: <roles | none>
 

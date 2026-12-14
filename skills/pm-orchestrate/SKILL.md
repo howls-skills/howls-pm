@@ -15,7 +15,8 @@ documents follow [references/format.md](references/format.md).
 - **Input**: the request (or an open ledger in `.howl/pm/runs/` → resume, [references/run-state.md](references/run-state.md)), attached docs/mockups/screenshots, the repo, `.howl/` state (`pm/study/index.md`, open
   `pm/runs/*.md`, `pm/deferred.md`, the role outputs below), optional `.howl/config.yaml` (`commands:`, `envs:`).
 - **Output**: the task plan `.howl/pm/plans/<slug>.md`, the ledger `.howl/pm/runs/<slug>.md` (archived to
-  `.howl/pm/runs/done/`), the two gates, routed batches ([references/handoff.md](references/handoff.md)), the
+  `.howl/pm/runs/done/`), the run report `.howl/pm/reports/<slug>.html` (written before Gate 1, completed at Gate 2;
+  [references/format.md](references/format.md#run-report)), the two gates, routed batches ([references/handoff.md](references/handoff.md)), the
   `### Resume` block on resume, the `### Done` block.
 
 ## Roles
@@ -82,7 +83,7 @@ ledger and the done report.
 | Any design or implementation decision | [references/principles.md](references/principles.md) |
 | Writing, resuming, pausing or archiving a ledger | [references/run-state.md](references/run-state.md) |
 | Any console block or `.howl/` document | [references/format.md](references/format.md) |
-| Blank task plan / ledger | [templates/](templates/) |
+| Blank task plan / ledger / run report | [templates/](templates/) |
 
 Load only the file and `##` section you need (never dump whole reference files or executor scripts into context).
 
@@ -94,17 +95,17 @@ exits 0 ok · 1 finding · 2 bad call, and ends on one summary line. Reading the
 | --- | --- | --- |
 | Step 0.2 scan | `bash run_scan.sh` | flow.md step 0 |
 | Resume | `bash resume_check.sh <slug>` | run-state.md § Resume ritual |
-| `status:` flip | `bash set_status.sh <file> approved\|done` (only that line, keeps `.bak`) | rule 2 |
+| `status:` flip | `bash set_status.sh <file> approved\|done` (only that field, keeps `.bak`; `.html` needs howls-lib) | rule 2 |
 | Batch check | `python3 check_batch.py bug-NN [fix-NN]` (needs howls-lib) | handoff.md § PM checks |
 | Archive | `bash archive_run.sh <slug> --apply` | run-state.md § Archive |
 
 ## Rules
 1. Apply [references/principles.md](references/principles.md) to every decision; name the ladder rung when in doubt.
-2. Role boundary: the PM writes only the task plan, the ledger, `.howl/pm/deferred.md` and routing notes (exception:
-   flipping only the `status:` frontmatter of SRS/design at Gate 1 and release with `set_status.sh`, never a rewrite).
+2. Role boundary: the PM writes only the task plan, the ledger, the run report, `.howl/pm/deferred.md` and routing
+   notes (exception: flipping only the status of SRS/design at Gate 1 and release with `set_status.sh`, never a rewrite).
    Any other output comes from its role skill or the fallback above.
 3. Gate 1 uses Plan mode: before `ExitPlanMode` only `status: draft` documents exist under `.howl/` (written by BA
-   and the PM in step 1, before Plan mode) and no code is written. Gate 2 is one question with the acceptance summary
+   and the PM in steps 1–2, before Plan mode) and no code is written. Gate 2 is one question with the acceptance summary
    and the ledger's unasked decisions. Rejected → revise, never "just the safe part".
 4. Evidence: no completion claim without fresh evidence from this run (command, exit code, test names, report path).
    - A role's "done" is a claim; verify it with `git diff`, command output or the batch file before the ledger line.
@@ -142,7 +143,7 @@ exits 0 ok · 1 finding · 2 bad call, and ends on one summary line. Reading the
 Mandatory at the end of every run (every size, after archiving the ledger); a run is not complete without `### Done — <slug>`, bullets in this order:
 
 1. **Run**: size · flow · roles on; sub-bullets `part: n of m` (when split), `fallback: <roles> | none`.
-2. **Files**: one sub-bullet per created or modified path.
+2. **Files**: the run report `.howl/pm/reports/<slug>.html` first, then one sub-bullet per created or modified path.
 3. **Verify**: each command and its exit code; `C1: <n>% | statement-only` on the changed files.
 4. **Tests**: `cases: n · passed n · failed n`, `bugs: open n · fixed n · verified n · wontdo n`,
    `review: block N · nit N`, `acceptance: <tester-report path | dev-review check>`, `changelog: <n bullets> | none`,

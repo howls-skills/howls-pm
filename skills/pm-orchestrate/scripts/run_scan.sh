@@ -7,15 +7,27 @@
 #   side-file: <path>                                 .md in .howl/pm/runs/ that is no ledger → move into runs/<slug>/
 #                                                     (ledger = "# Run…"/"# Ledger…" heading or front matter slug:)
 #   draft: <slug> · <path>                            status: draft document with no ledger → reuse, go to Gate 1
+#                                                     (SRS/design .html via howls-lib html-doc.mjs meta, legacy .md; plans .md)
 #   deferred: <title> · part <n of m> · <plan>        deferred.md entry whose plan Parts row is still todo
 #   run_scan: ledgers n · side-files n · drafts n · deferred parts n
-# Exit 0 (a scan), 2 bad arguments.
+# Exit 0 (a scan), 2 bad arguments or an .html document and no howls-lib (HOWLS_LIB, <skills dir>/howls-lib/scripts,
+# ~/.agents/skills/howls-lib/scripts, ~/.claude/skills/howls-lib/scripts).
 set -euo pipefail
 
 die() { echo "run_scan.sh: $*" >&2; exit 2; }
 hdr() { sed -n "/^## /q;s/^$1: *//p" "$2" | head -1; }
 # a ledger: "# Run…" / "# Ledger…" heading, or front matter with slug: (older ledgers); else a side file
 is_ledger() { grep -qE '^# (Run|Ledger)([: ]|$)' "$1" || [ -n "$(awk 'NR==1 && !/^---/ {exit} NR==1 {next} /^---/ {exit} /^slug:/ {print; exit}' "$1")" ]; }
+here=$(cd "$(dirname "$0")" && pwd)
+# path of a howls-lib script; exit 2 when the library is not installed
+lib() {
+  local c
+  for c in "${HOWLS_LIB:-}" "$here/../../howls-lib/scripts" "$(cd "$here" && pwd -P)/../../howls-lib/scripts" \
+    "$HOME/.agents/skills/howls-lib/scripts" "$HOME/.claude/skills/howls-lib/scripts"; do
+    [ -n "$c" ] && [ -f "$c/$1" ] && { echo "$c/$1"; return; }
+  done
+  die "howls-lib $1 not found; install howls-lib or set HOWLS_LIB"
+}
 fm_status() { awk 'NR==1 && !/^---/ {exit} NR==1 {next} /^---/ {exit} /^status:/ {sub(/^status: */, ""); print; exit}' "$1" 2>/dev/null; }
 
 run() {
@@ -36,11 +48,17 @@ run() {
       echo "side-file: ${f#$root/}"; n_side=$((n_side + 1))
     fi
   done
-  for f in "$root"/.howl/ba/srs/*.md "$root"/.howl/ba/design/*.md "$root"/.howl/pm/plans/*.md; do
+  local docs=("$root"/.howl/ba/srs/*.html "$root"/.howl/ba/srs/*.md "$root"/.howl/ba/design/*.html "$root"/.howl/ba/design/*.md \
+    "$root"/.howl/pm/plans/*.md) hd="" st
+  for f in "${docs[@]}"; do
     [ -f "$f" ] || continue
-    slug=$(basename "$f" .md)
+    slug=$(basename "$f"); slug=${slug%.*}
     [ -f "$runs/$slug.md" ] && continue
-    [ "$(fm_status "$f")" = draft ] && { echo "draft: $slug · ${f#$root/}"; n_draft=$((n_draft + 1)); }
+    case "$f" in
+      *.html) [ -n "$hd" ] || hd=$(lib html-doc.mjs); st=$(node "$hd" meta get "$f" status 2>/dev/null || true) ;;
+      *) st=$(fm_status "$f") ;;
+    esac
+    [ "$st" = draft ] && { echo "draft: $slug · ${f#$root/}"; n_draft=$((n_draft + 1)); }
   done
   local def="$root/.howl/pm/deferred.md"
   if [ -f "$def" ]; then
@@ -70,22 +88,27 @@ self_check() {
   printf -- '---\nstatus: draft\n---\n' > "$d/.howl/ba/srs/pay.md"
   printf -- '---\nstatus: draft\n---\n' > "$d/.howl/ba/srs/inv.md"
   printf -- '---\nstatus: approved\n---\n' > "$d/.howl/ba/design/ok.md"
+  lib html-doc.mjs >/dev/null
+  printf '<html><head>\n<meta name="howl:status" content="draft">\n</head><body></body></html>\n' > "$d/.howl/ba/srs/web.html"
+  printf '<html><head>\n<meta name="howl:status" content="approved">\n</head><body><p>status: draft</p></body></html>\n' > "$d/.howl/ba/design/web.html"
+  printf '<html><head>\n<meta name="howl:status" content="draft">\n</head></html>\n' > "$d/.howl/ba/design/inv.html"
   printf -- '---\nstatus: done\n---\n## Parts\n| Part | Tasks | Status | Ledger |\n| --- | --- | --- | --- |\n| 1 | T-01 | done 2026-01-02 | `big` |\n| 2 | T-02 | todo | `big-p2` |\n| 3 | T-03 | doing | `big-p3` |\n' > "$d/.howl/pm/plans/big.md"
   printf '## big part 2\n- source: big\n- part: 2 of 3\n- plan: .howl/pm/plans/big.md\n- summary: x.\n\n## big part 3\n- part: 3 of 3\n- plan: .howl/pm/plans/big.md\n\n## idea\n- summary: no part.\n' > "$d/.howl/pm/deferred.md"
   out=$(run --root "$d")
   local want="side-file: .howl/pm/runs/context.md
 ledger: inv · step 3 build · next dispatch task 2
 ledger: legacy · step 3 · next go on
+draft: web · .howl/ba/srs/web.html
 draft: pay · .howl/ba/srs/pay.md
 deferred: big part 2 · part 2 of 3 · .howl/pm/plans/big.md
-run_scan: ledgers 2 · side-files 1 · drafts 1 · deferred parts 1"
+run_scan: ledgers 2 · side-files 1 · drafts 2 · deferred parts 1"
   [ "$out" = "$want" ] || { printf 'fail:\n%s\nwant:\n%s\n' "$out" "$want"; exit 1; }
   [ "$(run --root "$d/none")" = "run_scan: ledgers 0 · side-files 0 · drafts 0 · deferred parts 0" ] || { echo "fail: empty root"; exit 1; }
-  echo "self-check: ok (ledger header only, side file, draft without ledger, deferred todo part; empty root)"
+  echo "self-check: ok (ledger header only, side file, draft without ledger (.html meta, legacy .md), deferred todo part; empty root)"
 }
 
 case "${1:-}" in
   --self-check) self_check ;;
-  -h|--help) sed -n '2,12p' "$0"; exit 2 ;;
+  -h|--help) sed -n '2,14p' "$0"; exit 2 ;;
   *) run "$@" ;;
 esac

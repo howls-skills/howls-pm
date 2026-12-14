@@ -9,7 +9,7 @@ Load whenever work crosses roles. Single owner of the bug batch and fix batch fo
 | --- | --- | --- | --- |
 | Tester | bugs found on a `ready` feature | Dev owning the module | bug batch |
 | Dev | fixes for a bug batch | Tester (`tester-run retest <fix-NN>`) | fix batch |
-| Dev reviewer | review finding (`dev-review`) | Dev who wrote the task | review file, classed per flow.md step 3 |
+| Dev reviewer | review finding (`dev-review`) | Dev who wrote the task | review report `.howl/dev/reviews/<slug>.html`, classed per flow.md step 3 |
 | Any role | SRS or design gap, contradiction | BA | ledger `Ruling:` + one-line question |
 | DevOps | failed deploy, incident (`devops-monitor`) | Dev (code) or DevOps (environment) | `.howl/devops/incidents/` file |
 
