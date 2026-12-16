@@ -52,7 +52,7 @@ claude plugin marketplace add https://github.com/howls-skills/howls-skills-marke
 claude plugin install howls-pm@howls-skills
 ```
 
-Marketplace: https://github.com/howls-skills/howls-skills-marketplace (bản dự phòng ở scm.howlpendragon.io.vn).
+Marketplace: https://github.com/howls-skills/howls-skills-marketplace.
 
 Script `pm-orchestrate/scripts/check_batch.py` và `pm-bug-sync/scripts/export_bugs.py` cần skill thư viện **howls-lib** (`batch_table.py`): cài cùng thư mục skill (`~/.agents/skills/howls-lib`) hoặc đặt `HOWLS_LIB=<thư mục scripts của howls-lib>`; thiếu thì script báo lỗi rõ và thoát mã 2.
 
@@ -62,8 +62,7 @@ agy (Antigravity CLI) không đọc skill toàn máy ở `~/.gemini/antigravity-
 mkdir -p ~/.gemini/config && printf '{"entries":[{"path":"%s/.agents/skills"}]}\n' "$HOME" > ~/.gemini/config/skills.json
 ```
 
-Repo: https://github.com/howls-skills/howls-pm (dự phòng: https://scm.howlpendragon.io.vn/howls-skills/howls-pm.git)
-
+Repo: https://github.com/howls-skills/howls-pm
 ## File sinh ra trong dự án (`.howl/`, nên commit vào git)
 
 ```

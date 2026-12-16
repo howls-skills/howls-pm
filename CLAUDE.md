@@ -1,6 +1,6 @@
 # howls-pm
 
-Standalone Claude Code plugin (5 skills in `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init`); the `howls-skills` marketplace lives in its own repo: https://github.com/howls-skills/howls-skills-marketplace (backup on scm.howlpendragon.io.vn). Skills are installed with that repo's `install.sh`.
+Standalone Claude Code plugin (5 skills in `skills/`: `pm-orchestrate`, `pm-case-study`, `pm-evolve`, `pm-bug-sync`, `pm-init`); the `howls-skills` marketplace lives in its own repo: https://github.com/howls-skills/howls-skills-marketplace. Skills are installed with that repo's `install.sh`.
 
 ## Version source
 

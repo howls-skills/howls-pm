@@ -4,6 +4,12 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 ## [Unreleased]
 
+## [10.0.1] - 2026-12-16
+
+### Changed
+
+- README bỏ địa chỉ máy chủ git dự phòng cá nhân; remote dự phòng giờ khai báo trong file cấu hình riêng của `install.sh` (marketplace).
+
 ## [10.0.0] - 2026-12-15
 
 ### Added
