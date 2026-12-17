@@ -56,7 +56,7 @@ or checking any skill.
 - Rule numbers are append-only: change a rule's text in place, never delete or renumber (overrides cite `rule n`).
 - Protected rules — an override may not touch them; name them, never copy their text:
   - `pm-orchestrate` rule 2 (role boundary), rule 3 (gates), rule 4 (evidence), rule 7 (a later step never
-    overrides an earlier role), rule 8 (batches through the PM), rule 10 (changelog gate), rule 11 (prod confirm);
+    overrides an earlier role), rule 8 (batches through the PM), rule 10 (documentation and changelog gate), rule 11 (prod confirm);
   - the `## Roles` table, Gate 1, Gate 2, the batch formats of `pm-orchestrate` `references/handoff.md`;
   - the unit-test gate C1 ≥ 90% of `dev-implement`, the blackbox rule of the tester skills, the prod-confirm rule of
     the devops skills.

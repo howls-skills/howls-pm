@@ -26,7 +26,7 @@ Canonical table of the howls-team; every other skill and README links here.
 | --- | --- | --- |
 | PM | plan, task split, direction, gates, assignment, batch routing, ledger, report, case study, evolve coordination | SRS, design, code, tests, deploy |
 | BA | SRS (read or write), design, architecture, ADR | task plan, code, test cases |
-| Dev | task plan, code, unit tests C1 ≥ 90%, cross review, batch bug fix, dev docs | test cases, blackbox tests, SRS/design edits, deploy |
+| Dev | task plan, code, unit tests C1 ≥ 90%, cross review, batch bug fix, dev docs, the project wiki (`.howl/index.html`) and changelog | test cases, blackbox tests, SRS/design edits, deploy |
 | Tester (optional) | blackbox test cases from the SRS, test runs, results written at once, bug batches, retest, acceptance | reading or editing code, unit tests, SRS edits |
 | DevOps (optional) | CI/CD, environments, deploy, release, monitor | feature code, tests, SRS edits; prod or rollback before the user confirms |
 
@@ -54,7 +54,7 @@ One agent holds one role; the PM never writes an SRS, a design, `DESIGN.md`, cod
 | project skills | PM · `pm-evolve` (howls-pm), suggested after a retro, never inside a run |
 | codebase map | Dev · `dev-codemap` (howls-dev), when the map is missing or stale |
 | SRS · design · UI design (`.howl/ba/DESIGN.md`) | BA · `ba-srs`, `ba-design`, `ba-ui` (howls-ba) |
-| task code · review · bug fix · docs | Dev · `dev-implement`, `dev-review`, `dev-bugfix`, `dev-docs` (howls-dev) |
+| task code · review · bug fix · docs, wiki, changelog | Dev · `dev-implement`, `dev-review`, `dev-bugfix`, `dev-docs` (howls-dev) |
 | test cases · runs · evidence · report | Tester · `tester-testcase`, `tester-run`, `tester-evidence`, `tester-report` (howls-tester) |
 | pipeline · deploy · release · monitor | DevOps · `devops-pipeline`, `devops-deploy`, `devops-release`, `devops-monitor` (howls-devops) |
 | bug export · Jira sync | PM · `pm-bug-sync` (howls-pm), on user request only |
@@ -119,8 +119,10 @@ exits 0 ok · 1 finding · 2 bad call, and ends on one summary line. Reading the
 8. Batches move only through the PM, in the formats of [references/handoff.md](references/handoff.md).
 9. Commands: lint, typecheck, build, test and coverage come from `.howl/config.yaml` `commands:`, else from the repo
    (lookup order: `dev-review` `references/check.md` §1). Never guess a command.
-10. Changelog gate: a run with a user-visible change is not done until `dev-docs` wrote its changelog bullets
-    (`[Unreleased]`, or handed to you when the repo versions every change: `dev-docs` rule 6).
+10. Documentation and changelog gate: no run of any size reaches Gate 2 before its docs pass
+    ([references/flow.md](references/flow.md) step 5.1): `dev-docs` updated the wiki pages citing what changed and
+    wrote a changelog bullet for every change (`dev-docs` rule 6; `Internal` for changes nobody sees), and
+    `wiki.mjs check --base <baseline_commit>` exits 0 on the final commit. Releases go only through `devops-release`.
 11. Prod deploy, rollback, push, tag and publish happen only after the user confirms, even when DevOps is on.
 12. Executor: ask the question of [references/flow.md](references/flow.md) step 0.7 on every run; never pick one
     for the user, never fall back silently, never re-implement an executor.
@@ -146,7 +148,8 @@ Mandatory at the end of every run (every size, after archiving the ledger); a ru
 2. **Files**: the run report `.howl/pm/reports/<slug>.html` first, then one sub-bullet per created or modified path.
 3. **Verify**: each command and its exit code; `C1: <n>% | statement-only` on the changed files.
 4. **Tests**: `cases: n · passed n · failed n`, `bugs: open n · fixed n · verified n · wontdo n`,
-   `review: block N · nit N`, `acceptance: <tester-report path | dev-review check>`, `changelog: <n bullets> | none`,
+   `review: block N · nit N`, `acceptance: <tester-report path | dev-review check>`, `docs: <n changelog bullets> · check ok | no wiki`,
    `study: <ids | nothing to record>`.
 5. **Next**: owner steps (prod deploy, migrate, release), `pm-orchestrate "<slug> part <n+1>"` after a split,
-   `pm-evolve scan` when the retro flagged candidates, and the archived ledger path.
+   `pm-evolve scan` when the retro flagged candidates, `dev-docs wiki init` when `.howl/index.html` is missing, and the
+   archived ledger path.

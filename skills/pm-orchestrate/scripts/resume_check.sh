@@ -69,7 +69,7 @@ run() {
   for f in $(grep -oE '[^ `()]*Report_[^ `()]*\.(html|md)' "$led" || true); do
     [ -f "$root/$f" ] || [ -f "$f" ] && hit 6 "tester report $f"
   done
-  case "$(hdr changelog "$led")" in ''|pending*) ;; *) hit 6 "changelog: $(hdr changelog "$led")" ;; esac
+  case "$(hdr changelog "$led")" in ''|pending*) ;; *) hit 5 "changelog: $(hdr changelog "$led")" ;; esac
   if [ "$step_n" -lt "$art" ]; then
     echo "resume: ledger corrected from $step to $art — fix step:, task:, next: and add this line to ## Evidence"
     exit 1
@@ -96,6 +96,9 @@ self_check() {
   sed -i.b 's/^step: .*/step: 4 fix/' "$d/.howl/pm/runs/inv.md"
   out=$(run inv --root "$d") || { echo "fail ok case: $out"; exit 1; }
   echo "$out" | grep -q '^resume: ok — ledger step 4 ≥ artifacts 4' || { echo "fail ok: $out"; exit 1; }
+  sed -i.b 's/^changelog: .*/changelog: 2 bullets · check ok/' "$d/.howl/pm/runs/inv.md"
+  out=$(run inv --root "$d") && { echo "fail: docs pass ignored"; exit 1; }
+  echo "$out" | grep -q 'corrected from 4 fix to 5' || { echo "fail docs pass: $out"; exit 1; }
   mkdir -p "$d/.howl/tester" && echo x > "$d/.howl/tester/Report_inv.html"
   printf -- '- report: `.howl/tester/Report_inv.html`\n' >> "$d/.howl/pm/runs/inv.md"
   out=$(run inv --root "$d") && { echo "fail: html tester report ignored"; exit 1; }
@@ -107,7 +110,7 @@ self_check() {
   out=$(run inv --root "$d") && { echo "fail: closed ledger ok"; exit 1; }
   echo "$out" | grep -q '^resume: closed' || { echo "fail closed: $out"; exit 1; }
   ( run nope --root "$d" ) 2>/dev/null && { echo "fail: missing ledger accepted"; exit 1; }
-  echo "self-check: ok (mismatch 2→3, .html SRS, ok at 4 with this run's bug batch only, .html tester report → 6, Gate 2 ruling → 6, closed, missing)"
+  echo "self-check: ok (mismatch 2→3, .html SRS, ok at 4 with this run's bug batch only, changelog: → 5, .html tester report → 6, Gate 2 ruling → 6, closed, missing)"
 }
 
 case "${1:-}" in

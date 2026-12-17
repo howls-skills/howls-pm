@@ -4,6 +4,19 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 ## [Unreleased]
 
+## [11.0.0] - 2026-12-17
+
+### Added
+
+- `pm-init`: xem trước rồi hỏi bạn có muốn cài hook `pre-commit` hay không. Hook chạy `wiki.mjs check --staged` của `howls-lib` và chặn commit khi code đổi mà changelog hoặc tài liệu chưa cập nhật.
+- `pm-init`: khối `howl:context` trong `AGENTS.md` có thêm mục "Documentation and changelog": mọi thay đổi phải cập nhật trang wiki liên quan và ghi changelog, phát hành chỉ qua `devops-release`.
+
+### Changed
+
+- **BREAKING:** `pm-orchestrate` chuyển bước tài liệu từ sau nghiệm thu lên **trước Gate 2**, áp dụng cho mọi cỡ việc. Dev chạy `dev-docs sync` một lần trên nhánh tích hợp; `wiki.mjs check --base` phải đạt thì run mới tới Gate 2.
+- **BREAKING:** dòng `changelog:` của ledger ghi kèm kết quả kiểm tra (`<n bullets> · check ok` hoặc `no wiki`), không còn giá trị `none`. `resume_check.sh` coi dòng này là dấu hiệu đã xong bước tài liệu (bước 5), trước đây là bước 6.
+- Câu hỏi Gate 2, báo cáo run và khối `### Done` nêu kết quả kiểm tra tài liệu; dự án chưa có wiki thì khối `### Done` gợi ý `dev-docs wiki init`.
+
 ## [10.0.1] - 2026-12-16
 
 ### Changed

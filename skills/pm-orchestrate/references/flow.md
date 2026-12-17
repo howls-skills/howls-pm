@@ -1,6 +1,6 @@
 # Flow
 
-Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One run = recall → explore & clarify → BA (`ba` pane / subagent) → Gate 1 → parallel Frontier DAG build & test → integration review & fix loop → Gate 2 → release and study. Roles and boundaries: SKILL.md `## Roles`. A missing role skill uses the SKILL.md fallback.
+Load for every run. `<SKILL_DIR>` = the `pm-orchestrate` skill directory. One run = recall → explore & clarify → BA (`ba` pane / subagent) → Gate 1 → parallel Frontier DAG build & test → integration review & fix loop → docs pass → Gate 2 → release and study. Roles and boundaries: SKILL.md `## Roles`. A missing role skill uses the SKILL.md fallback.
 
 ## Step 0 · Recall and size
 
@@ -92,20 +92,29 @@ Starts when every dev task is merged and the first bug batch exists:
 
 Tester off: the loop runs on integration `dev-review` findings only.
 
-## Step 5 · Gate 2 (acceptance)
+## Step 5 · Docs pass and Gate 2 (acceptance)
 
-Run **`dev-review check` ONCE on the final commit** of the integration branch (full unit test suite + C1 ≥ 90% on changed source files + lint + typecheck + build + production parity), then `tester-report` (Tester off: `dev-review` 2-axis review + `check` is the acceptance) → complete the run report (tester verdict and a link to the tester report, review summary, screenshots of the finished feature in `.howl/pm/reports/<slug>.assets/` taken with the Orca browser (rule 13) or reused from the tester's evidence; no UI → no screenshots) → one question to the user naming the report, with verdict, open bugs, `wontdo` rows with reasons, accepted risks and all unasked decisions from the ledger. Rejected → back to step 3 or 4 with the reason as a `Ruling:`.
+1. **Docs pass** (rule 10), once for the whole run, after the last merge (a Gate 2 rejection that brings new merges
+   repeats it). Dev runs `dev-docs sync <slug>` in ROOT on the integration branch (`DOCS` brief under `pm-orca`, dev
+   subagent under `subagents`): the wiki pages citing what changed, one changelog bullet per change, the
+   owned README sections. Then `node <lib>/wiki.mjs build` and `node <lib>/wiki.mjs check --base <baseline_commit>`
+   (`<lib>` = the `howls-lib` `scripts/` directory); findings go back to the same dev until the check exits 0, and
+   the dev commits the docs on the integration branch. No `.howl/index.html` → skip the build; the check then
+   applies the changelog rule only. The PM re-runs the check (rule 4) and writes the
+   ledger `changelog:` line.
+2. Run **`dev-review check` ONCE on the final commit** of the integration branch (full unit test suite + C1 ≥ 90% on changed source files + lint + typecheck + build + production parity), then `tester-report` (Tester off: `dev-review` 2-axis review + `check` is the acceptance) → complete the run report (tester verdict and a link to the tester report, review summary, screenshots of the finished feature in `.howl/pm/reports/<slug>.assets/` taken with the Orca browser (rule 13) or reused from the tester's evidence; no UI → no screenshots) → one question to the user naming the report, with verdict, the docs check result (`check: ok` or `no wiki`), open bugs, `wontdo` rows with reasons, accepted risks and all unasked decisions from the ledger. Rejected → back to step 3 or 4 with the reason as a `Ruling:`.
 
 ## Step 6 · Release and study
 
-1. `dev-docs`: changelog bullets for user-visible changes (ledger `changelog:`; rule 10).
-2. DevOps on: `devops-release` (version, CHANGELOG, tag, notes); prod deploy only after user confirmation, then `devops-monitor`. DevOps off: owner steps listed in the done report.
-3. `pm-case-study retro <slug>` when its trigger fired (L always); candidates → suggest `pm-evolve scan`.
-4. `set_status.sh <file> done` on SRS, design (when present), plan and run report; `archive_run.sh <slug> --apply` ([run-state.md](run-state.md#archive)); print the mandatory `### Done` block.
+1. DevOps on: `devops-release` (version, CHANGELOG, `release.mjs verify`, tag, notes; the only release path, rule 10); prod deploy only after user confirmation, then `devops-monitor`. DevOps off: owner steps listed in the done report.
+2. `pm-case-study retro <slug>` when its trigger fired (L always); candidates → suggest `pm-evolve scan`.
+3. `set_status.sh <file> done` on SRS, design (when present), plan and run report; `archive_run.sh <slug> --apply` ([run-state.md](run-state.md#archive)); print the mandatory `### Done` block.
 
 ## Short flow (S)
 
 - Step 1: no BA unless a rule, field or state is open; plan is ≤3 lines (intent · files · verify); Tester and DevOps default to off; Gate 1 approves the plan. The run report is short: no DAG figure for a single task.
 - Step 3: one dev task (`dev-implement`) → verify & merge (step 3.3) → parallel 2-axis `dev-review` (block lines only); Tester and DevOps only if switched on.
 - Step 4: `patch` / `defer` / `reject` only; anything else ratchets the run to M.
-- Steps 5–6 unchanged (Gate 2 may be the done report itself when agreed at Gate 1).
+- Step 5: the docs pass runs as for M / L (one dev subagent or `DOCS` pane); Gate 2 may be the done report itself
+  when agreed at Gate 1, and it still shows the check result.
+- Step 6 unchanged.

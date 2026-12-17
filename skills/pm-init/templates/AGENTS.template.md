@@ -16,6 +16,18 @@
 - Commands (lint, typecheck, build, test, coverage) come from `.howl/config.yaml` `commands:`, else from the repo.
   Never guess a command.
 
+## Documentation and changelog
+
+- The project wiki starts at `.howl/index.html`; `dev-docs` writes it.
+- Every change updates the wiki pages that cite the files it changed (`dev-docs`) and adds a bullet under
+  `## [Unreleased]` in `CHANGELOG.md`; a change nobody sees goes under `### Internal`.
+- Before committing: `wiki.mjs build` (howls-lib), stage its output, then `wiki.mjs check --staged` must exit 0;
+  the pre-commit hook runs the same check when installed.
+- Inside a `pm-orchestrate` run the docs pass does both once, before Gate 2: a worker with a brief leaves the wiki
+  and `CHANGELOG.md` alone.
+- Releases go only through `devops-release`: it bumps the version, finalizes the changelog and runs
+  `release.mjs verify` before the tag.
+
 ## Repo constraints
 
 - Never commit, push, deploy, publish or tag unless asked.

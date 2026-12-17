@@ -6,7 +6,7 @@ step: 0 recall | 1 analyse | 2 gate1 | 3 build | 4 fix | 5 gate2 | 6 release | d
 task: <n of m | none>
 next: <one imperative line — the very next action, rewritten at every transition>
 updated: <yyyy-mm-dd hh:mm> · <tool or human>
-changelog: pending | <n bullets> | none (<why invisible>)
+changelog: pending | <n bullets> · check ok | <n bullets> · no wiki
 srs: .howl/ba/srs/<slug>.html · design: .howl/ba/design/<slug>.html · plan: .howl/pm/plans/<slug>.md
 report: .howl/pm/reports/<slug>.html
 team: tester <off | happy | normal | carefully> · devops <on | off> · executor <subagents | pm-herdr | pm-orca>

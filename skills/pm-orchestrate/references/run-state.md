@@ -30,8 +30,8 @@ Fixed order, before any new work:
 
 1. `bash <SKILL_DIR>/scripts/resume_check.sh <slug>` — tree state, commits landed since `baseline_commit`, the first
    task not `done`, and the artifact cross-check (artifacts win over the header: SRS/design (`.html`, or `.md` of an older run) → 1, plan `approved` or a
-   `done` task → 3, this run's bug batch → 4, Gate 2 answer in `## Rulings`, a tester report named in the ledger or
-   `changelog:` not `pending` → 6). Its last line decides:
+   `done` task → 3, this run's bug batch → 4, `changelog:` not `pending` (docs pass done) → 5, a Gate 2 answer in `## Rulings` or a
+   tester report named in the ledger → 6). Its last line decides:
    - `resume: ok` → go on.
    - `resume: ledger corrected from <old> to <new>` (exit 1) → set `step:`, then `task:` and `next:` from the
      artifacts, and copy that line to `## Evidence`.
