@@ -67,6 +67,8 @@ the file.
 ## 4. Approve
 
 One question: install into `<project>/.agents/skills/` (+ `.claude/skills/` symlink) — `[Y]es · [E]dit · [N]o`.
+When a member case is replayable ([probe.md](probe.md) §1), print one line above the question:
+`probe available: probe <name> (≤2 slices, 3 workers each)`; after a probe, print its verdict line there instead.
 
 - `Edit` → the role applies the user's change to the draft; ask again.
 - `No` → keep the draft, do nothing else.

@@ -1,5 +1,5 @@
 interface:
   display_name: "PM Evolve"
-  short_description: "Manage project skills (override/custom), run doctor, export/import bundles."
+  short_description: "Manage project skills (override/custom), probe on past tasks, run doctor, export/import bundles."
 policy:
   allow_implicit_invocation: false

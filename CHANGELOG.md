@@ -4,6 +4,14 @@ Format theo [Keep a Changelog](https://keepachangelog.com), version theo [Semant
 
 ## [Unreleased]
 
+## [11.1.0] - 2026-12-23
+
+### Added
+
+- `pm-evolve`: lệnh `probe <tên>` chạy thử một skill dự án trên task cũ trước khi bạn quyết định cài. Skill lấy tối đa 2 bài học có run cũ còn commit gốc và cắt mỗi task thành một lát nhỏ. Hai worker làm cùng một brief trên hai bản sao của commit đó: một bên được đọc skill, một bên không. Worker thứ ba viết một phép kiểm từ bài học rồi chạy trên cả hai bản mà không biết bên nào có skill.
+- `probe` in bảng so sánh và một dòng kết luận `helps`, `no difference` hoặc `worse`. Với `no difference` và `worse`, skill đề nghị chọn `[N]o`. Lệnh không cài gì, không sửa bài học và không để lại gì trong repo.
+- Ở bước duyệt `[Y/E/N]`, `pm-evolve` in thêm một dòng nhắc khi skill có bài học chạy thử lại được.
+
 ## [11.0.0] - 2026-12-17
 
 ### Added

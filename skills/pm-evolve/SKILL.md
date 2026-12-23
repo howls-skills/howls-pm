@@ -1,8 +1,8 @@
 ---
 name: pm-evolve
-description: 'Manage project skills (override/custom) from proven cases, run doctor checks, and export/import bundles.'
+description: 'Manage project skills (override/custom) from proven cases, probe a skill on past tasks, run doctor checks, and export/import bundles.'
 disable-model-invocation: true
-argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
+argument-hint: "scan [<tag|area>] | override <slug> --for <core> [--from cases|brief] | custom <slug> --role <role> [--from cases|brief] | edit <name> | probe <name> | doctor [<dir>] | export [<name>...|all] [--to <dir>] | import <bundle> [<name>...] [--force]"
 ---
 # pm-evolve
 
@@ -20,6 +20,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | `override <slug> --for <core> [--from cases\|brief]` | Member cases or a brief; the named core skill | Draft `.howl/<role>/evolve/<core>-x-<slug>/SKILL.md` → `[Y/E/N]` → installed |
 | `custom <slug> --role <role> [--from cases\|brief]` | Member cases or a brief | Draft `.howl/<role>/evolve/<role>-x-<slug>/SKILL.md` → `[Y/E/N]` → installed |
 | `edit <name>` | An installed project skill | Re-drafted copy under `.howl/<role>/evolve/`, approved, copied back |
+| `probe <name>` | A draft or installed project skill built from cases; the archived ledgers of its members' runs | Table `case · slice · skill arm · other arm · reported` + the verdict line |
 | `doctor [<dir>]` | Project dir (default cwd), its project skills, the installed core skills | Table `skill · kind · core · verdict · evidence · decision` |
 | `export [<name>...\|all] [--to <dir>]` | Installed project skills, their member cases, `.howl/ba/DESIGN.md` | Bundle dir (default `.howl/pm/exports/skills-<yyyy-mm-dd>/`) with `manifest.md` |
 | `import <bundle> [<name>...] [--force]` | A bundle; the installed core skills | Table `skill · kind · core · verdict · action` → `[Y/E/N]` → installed + cases + `DESIGN.md` |
@@ -31,6 +32,7 @@ upgrade of the core skills. Two kinds, told apart by name: `<core>-x-<slug>` ove
 | --- | --- |
 | Naming, shape, role boundary of core, override and custom skills | [references/constitution.md](references/constitution.md) |
 | `scan` routing, `override`, `custom`, `edit` | [references/evolve.md](references/evolve.md) |
+| `probe` | [references/probe.md](references/probe.md) |
 | `doctor` (runs [scripts/doctor.py](scripts/doctor.py); needs the `howls-lib` skill) | [references/doctor.md](references/doctor.md) |
 | `export`, `import` | [references/share.md](references/share.md) |
 | Blank project skill | [templates/project-skill.template.md](templates/project-skill.template.md) |
@@ -56,11 +58,15 @@ Load only the file you need.
    it into the core plugin. Nothing is sent.
 10. `import` runs the `doctor` checks against this project's core skills before the `[Y/E/N]`; a row verdict
     `orphan`, `malformed name` or `role breach` is never installed. `export` never includes drafts, commits or sends.
+11. `probe` is evidence for the `[Y/E/N]` answer, never a gate: it installs nothing, edits no case (never a
+    `confidence`) and leaves nothing in the repository (no branch, worktree, commit or `.howl/` file). The PM cuts
+    the slices and reads the verdict; workers of the owning role implement and score (rule 4).
 
 ## Done report (< 30 lines)
-One block headed `### Done — evolve` (or `### Done — doctor`, `### Done — export`, `### Done — import`):
+One block headed `### Done — evolve` (or `### Done — probe`, `### Done — doctor`, `### Done — export`, `### Done — import`):
 - Command · candidates shown / chosen, or skills checked.
-- Route table `case · role · core · route · reason` (`scan`), or the doctor table, or the import table.
+- Route table `case · role · core · route · reason` (`scan`), or the probe table, the doctor table or the import table.
 - Draft path · installed name (or draft only); upstream candidates.
 - Last line, one line: `evolve: <installed <name> | drafted | nothing>` or `doctor: ok | n items need you`, or
+  `probe: helps | no difference | worse (<n> slices, 1 run each)` or `probe: no replayable case`, or
   `export: <n> skills, <m> cases → <bundle>`, or `import: installed <n> · skipped <m> · blocked <k>`.
